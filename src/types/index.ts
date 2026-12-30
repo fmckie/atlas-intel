@@ -27,6 +27,10 @@ export type MarkerKind =
   | 'gps-jam'
   | 'satellite'
   | 'chokepoint'
+  | 'navy'
+  | 'port'
+  | 'site'
+  | 'conflict'
   | 'cable'
   | 'pipeline'
   | 'trade-route';

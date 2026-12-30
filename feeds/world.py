@@ -11,17 +11,18 @@ import io
 import json
 import logging
 import re
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean
-from typing import Any, Callable
+from typing import Any
 
-import requests
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import collect, get
 
 logger = logging.getLogger("atlas_intel.world")
 OUT = Path(__file__).resolve().parent.parent / "dashboard" / "data" / "world_live.json"
-HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}
 
 MONEY = {  # FRED series: name, unit, whether to show the change in percent or in points
     "DCOILBRENTEU": ("Brent oil", "$ a barrel", "percent"),
@@ -30,12 +31,6 @@ MONEY = {  # FRED series: name, unit, whether to show the change in percent or i
     "DGS10": ("US 10-year borrowing cost", "%", "points"),
     "VIXCLS": ("Expected US share swings (VIX)", "", "points"),
 }
-
-
-def get(url: str, **params: Any) -> requests.Response:
-    r = requests.get(url, params=params or None, headers=HEADERS, timeout=60)
-    r.raise_for_status()
-    return r
 
 
 def money() -> list[dict[str, Any]]:
@@ -142,27 +137,25 @@ def forecasts() -> list[dict[str, Any]]:
     return sorted(out, key=lambda r: r["deaths"], reverse=True)
 
 
-SOURCES: dict[str, Callable[[], list[dict[str, Any]]]] = {
-    "money": money, "disasters": disasters, "outages": outages, "advisories": advisories,
-    "outbreaks": outbreaks, "odds": odds, "forecasts": forecasts}
+def censorship() -> list[dict[str, Any]]:
+    """Share of web tests that hit a confirmed block page over the last two days, by country (OONI volunteers)."""
+    today = datetime.now(timezone.utc).date()
+    rows = get("https://api.ooni.io/api/v1/aggregation", test_name="web_connectivity", since=(today - timedelta(days=2)).isoformat(), until=today.isoformat(), axis_x="probe_cc").json()["result"]
+    return sorted(({"iso2": r["probe_cc"], "tests": r["measurement_count"], "blocked": round(100 * r["confirmed_count"] / r["measurement_count"], 1)}
+                   for r in rows if r["measurement_count"] >= 500), key=lambda r: r["blocked"], reverse=True)
 
 
-def main() -> None:
-    data = json.loads(OUT.read_text()) if OUT.exists() else {}
-    good = 0
-    for name, fetch in SOURCES.items():
-        try:
-            data[name] = {"fetched": datetime.now(timezone.utc).isoformat(), "rows": fetch()}
-            good += 1
-            print(f"{name:11} {len(data[name]['rows'])} rows")
-        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as exc:
-            logger.warning("%s failed (%s: %s): keeping its last real data", name, type(exc).__name__, str(exc)[:90])
-    if not good:
-        raise SystemExit("No source answered: keeping the last real data")
-    data["generated_at"] = datetime.now(timezone.utc).isoformat()
-    OUT.write_text(json.dumps(data, ensure_ascii=False))
+def sanctions() -> list[dict[str, Any]]:
+    """Latest notices from the US Treasury's sanctions office."""
+    rows = get("https://www.federalregister.gov/api/v1/documents.json", **{"per_page": 15, "order": "newest", "conditions[agencies][]": "foreign-assets-control-office"}).json()["results"]
+    return [{"date": r["publication_date"], "title": r["title"], "summary": (r.get("abstract") or "")[:400], "url": r["html_url"]} for r in rows]
+
+
+# How often each source is worth asking again, in minutes
+SOURCES = {"money": (money, 180), "disasters": (disasters, 55), "outages": (outages, 55), "advisories": (advisories, 180), "outbreaks": (outbreaks, 360),
+           "odds": (odds, 55), "forecasts": (forecasts, 1440), "censorship": (censorship, 720), "sanctions": (sanctions, 180)}
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    main()
+    collect(OUT, SOURCES)

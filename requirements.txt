@@ -1,6 +1,7 @@
 # Live sources and the local data server
 beautifulsoup4>=4.12
 certifi
+h3>=4
 fastapi>=0.110
 httpx>=0.27
 python-dotenv>=1.0

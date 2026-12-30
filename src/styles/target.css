@@ -135,3 +135,30 @@
 .brief :focus-visible { outline: 2px solid #ffc043; outline-offset: 2px; }
 @media (max-width: 480px) { .brief { padding: 18px 16px; } .brief .reports li { grid-template-columns: 1fr; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { .brief { transition: none; } }
+
+/* ===== MORE FILES ===== */
+.feeds { max-height: calc(100% - 76px); overflow-y: auto; }
+.feed { padding-top: 6px; padding-bottom: 6px; }
+.feed::before { top: 11px; }
+.target-file .share { display: grid; grid-template-columns: 1fr 74px auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.share span { display: block; font-size: 11.5px; line-height: 1.3; color: #aeb8c2; }
+.share b { display: block; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.share > div:last-child { text-align: right; }
+.share svg { display: block; width: 74px; height: 28px; overflow: visible; }
+.share path { fill: none; stroke: currentColor; stroke-width: 1.8; vector-effect: non-scaling-stroke; }
+.share.up i, .share.up > div:last-child b { color: #5fd38d; }
+.share.down i, .share.down > div:last-child b { color: #ff8a70; }
+.satellite img { width: 100%; aspect-ratio: 4 / 3; max-height: none !important; }
+.satellite.loading img { opacity: 0.35; }
+.satellite .dates { display: flex; gap: 8px; padding-top: 7px; }
+.target-file .dates button { font: 600 12px var(--font); color: #c9d1d9; background: rgba(255, 255, 255, 0.08); border: 1px solid transparent; padding: 6px 10px; cursor: pointer; }
+.target-file .dates button[aria-pressed='true'] { color: #0b0f14; background: #ffc043; }
+.target-file section { border-top: 1px solid rgba(255, 255, 255, 0.14); padding: 12px 0 8px; }
+.target-file section h3 { font-size: 13px; font-weight: 650; margin-bottom: 4px; }
+.target-file section p { font-size: 13px; line-height: 1.4; color: #c9d1d9; padding: 4px 0; }
+.target-file .line { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+.target-file .line b { font-weight: 600; color: #f2f5f8; font-variant-numeric: tabular-nums; }
+.target-file section a { color: #e8edf2; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
+.brief .reach { flex-wrap: wrap; }
+.globe-marker.navy { width: 24px; height: 24px; background: #fff; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); z-index: 6; }
+.globe-marker.navy::after { content: ''; position: absolute; inset: 4px; background: #14508c; clip-path: inherit; }

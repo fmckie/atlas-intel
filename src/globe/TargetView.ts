@@ -17,6 +17,7 @@ interface Pose { pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3 }
 const VIEW: Record<string, { dist: number; tilt: number }> = {
   flight: { dist: 0.8, tilt: 20 }, vessel: { dist: 0.3, tilt: 24 }, fire: { dist: 1.6, tilt: 42 },
   earthquake: { dist: 4.5, tilt: 50 }, chokepoint: { dist: 5, tilt: 48 },
+  port: { dist: 0.9, tilt: 44 }, site: { dist: 0.5, tilt: 40 }, conflict: { dist: 1.6, tilt: 46 }, navy: { dist: 9, tilt: 50 }, 'gps-jam': { dist: 7, tilt: 52 },
 };
 const FLIGHT_MS = 2800;
 const Y = new THREE.Vector3(0, 1, 0);

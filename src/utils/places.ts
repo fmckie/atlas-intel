@@ -3,7 +3,7 @@
 // ============================================================================
 
 type Ring = [number, number][];
-interface Country { name: string; box: [number, number, number, number]; polygons: Ring[][] }
+interface Country { name: string; iso: string; box: [number, number, number, number]; polygons: Ring[][] }
 let countries: Promise<Country[]> | null = null;
 
 async function load(): Promise<Country[]> {
@@ -14,7 +14,7 @@ async function load(): Promise<Country[]> {
     for (const p of polygons) for (const [x, y] of p[0]) {
       box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
     }
-    return { name: f.properties.name ?? f.properties.ADMIN ?? 'Unknown', box, polygons };
+    return { name: f.properties.name ?? f.properties.ADMIN ?? 'Unknown', iso: f.properties['ISO3166-1-Alpha-3'] ?? f.properties.ISO_A3 ?? '', box, polygons };
   });
 }
 
@@ -29,10 +29,14 @@ const inside = (x: number, y: number, ring: Ring): boolean => {
 
 /** Country name, or null over open water. */
 export async function countryAt(lat: number, lng: number): Promise<string | null> {
+  return (await countryInfo(lat, lng))?.name ?? null;
+}
+
+export async function countryInfo(lat: number, lng: number): Promise<{ name: string; iso: string } | null> {
   try {
     const all = await (countries ??= load());
     return all.find((c) => lng >= c.box[0] && lng <= c.box[2] && lat >= c.box[1] && lat <= c.box[3] &&
-      c.polygons.some((p) => inside(lng, lat, p[0]) && !p.slice(1).some((hole) => inside(lng, lat, hole))))?.name ?? null;
+      c.polygons.some((p) => inside(lng, lat, p[0]) && !p.slice(1).some((hole) => inside(lng, lat, hole)))) ?? null;
   } catch {
     countries = null;
     return null;

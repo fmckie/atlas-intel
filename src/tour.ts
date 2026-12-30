@@ -47,6 +47,12 @@ export class Tour {
     stops.push(['vessels', ships.sort((a, b) => size(b) - size(a))[0]]);
     stops.push(['wildfires', all('fire').filter((m) => m.data?.confidence !== 'low').sort((a, b) => num(b.data?.frp) - num(a.data?.frp))[0]]);
     stops.push(['earthquakes', [...all('earthquake')].sort((a, b) => num(b.data?.magnitude) - num(a.data?.magnitude))[0]]);
+    const near = (m: MapMarker, lat: number, lng: number) => Math.hypot(m.lat - lat, m.lng - lng);
+    const tankers = all('flight').filter((m) => m.data?.military || m.data?.type === 'B762').filter((m) => /^(B762|K35R|P8|C17|R135)$/.test(String(m.data?.type)) && num(m.data?.alt) > 4000);
+    stops.push(['flights', tankers.sort((a, b) => near(a, 23, -80) - near(b, 23, -80))[0]]);
+    stops.push(['navy', this.map.getMarkers().filter((m) => m.kind === 'navy').sort((a, b) => (b.data?.ships as unknown[]).length - (a.data?.ships as unknown[]).length)[0]]);
+    stops.push(['ports', all('port').filter((m) => num(m.data?.ships_year_ago) > 200).sort((a, b) => num(a.data?.ships) / num(a.data?.ships_year_ago) - num(b.data?.ships) / num(b.data?.ships_year_ago))[0]]);
+    stops.push(['company_sites', all('site').filter((m) => m.data?.kind === 'Refinery').sort((a, b) => String(a.id).localeCompare(String(b.id)))[0]]);
     const drop = (m: MapMarker) => num(m.data?.ships_week) / (num(m.data?.ships_year_ago) || Infinity) || 1;
     stops.push(['chokepoints', this.map.getMarkers().filter((m) => m.kind === 'chokepoint').sort((a, b) => drop(a) - drop(b))[0]]);
     return stops.filter((stop): stop is [string, MapMarker] => !!stop[1]);

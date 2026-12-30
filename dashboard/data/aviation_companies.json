@@ -1,0 +1,214 @@
+{
+ "airlines": {
+  "AAL": [
+   "American Airlines",
+   "AAL"
+  ],
+  "UAL": [
+   "United Airlines",
+   "UAL"
+  ],
+  "DAL": [
+   "Delta Air Lines",
+   "DAL"
+  ],
+  "SWA": [
+   "Southwest Airlines",
+   "LUV"
+  ],
+  "JBU": [
+   "JetBlue",
+   "JBLU"
+  ],
+  "ASA": [
+   "Alaska Air",
+   "ALK"
+  ],
+  "FDX": [
+   "FedEx",
+   "FDX"
+  ],
+  "UPS": [
+   "UPS",
+   "UPS"
+  ],
+  "RYR": [
+   "Ryanair",
+   "RYAAY"
+  ],
+  "EZY": [
+   "easyJet",
+   "EZJ.L"
+  ],
+  "BAW": [
+   "IAG (British Airways)",
+   "IAG.L"
+  ],
+  "IBE": [
+   "IAG (Iberia)",
+   "IAG.L"
+  ],
+  "VLG": [
+   "IAG (Vueling)",
+   "IAG.L"
+  ],
+  "EIN": [
+   "IAG (Aer Lingus)",
+   "IAG.L"
+  ],
+  "AFR": [
+   "Air France-KLM",
+   "AF.PA"
+  ],
+  "KLM": [
+   "Air France-KLM",
+   "AF.PA"
+  ],
+  "TRA": [
+   "Air France-KLM",
+   "AF.PA"
+  ],
+  "TVF": [
+   "Air France-KLM",
+   "AF.PA"
+  ],
+  "DLH": [
+   "Lufthansa",
+   "LHA.DE"
+  ],
+  "SWR": [
+   "Lufthansa (Swiss)",
+   "LHA.DE"
+  ],
+  "AUA": [
+   "Lufthansa (Austrian)",
+   "LHA.DE"
+  ],
+  "EWG": [
+   "Lufthansa (Eurowings)",
+   "LHA.DE"
+  ],
+  "WZZ": [
+   "Wizz Air",
+   "WIZZ.L"
+  ],
+  "THY": [
+   "Turkish Airlines",
+   "THYAO.IS"
+  ],
+  "ACA": [
+   "Air Canada",
+   "AC.TO"
+  ],
+  "QFA": [
+   "Qantas",
+   "QAN.AX"
+  ],
+  "SIA": [
+   "Singapore Airlines",
+   "C6L.SI"
+  ],
+  "CPA": [
+   "Cathay Pacific",
+   "0293.HK"
+  ],
+  "ANA": [
+   "ANA",
+   "9202.T"
+  ],
+  "JAL": [
+   "Japan Airlines",
+   "9201.T"
+  ],
+  "KAL": [
+   "Korean Air",
+   "003490.KS"
+  ],
+  "IGO": [
+   "IndiGo",
+   "INDIGO.NS"
+  ],
+  "CCA": [
+   "Air China",
+   "0753.HK"
+  ],
+  "CES": [
+   "China Eastern",
+   "0670.HK"
+  ],
+  "CSN": [
+   "China Southern",
+   "1055.HK"
+  ],
+  "FIN": [
+   "Finnair",
+   "FIA1S.HE"
+  ],
+  "NOZ": [
+   "Norwegian",
+   "NAS.OL"
+  ],
+  "LAN": [
+   "LATAM",
+   "LTM"
+  ],
+  "CMP": [
+   "Copa Airlines",
+   "CPA"
+  ]
+ },
+ "makers": {
+  "boeing": [
+   "Boeing",
+   "BA"
+  ],
+  "airbus": [
+   "Airbus",
+   "AIR.PA"
+  ],
+  "embraer": [
+   "Embraer",
+   "ERJ"
+  ],
+  "bombardier": [
+   "Bombardier",
+   "BBD-B.TO"
+  ],
+  "gulfstream": [
+   "General Dynamics (Gulfstream)",
+   "GD"
+  ],
+  "cessna": [
+   "Textron (Cessna)",
+   "TXT"
+  ],
+  "beech": [
+   "Textron (Beechcraft)",
+   "TXT"
+  ],
+  "textron": [
+   "Textron",
+   "TXT"
+  ],
+  "lockheed": [
+   "Lockheed Martin",
+   "LMT"
+  ],
+  "northrop": [
+   "Northrop Grumman",
+   "NOC"
+  ],
+  "dassault": [
+   "Dassault Aviation",
+   "AM.PA"
+  ],
+  "sikorsky": [
+   "Lockheed Martin (Sikorsky)",
+   "LMT"
+  ],
+  "leonardo": [
+   "Leonardo",
+   "LDO.MI"
+  ]
+ }
+}

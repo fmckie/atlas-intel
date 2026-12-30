@@ -8,7 +8,7 @@ import requests
 import csv
 import json
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Dict, Any
 from collections import defaultdict
@@ -82,6 +82,9 @@ def parse_csv_to_fires(csv_data: str) -> List[Dict[str, Any]]:
             acq_time = row.get('acq_time') or row.get('Time') or ''
             hhmm = acq_time.zfill(4)
             detected = f"{acq_date}T{hhmm[:2]}:{hhmm[2:]}:00Z" if acq_date else None
+            # NASA's "24h" file reaches back about 40 hours, so keep only what we say we show
+            if not detected or detected < (datetime.now(timezone.utc) - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ"):
+                continue
             
             # Parse scan and track
             scan = float(row.get('scan') or row.get('Scan') or 0)

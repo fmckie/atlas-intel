@@ -10,7 +10,7 @@ import { sanitizeURL } from '@/utils/sanitize';
 
 interface Report { title: string; url: string; outlet: string; country: string; control: string }
 interface Fact { text: string; source: string; date?: string; url?: string; lat?: number; lon?: number; chance?: number; week?: number }
-interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; lat: number | null; lon: number | null; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[] }
+interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; files: [string, string][]; lat: number | null; lon: number | null; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[] }
 interface Money { name: string; unit: string; kind: string; date: string; value: number; week: number }
 interface Brief {
   generated_at: string; date: string; compared_with: string | null; stories: Story[]; notable: Fact[]; money: Money[];
@@ -74,7 +74,8 @@ export class BriefPanel {
       h('p', { class: 'meta' }, [s.topic, where, status].filter(Boolean).join(' · ')),
       h('h3', null, s.title),
       h('p', { class: 'reach' }, `Reported in ${s.countries.length} countries`,
-        s.lat !== null && s.lon !== null ? h('button', { onClick: () => this.fly(s.lat!, s.lon!) }, 'Show on globe') : null),
+        s.lat !== null && s.lon !== null ? h('button', { onClick: () => this.fly(s.lat!, s.lon!) }, 'Show on globe') : null,
+        ...s.files.map(([name, iso]) => h('button', { onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso, name } })); } }, `${name} file`))),
       h('h4', null, 'How it’s being told'), h('ul', { class: 'reports' }, ...reports.slice(0, 4)),
       more.length ? h('details', null, h('summary', null, `${more.length} more`), h('ul', { class: 'reports' }, ...more)) : null,
       ...(s.measured.length ? [h('h4', null, 'Measured in the same countries', h('small', null, 'not necessarily connected')), h('ul', null, ...s.measured.map((f) => this.fact(f)))] : []),

@@ -136,6 +136,10 @@ export class GlobeMap {
       if (down && !moved && e.target === canvas) {
         const hit = at(e);
         if (hit) window.dispatchEvent(new CustomEvent('atlas:marker-click', { detail: hit }));
+        else if (!this.target!.marker) {
+          const r = canvas.getBoundingClientRect(), ground = this.globe!.toGlobeCoords(e.clientX - r.left, e.clientY - r.top);
+          if (ground) window.dispatchEvent(new CustomEvent('atlas:ground-click', { detail: ground }));
+        }
       }
       down = null;
     });

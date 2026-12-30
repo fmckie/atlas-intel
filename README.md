@@ -17,6 +17,14 @@ Every object on the globe opens a file with what the public sources say about it
 | **Fire** | Heat output, and a satellite picture of the area from that day |
 | **Earthquake** | Strength, depth, and the official shaking map if there is one |
 | **Shipping route** | Ships a day now and a year ago, with a chart of the weeks between |
+| **Military aircraft** | Type, height, speed and heading, if it's broadcasting its position |
+| **US Navy group** | Which ships were last reported in that sea area, and when |
+| **Conflict event** | Who was fighting, estimated deaths and the source headline |
+| **Port** | Ship and tanker visits against a year ago, and its main goods |
+| **Company site** | The mine, refinery, power station or factory, its listed owner and that company's share price |
+| **A country** | Trade partners, port traffic, nearby military aircraft, recent fighting, forecasts, odds and sanctions notices |
+
+Ports, company sites, conflict events and shipping routes also show the latest clear satellite photo of the place, next to one from about a year earlier.
 
 **Start walkthrough** visits one real example of each. The globe shows day and night as they are right now, with recent cloud cover, and switches to satellite imagery as you get closer.
 
@@ -57,6 +65,16 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Fires | NASA FIRMS, strongest 2,000 | Last 24 hours |
 | News | 31 outlets in 23 places | Last 36 hours |
 | Botnet servers | abuse.ch | Current list |
+| Military aircraft | adsb.lol | Every five minutes. Many aircraft switch their signal off |
+| US Navy groups | USNI News | Weekly at best, by sea area only |
+| Conflict events | UCDP, Uppsala University | Monthly, several weeks behind |
+| GPS interference | gpsjam.org | Yesterday |
+| Port visits, 1,926 ports | IMF PortWatch | Published weekly |
+| Company sites, 1,139 | Wikidata | Fixed list, can be out of date |
+| Share prices | Yahoo Finance | Every 30 minutes, for personal use |
+| Satellite photos | Copernicus Sentinel-2, via Microsoft Planetary Computer | Every few days, if the sky is clear |
+| Trade between countries | UN Comtrade | Yearly |
+| Blocked websites, sanctions notices | OONI, US Treasury | Daily |
 | Prices | FRED: oil, gas, the dollar, US borrowing cost and share swings | Daily, a day or more behind |
 | Disasters, outages, outbreaks, travel advice | GDACS, IODA, WHO, US State Department | Hourly check |
 | Odds and conflict forecasts | Polymarket, VIEWS | Hourly and monthly |

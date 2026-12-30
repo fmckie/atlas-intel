@@ -1,0 +1,132 @@
+"""Everything Atlas knows about one country, put together when its file is opened."""
+
+from __future__ import annotations
+
+import json
+import math
+import time
+from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import sys
+
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA, get
+
+SHAPES = DATA.parent.parent / "public" / "countries.geojson"
+NEAR_KM = 500
+
+
+@lru_cache(maxsize=1)
+def shapes() -> dict[str, dict[str, Any]]:
+    out = {}
+    for f in json.loads(SHAPES.read_text())["features"]:
+        p, g = f["properties"], f["geometry"]
+        rings = [poly[0] for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]])]
+        out[p.get("ISO3166-1-Alpha-3") or p.get("ISO_A3")] = {"name": p.get("name") or p.get("ADMIN"), "iso2": p.get("ISO3166-1-Alpha-2") or p.get("ISO_A2"), "rings": rings}
+    return out
+
+
+def km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    la1, lo1, la2, lo2 = map(math.radians, (*a, *b))
+    return 12742 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
+
+
+def inside(lat: float, lon: float, ring: list[list[float]]) -> bool:
+    hit = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+            hit = not hit
+    return hit
+
+
+def distance(lat: float, lon: float, rings: list[list[list[float]]]) -> float:
+    """Kilometres to the country's border or coast, or 0 inside it."""
+    if any(inside(lat, lon, r) for r in rings):
+        return 0
+    return min(km((lat, lon), (y, x)) for r in rings for x, y in r[:: max(1, len(r) // 400)])
+
+
+def read(name: str) -> dict[str, Any]:
+    path = DATA / name
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+@lru_cache(maxsize=1)
+def codes() -> tuple[dict[str, int], dict[int, str]]:
+    rows = get("https://comtradeapi.un.org/files/v1/app/reference/Reporters.json").json()["results"]
+    rows = [r for r in rows if not r.get("entryExpiredDate")]
+    return {r["reporterCodeIsoAlpha3"]: r["reporterCode"] for r in rows}, {r["reporterCode"]: r["text"] for r in rows}
+
+
+def slowly(url: str, **params: Any) -> Any:
+    """The free trade service allows about one request a second."""
+    for wait in (1.2, 3, 6):
+        time.sleep(wait)
+        try:
+            return get(url, **params)
+        except requests.HTTPError as exc:
+            if exc.response.status_code != 429:
+                raise
+    raise ValueError("trade service is busy")
+
+
+@lru_cache(maxsize=256)
+def trade(iso: str) -> dict[str, Any] | None:
+    """Main suppliers and customers, from what other countries report. That works even for places that report nothing."""
+    number, names = codes()
+    if iso not in number:
+        return None
+    for year in (datetime.now(timezone.utc).year - 1, datetime.now(timezone.utc).year - 2):
+        out: dict[str, Any] = {"year": year}
+        for key, flow in (("suppliers", "X"), ("customers", "M")):
+            rows = slowly("https://comtradeapi.un.org/public/v1/preview/C/A/HS", partnerCode=number[iso], period=year, cmdCode="TOTAL", flowCode=flow, customsCode="C00", motCode=0, partner2Code=0).json()["data"]
+            best: dict[int, float] = {}
+            for r in rows:
+                if r["reporterCode"] in names and r.get("primaryValue"):
+                    best[r["reporterCode"]] = max(best.get(r["reporterCode"], 0), r["primaryValue"])
+            total = sum(best.values())
+            out[key] = [{"country": names[c], "value": round(v), "share": round(100 * v / total)} for c, v in sorted(best.items(), key=lambda x: -x[1])[:5]]
+            out[key + "_reporting"] = len(best)
+        if out["suppliers_reporting"] >= 60:
+            return out
+    return out
+
+
+def build(iso: str) -> dict[str, Any] | None:
+    shape = shapes().get(iso)
+    if not shape:
+        return None
+    world, watch, ports = read("world_live.json"), read("military_watch.json"), read("ports_live.json").get("ports", {})
+    rows = lambda d, k: d.get(k, {}).get("rows", [])
+    forecast = next((f for f in rows(world, "forecasts") if f["iso"] == iso), None)
+    name = forecast["country"] if forecast else shape["name"]
+    names = {name.lower(), shape["name"].lower()}
+    near = []
+    for a in rows(watch, "aircraft"):
+        d = distance(a["lat"], a["lon"], shape["rings"])
+        if d <= NEAR_KM:
+            near.append({**a, "km": round(d)})
+    since = watch.get("conflict", {}).get("to")
+    recent = [e for e in rows(watch, "conflict") if e["country"].lower() in names and since and e["date"] > (datetime.fromisoformat(since) - timedelta(days=30)).date().isoformat()]
+    harbours = [p for p in ports.get("rows", []) if p["iso"] == iso]
+    total = lambda k: sum(p[k] for p in harbours)
+    advice = next((a for a in rows(world, "advisories") if a["country"].lower() in names), None)
+    try:
+        partners = trade(iso)
+    except Exception:  # trade data is extra: the rest of the file should still open
+        partners = None
+    return {
+        "iso": iso, "name": name, "forecast": forecast, "advice": advice, "trade": partners,
+        "aircraft": {"near": sorted(near, key=lambda a: a["km"])[:12], "count": len(near), "within_km": NEAR_KM, "at": watch.get("aircraft", {}).get("fetched")},
+        "conflict": {"events": len(recent), "deaths": sum(e["deaths"] for e in recent), "to": since, "worst": sorted(recent, key=lambda e: -e["deaths"])[:3]},
+        "ports": {"count": len(harbours), "ships": total("ships"), "ships_year_ago": total("ships_year_ago"), "tankers": total("tankers"), "tankers_year_ago": total("tankers_year_ago"), "to": ports.get("to"), "days": ports.get("days")} if harbours else None,
+        "blocked": next((c for c in rows(world, "censorship") if c["iso2"] == shape["iso2"]), None),
+        "odds": [o for o in rows(world, "odds") if any(n in o["question"].lower() for n in names)][:4],
+        "sanctions": [s for s in rows(world, "sanctions") if any(n in (s["title"] + s["summary"]).lower() for n in names)][:3],
+        "companies": sorted({(s["company"], s["symbol"]) for s in read("company_sites.json").get("sites", []) if distance(s["lat"], s["lon"], shape["rings"]) == 0})[:12] if len(shape["rings"]) < 400 else [],
+    }

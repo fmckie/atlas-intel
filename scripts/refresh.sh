@@ -7,7 +7,7 @@ for feed in earthquake flight ship wildfire news radiation cyber chokepoint; do
   printf "%-12s" "$feed"
   if log=$($py "feeds/${feed}_tracker.py" 2>&1); then echo "updated"; else echo "failed, keeping the last real data"; echo "$log" | tail -1; fi
 done
-for step in press world brief; do
+for step in military ports shares press world brief; do
   printf "%-12s" "$step"
   if log=$($py "feeds/${step}.py" 2>&1); then echo "updated"; else echo "failed, keeping the last real data"; echo "$log" | tail -1; fi
 done

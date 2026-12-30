@@ -36,7 +36,7 @@ def test_places_and_topics():
 def test_figures_are_only_attached_to_a_storys_own_countries():
     press = {"headlines": 2, "outlets": {"A": 1}, "generated_at": NOW.isoformat(), "stories": [
         {"title": "Yemen airstrike kills dozens", "countries": ["A", "B"], "outlets": 2, "terms": ["yemen", "airstrike"], "reports": [{"title": "Yemen airstrike kills dozens"}]}]}
-    world = {"forecasts": {"fetched": "", "rows": [{"country": c, "deaths": 100, "before": 50} for c in ("Yemen", "Mali")]}}
+    world = {"forecasts": {"fetched": "", "rows": [{"country": c, "iso": c[:3].upper(), "deaths": 100, "before": 50} for c in ("Yemen", "Mali")]}}
     route = lambda name: {"name": name, "status": "still_low", "ships_week": 5, "ships_year_ago": 50, "as_of": "2026-12-27", "lat": 0, "lon": 0}
     story = build(press, world, [route("Bab el-Mandeb Strait"), route("Panama Canal")], None, NOW)["stories"][0]
     assert [m["text"].split(":")[0] for m in story["measured"]] == ["Bab el-Mandeb Strait"]

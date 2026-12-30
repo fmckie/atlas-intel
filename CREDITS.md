@@ -21,6 +21,16 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Aircraft positions and paths | [OpenSky Network](https://opensky-network.org) | Non-commercial use |
 | Airline, route and aircraft type | [adsbdb](https://www.adsbdb.com) | Free public service |
 | Earthquakes and shaking maps | US Geological Survey | Public domain |
-| Ships through key routes | IMF PortWatch | Free public data |
+| Ships through key routes and ports | IMF PortWatch | Free public data |
+| Conflict events | UCDP Candidate Events Dataset, Uppsala University | CC BY 4.0 |
+| Conflict forecasts | VIEWS, Uppsala University and PRIO | Free public data |
+| Military aircraft | [adsb.lol](https://www.adsb.lol) | Open data |
+| US Navy groups | USNI News Fleet and Marine Tracker | Facts only, linked to the source |
+| GPS interference | [gpsjam.org](https://gpsjam.org) by John Wiseman | Fetched on your own computer, not republished here |
+| Satellite photos | Copernicus Sentinel-2, via Microsoft Planetary Computer | Free and open Copernicus data |
+| Company sites | Wikidata | CC0 |
+| Share prices | Yahoo Finance | Personal use, never stored in this repository |
+| Trade between countries | UN Comtrade | Looked up when needed, not republished here |
+| Blocked websites | [OONI](https://ooni.org) | Open data |
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

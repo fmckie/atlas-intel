@@ -683,6 +683,57 @@ async def intel_flight(icao24: str, callsign: str = ""):
     return out
 
 
+@app.get("/api/intel/satellite")
+async def intel_satellite(lat: float, lng: float):
+    """The latest clear 10-metre satellite photo of a place, and one from a year earlier (Sentinel-2, via Microsoft Planetary Computer)."""
+    import asyncio
+    import math
+    import httpx
+    if not (-80 <= lat <= 80 and -180 <= lng <= 180):
+        raise HTTPException(400)
+    key = f"satellite:{lat:.3f}:{lng:.3f}"
+    if key in _INTEL_CACHE and time.time() - _INTEL_CACHE[key][0] < 21600:
+        return _INTEL_CACHE[key][1]
+    api, half = "https://planetarycomputer.microsoft.com/api", 0.034
+    wide = half * 4 / 3 / math.cos(math.radians(lat))
+    box = f"{lng - wide:.5f},{lat - half:.5f},{lng + wide:.5f},{lat + half:.5f}"
+    now = datetime.now(timezone.utc)
+
+    async def clearest(client, start: datetime, end: datetime) -> dict | None:
+        try:
+            r = await client.post(f"{api}/stac/v1/search", json={
+                "collections": ["sentinel-2-l2a"], "intersects": {"type": "Point", "coordinates": [lng, lat]}, "limit": 20,
+                "datetime": f"{start:%Y-%m-%dT%H:%M:%SZ}/{end:%Y-%m-%dT%H:%M:%SZ}", "sortby": [{"field": "datetime", "direction": "desc"}]})
+            scenes = [(f["properties"].get("eo:cloud_cover", 100), f) for f in r.json()["features"]]
+        except (httpx.HTTPError, ValueError, KeyError):
+            return None
+        best = next((s for s in scenes if s[0] < 15), min(scenes, key=lambda s: s[0], default=None))
+        if not best or best[0] > 60:
+            return None
+        return {"date": best[1]["properties"]["datetime"], "cloud": round(best[0]), "url": f"{api}/data/v1/item/bbox/{box}/800x600.png?collection=sentinel-2-l2a&item={best[1]['id']}&assets=visual"}
+
+    async with httpx.AsyncClient(timeout=25) as client:
+        recent, before = await asyncio.gather(clearest(client, now - timedelta(days=45), now), clearest(client, now - timedelta(days=390), now - timedelta(days=345)))
+    out = {"recent": recent, "before": before}
+    if recent:
+        _INTEL_CACHE[key] = (time.time(), out)
+    return out
+
+
+@app.get("/api/intel/country/{iso}")
+def intel_country(iso: str):
+    """One country's file, drawn from every feed that mentions it."""
+    import sys
+    if not re.fullmatch(r"[A-Z]{3}", iso):
+        raise HTTPException(400)
+    sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    from feeds.country import build
+    out = build(iso)
+    if not out:
+        raise HTTPException(404)
+    return out
+
+
 @app.get("/api/intel/quake/{event_id}")
 async def intel_quake(event_id: str):
     """Shaking map, alert level and public reports for one earthquake (USGS)."""

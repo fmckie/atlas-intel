@@ -1,0 +1,44 @@
+"""Shared by the feeds that combine several sources in one file."""
+
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+import requests
+
+DATA = Path(__file__).resolve().parent.parent / "dashboard" / "data"
+HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}
+logger = logging.getLogger("atlas_intel.feeds")
+
+
+def get(url: str, **params: Any) -> requests.Response:
+    r = requests.get(url, params=params or None, headers=HEADERS, timeout=90)
+    r.raise_for_status()
+    return r
+
+
+def collect(out: Path, sources: dict[str, tuple[Callable[[], Any], int]]) -> None:
+    """Refresh each source once it is older than its own limit in minutes. A failure keeps its last real rows."""
+    data = json.loads(out.read_text()) if out.exists() else {}
+    now, tried, good = datetime.now(timezone.utc), 0, 0
+    for name, (fetch, minutes) in sources.items():
+        old = data.get(name)
+        if old and (now - datetime.fromisoformat(old["fetched"])).total_seconds() < minutes * 60:
+            continue
+        tried += 1
+        try:
+            result = fetch()
+            rows, extra = result if isinstance(result, tuple) else (result, {})
+            data[name] = {"fetched": now.isoformat(), **extra, "rows": rows}
+            good += 1
+            print(f"{name:11} {len(rows)} rows {extra or ''}")
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
+            logger.warning("%s failed (%s: %s): keeping its last real data", name, type(exc).__name__, str(exc)[:90])
+    if tried and not good:
+        raise SystemExit("No source answered: keeping the last real data")
+    data.pop("generated_at", None)
+    out.write_text(json.dumps({"generated_at": now.isoformat(), **data}, ensure_ascii=False))

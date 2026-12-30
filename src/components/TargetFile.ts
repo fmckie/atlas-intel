@@ -5,7 +5,9 @@
 // ============================================================================
 
 import type { MapMarker } from '@/types/index';
+import { dataBridge } from '@/services/data-bridge';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
+import { sanitizeURL } from '@/utils/sanitize';
 import { countryAt } from '@/utils/places';
 
 type Data = Record<string, unknown>;
@@ -16,6 +18,30 @@ export interface FlightIntel {
   route: { callsign_iata?: string; airline?: { name?: string } | null; origin: Airport; destination: Airport } | null;
 }
 interface Airport { iata_code: string; municipality: string; name: string }
+
+interface Quote { symbol: string; price: number; day: number; week: number; history: number[] }
+interface Photo { date: string; cloud: number; url: string }
+interface Partner { country: string; share: number }
+interface CountryData {
+  iso: string; name: string;
+  forecast: { deaths: number; before: number | null } | null;
+  advice: { level: number; updated: string } | null;
+  trade: { year: number; suppliers: Partner[]; customers: Partner[] } | null;
+  aircraft: { near: { callsign: string | null; registration: string | null; type: string | null; km: number }[]; count: number; within_km: number };
+  conflict: { events: number; deaths: number; to: string | null; worst: { place: string; date: string; deaths: number; sides: string[] }[] };
+  ports: { ships: number; ships_year_ago: number; tankers: number; tankers_year_ago: number; to: string; days: number } | null;
+  blocked: { blocked: number } | null;
+  odds: { question: string; chance: number; week: number; url: string }[];
+  sanctions: { date: string; title: string; url: string }[];
+  companies: [string, string][];
+}
+
+const CURRENCY: Record<string, string> = { '': 'USD', L: 'GBp', PA: 'EUR', DE: 'EUR', AS: 'EUR', BR: 'EUR', MI: 'EUR', MC: 'EUR', HE: 'EUR', TO: 'CAD', AX: 'AUD', SI: 'SGD', HK: 'HKD', T: 'JPY', KS: 'KRW', NS: 'INR', BO: 'INR', IS: 'TRY', OL: 'NOK', ST: 'SEK', CO: 'DKK', SW: 'CHF', SR: 'SAR', SA: 'BRL', JO: 'ZAc', SS: 'CNY' };
+const MILITARY_TYPES: Record<string, string> = {
+  B762: 'KC-46 tanker', K35R: 'KC-135 tanker', C17: 'C-17 transport', C5M: 'C-5 transport', C30J: 'C-130J transport', C130: 'C-130 transport', C27J: 'C-27J transport', A400: 'A400M transport',
+  P8: 'P-8 maritime patrol', E3TF: 'E-3 radar aircraft', E3CF: 'E-3 radar aircraft', R135: 'RC-135 surveillance', Q4: 'Global Hawk drone', H60: 'Black Hawk helicopter', H47: 'Chinook helicopter', V22: 'Osprey tiltrotor',
+  BE20: 'King Air', TEX2: 'T-6 trainer', T38: 'T-38 trainer', E6: 'E-6 command aircraft', GLF5: 'Gulfstream V', A332: 'A330 tanker or transport',
+};
 
 const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -66,6 +92,7 @@ export class TargetFile {
         const [intel, country] = await Promise.all([fetchFlight(m), countryAt(m.lat, m.lng)]);
         if (!still()) return;
         this.flight(m, d, intel, country, false);
+        this.companies(m, intel);
         if (intel?.path.length) this.onPath(intel.path);
         break;
       }
@@ -84,7 +111,12 @@ export class TargetFile {
         } catch { /* the basics are already on screen */ }
         break;
       }
-      case 'chokepoint': this.route(m, d); break;
+      case 'chokepoint': this.route(m, d); void this.satellite(m); break;
+      case 'navy': this.navy(d); break;
+      case 'port': this.port(m, d); void this.satellite(m); break;
+      case 'site': this.site(m, d); void this.satellite(m); break;
+      case 'conflict': this.event(m, d); void this.satellite(m); break;
+      case 'gps-jam': this.interference(m, d); break;
       default:
         this.show(m.kind, m.label ?? m.kind, null, Object.entries(d).filter(([, v]) => ['string', 'number'].includes(typeof v)).slice(0, 12).map(([k, v]) => [k.replace(/_/g, ' '), String(v)]), null, '');
     }
@@ -118,7 +150,7 @@ export class TargetFile {
       : loading ? 'Looking up this aircraft…' : null;
     this.show(military ? 'Military aircraft' : 'Aircraft', r?.callsign_iata ?? s(d.callsign) ?? String(d.icao24).toUpperCase(), lead, [
       ['Airline', r?.airline?.name ?? (a?.registered_owner || null)],
-      ['Aircraft', a?.type ? `${a.manufacturer ?? ''} ${a.type}`.trim() : null],
+      ['Aircraft', (military && MILITARY_TYPES[String(d.type)]) || (a?.type ? `${a.manufacturer ?? ''} ${a.type}`.trim() : s(d.type))],
       ['Registration', a?.registration],
       ['Altitude', d.on_ground ? 'On the ground' : alt === null ? null : `${f(alt)} m (${f(alt * 3.28084)} ft)`],
       ['Speed', speed === null ? null : `${f(speed * 1.852)} km/h`],
@@ -126,7 +158,7 @@ export class TargetFile {
       ['Climbing', climb === null || d.on_ground ? null : climb > 0.8 ? 'Yes' : climb < -0.8 ? 'Descending' : 'Level flight'],
       ['Over', country ?? (loading ? null : 'Open water')],
       ['Position', position(m)],
-    ], null, `OpenSky Network, ${timeAgo(m.timestamp ?? Date.now())}${r || a ? '. Usual route and aircraft: adsbdb' : ''}`);
+    ], null, `${d.type !== undefined ? 'adsb.lol' : 'OpenSky Network'}, ${timeAgo(m.timestamp ?? Date.now())}${r || a ? '. Usual route and aircraft: adsbdb' : ''}`);
   }
 
   private vessel(m: MapMarker, d: Data): void {
@@ -182,6 +214,151 @@ export class TargetFile {
       ['Latest count', when(`${d.as_of}T00:00Z`)?.split(',')[0]],
       ['Position', position(m)],
     ], weekly.length > 8 ? this.chart(weekly) : null, 'IMF PortWatch, daily counts published weekly');
+  }
+
+  private navy(d: Data): void {
+    const ships = (d.ships ?? []) as { name: string; kind: string }[];
+    const carriers = ships.filter((x) => x.kind === 'aircraft carrier').length;
+    this.show('US Navy', String(d.area), `${ships.length} ships reported here${carriers ? `, including ${carriers === 1 ? 'an aircraft carrier' : `${carriers} aircraft carriers`}` : ''}. The marker shows the sea area, not an exact position.`, [
+      ['Reported', when(`${d.published}T00:00Z`)?.split(',')[0]],
+      ...ships.map((x): Row => [x.kind, x.name]),
+    ], null, 'USNI News Fleet and Marine Tracker. Ships may have moved since');
+  }
+
+  private port(m: MapMarker, d: Data): void {
+    const now = n(d.ships) ?? 0, before = n(d.ships_year_ago) ?? 0, tank = n(d.tankers) ?? 0, tankBefore = n(d.tankers_year_ago) ?? 0;
+    this.show('Port', String(d.name), h('div', { class: 'figures' },
+      h('div', null, h('b', null, f(before)), h('span', null, 'ship visits, a year ago')),
+      h('div', { class: before >= 20 && now < before * 0.6 ? 'bad' : '' }, h('b', null, f(now)), h('span', null, `ship visits, last ${d.days} days`))), [
+      ['Country', s(d.country)],
+      ['Tankers', tank || tankBefore ? `${f(tank)}, against ${f(tankBefore)} a year ago` : null],
+      ['Main goods', ((d.goods ?? []) as string[]).join(', ')],
+      ['Share of country’s sea imports', n(d.import_share) ? `${f(n(d.import_share)!)}%` : null],
+      ['Share of country’s sea exports', n(d.export_share) ? `${f(n(d.export_share)!)}%` : null],
+      ['Counted to', when(`${d.to}T00:00Z`)?.split(',')[0]],
+    ], null, 'IMF PortWatch, estimated from ship signals. Photo: Copernicus Sentinel-2');
+  }
+
+  private site(m: MapMarker, d: Data): void {
+    this.show(String(d.kind), String(d.name), null, [['Owner or operator', s(d.company)], ['Listed on', s(d.exchange)], ['Position', position(m)]], null,
+      'Wikidata, which can be out of date. Prices: Yahoo Finance. Photo: Copernicus Sentinel-2');
+    this.insert(this.share(String(d.company), String(d.symbol)));
+  }
+
+  private event(m: MapMarker, d: Data): void {
+    const deaths = n(d.deaths) ?? 0;
+    this.show(String(d.kind), String(d.place), s(d.headline), [
+      ['Date', when(`${d.date}T00:00Z`)?.split(',')[0]],
+      ['Country', s(d.country)],
+      ['Between', ((d.sides ?? []) as string[]).join(' and ')],
+      ['Deaths', deaths ? `${f(deaths)}, best estimate` : 'None recorded'],
+      ['Position', position(m)],
+    ], null, 'UCDP, Uppsala University (CC BY 4.0), preliminary. Photo: Copernicus Sentinel-2');
+  }
+
+  private interference(m: MapMarker, d: Data): void {
+    this.show('GPS interference', `${d.affected} of ${d.aircraft} aircraft affected`, 'Aircraft here reported poor GPS accuracy. That’s often a sign of jamming, but it doesn’t show who is doing it.', [
+      ['Date', when(`${d.date}T00:00Z`)?.split(',')[0]], ['Position', position(m)]], null, 'gpsjam.org');
+  }
+
+  /** Put something between the headline and the table. */
+  private insert(el: HTMLElement | null): void {
+    if (el) this.el.insertBefore(el, this.el.querySelector('dl'));
+  }
+
+  private share(company: string, symbol: string): HTMLElement | null {
+    const q = (dataBridge.getCached<{ shares: { rows: Quote[] } }>('shares')?.shares.rows ?? []).find((x) => x.symbol === symbol);
+    if (!q) return null;
+    const lo = Math.min(...q.history), hi = Math.max(...q.history), up = q.week >= 0;
+    const line = q.history.map((v, i) => `${i ? 'L' : 'M'}${((i / (q.history.length - 1)) * 100).toFixed(1)} ${(26 - ((v - lo) / (hi - lo || 1)) * 24).toFixed(1)}`).join('');
+    const el = h('div', { class: `share ${up ? 'up' : 'down'}`, title: 'Share price over the last month' },
+      h('div', null, h('span', null, company), h('b', null, `${f(q.price, q.price < 1000 ? 2 : 0)} ${CURRENCY[symbol.includes('.') ? symbol.split('.').pop()! : ''] ?? ''}`)),
+      h('i', null, ''), h('div', null, h('span', null, symbol), h('b', null, `${up ? '+' : '−'}${f(Math.abs(q.week), 1)}% this week`)));
+    el.querySelector('i')!.innerHTML = `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>`;
+    return el;
+  }
+
+  /** Listed companies behind an aircraft: its airline and its maker. */
+  private companies(m: MapMarker, intel: FlightIntel | null): void {
+    const known = dataBridge.getCached<{ airlines: Record<string, [string, string]>; makers: Record<string, [string, string]> }>('aviation_companies');
+    if (!known) return;
+    const airline = known.airlines[String(m.data?.callsign ?? '').slice(0, 3).toUpperCase()];
+    const made = `${intel?.aircraft?.manufacturer ?? ''} ${intel?.aircraft?.type ?? ''}`.toLowerCase();
+    const maker = Object.entries(known.makers).find(([k]) => made.includes(k))?.[1];
+    if (airline) this.insert(this.share(airline[0], airline[1]));
+    if (maker) this.insert(this.share(`${maker[0]}, the maker`, maker[1]));
+  }
+
+  /** The latest clear satellite photo of this place, with one from a year earlier to compare. */
+  private async satellite(m: MapMarker): Promise<void> {
+    const caption = h('figcaption', null, 'Finding the latest clear satellite photo…');
+    const figure = h('figure', { class: 'satellite' }, caption);
+    this.insert(figure);
+    let found: { recent: Photo | null; before: Photo | null } | null = null;
+    try {
+      const r = await fetch(`/api/intel/satellite?lat=${m.lat.toFixed(4)}&lng=${m.lng.toFixed(4)}`);
+      if (r.ok) found = await r.json();
+    } catch { /* shown as missing below */ }
+    if (this.open_ !== m.id) return;
+    if (!found?.recent) {
+      caption.textContent = 'No clear satellite photo in the last 45 days.';
+      return;
+    }
+    const img = h('img', { alt: `Satellite photo of ${m.label ?? 'this place'}` }) as HTMLImageElement;
+    const day = (p: Photo) => new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const buttons = [found.recent, found.before].filter((p): p is Photo => !!p).map((p) => {
+      const b = h('button', { onClick: () => pick(p, b) }, day(p));
+      return b;
+    });
+    const pick = (p: Photo, b: HTMLElement) => {
+      figure.classList.add('loading');
+      img.src = p.url;
+      buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    };
+    img.addEventListener('load', () => figure.classList.remove('loading'));
+    img.addEventListener('error', () => { caption.textContent = 'The satellite photo didn’t load.'; img.remove(); });
+    replaceChildren(figure, img, h('div', { class: 'dates' }, ...buttons));
+    pick(found.recent, buttons[0]);
+  }
+
+  async openCountry(iso: string, name: string): Promise<void> {
+    const id = `country-${iso}`;
+    this.open_ = id;
+    this.el.classList.add('open');
+    this.show('Country', name, 'Putting this file together…', [], null, '');
+    let c: CountryData | null = null;
+    try {
+      const r = await fetch(`/api/intel/country/${iso}`);
+      if (r.ok) c = await r.json();
+    } catch { /* handled below */ }
+    if (this.open_ !== id) return;
+    if (!c) return this.show('Country', name, 'This file couldn’t be opened. Check that the data server is running.', [], null, '');
+    const p = c.ports, against = (a: number, b: number) => `${f(a)}, against ${f(b)} a year ago`, day = (v: string) => when(`${v.slice(0, 10)}T00:00Z`)?.split(',')[0] ?? '';
+    this.show('Country', c.name, null, [
+      ['US travel advice', c.advice ? `Level ${c.advice.level} of 4, updated ${day(c.advice.updated)}` : null],
+      ['Fighting recorded', c.conflict.to ? (c.conflict.events ? `${f(c.conflict.events)} events and ${f(c.conflict.deaths)} deaths in the 30 days to ${day(c.conflict.to)}` : `None in the 30 days to ${day(c.conflict.to)}`) : null],
+      ['Deaths forecast', c.forecast ? (c.forecast.deaths < 1 ? 'Fewer than 1 a month in fighting' : `About ${f(c.forecast.deaths)} a month in fighting`) : null],
+      ['Ship visits to ports', p ? `${against(p.ships, p.ships_year_ago)} (${p.days} days)` : null],
+      ['Tanker visits', p && (p.tankers || p.tankers_year_ago) ? against(p.tankers, p.tankers_year_ago) : null],
+      ['Websites blocked', c.blocked ? `${f(c.blocked.blocked, 1)}% of volunteers’ tests` : null],
+    ], null, 'US State Department, UCDP, VIEWS, IMF PortWatch, OONI, adsb.lol, UN Comtrade, Polymarket, US Treasury');
+    const link = (text: string, url: string) => h('a', { href: sanitizeURL(url), target: '_blank', rel: 'noopener noreferrer' }, text);
+    const section = (title: string, rows: (HTMLElement | null)[]) => {
+      const shown = rows.filter((r): r is HTMLElement => !!r);
+      if (shown.length) this.el.insertBefore(h('section', null, h('h3', null, title), ...shown), this.el.querySelector('footer'));
+    };
+    const line = (left: string, right: string) => h('p', { class: 'line' }, h('span', null, left), h('b', null, right));
+    section(`Military aircraft within ${c.aircraft.within_km} km now`, c.aircraft.count
+      ? c.aircraft.near.slice(0, 6).map((a) => line(`${a.callsign ?? a.registration ?? 'No callsign'}${a.type ? `, ${MILITARY_TYPES[a.type] ?? a.type}` : ''}`, `${f(a.km)} km`))
+      : [h('p', null, 'None broadcasting. Many switch their signal off.')]);
+    section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} deaths`)));
+    if (c.trade) {
+      section(`Main suppliers, ${c.trade.year}`, c.trade.suppliers.map((t) => line(t.country, `${t.share}%`)));
+      section(`Main customers, ${c.trade.year}`, c.trade.customers.map((t) => line(t.country, `${t.share}%`)));
+    }
+    section('What people are betting', c.odds.map((o) => h('p', { class: 'line' }, link(o.question, o.url), h('b', null, `${Math.round(o.chance)}%`))));
+    section('US sanctions notices', c.sanctions.map((x) => h('p', { class: 'line' }, link(x.title, x.url), h('b', null, day(x.date)))));
+    section('Listed companies with sites here', c.companies.map(([company, symbol]) => this.share(company, symbol)).slice(0, 8));
   }
 
   private chart(weekly: [string, number][]): HTMLElement {

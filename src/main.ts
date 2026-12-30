@@ -14,6 +14,7 @@ import { BriefPanel } from '@/components/BriefPanel';
 import { FeedsPanel } from '@/components/FeedsPanel';
 import { TargetFile } from '@/components/TargetFile';
 import { Tour } from '@/tour';
+import { countryInfo } from '@/utils/places';
 import { ChokepointPanel } from '@/components/ChokepointPanel';
 import { CIIPanel } from '@/components/CIIPanel';
 import { NewsPanel } from '@/components/NewsPanel';
@@ -106,9 +107,11 @@ const markerStore = new Map<string, MapMarker[]>();
 
 /** Merge all source marker arrays and push to the map. */
 function flushMarkersToMap(): void {
+  // The military feed has better details, so it replaces the same aircraft from the general feed
+  const special = new Set((markerStore.get('military_watch') ?? []).map((m) => m.id));
   const all: MapMarker[] = [];
-  for (const markers of markerStore.values()) {
-    all.push(...markers);
+  for (const [source, markers] of markerStore) {
+    all.push(...(source === 'flights' ? markers.filter((m) => !special.has(m.id)) : markers));
   }
   mapContainer.setMarkers(all);
 }
@@ -232,6 +235,28 @@ function convertToMarkers(source: string, raw: unknown): MapMarker[] {
         data: q,
       }));
     }
+
+    // — Military activity: aircraft, US Navy groups, conflict events, GPS interference
+    case 'military_watch': {
+      const part = (k: string) => (((data[k] as Rec)?.rows ?? []) as Rec[]);
+      const at = (k: string) => toTs((data[k] as Rec)?.fetched);
+      const mark = (id: string, r: Rec, kind: MarkerKind, label: string, timestamp?: number): MapMarker => ({ id, lat: num(r.lat), lng: num(r.lon), kind, label, timestamp, data: r });
+      const fleet = data.fleet as Rec, gps = data.gps as Rec;
+      return [
+        ...part('aircraft').map((a) => mark(`flight-${a.icao24}`, a, 'flight', `${a.callsign ?? a.registration ?? 'Military aircraft'} (military)`, at('aircraft'))),
+        ...part('fleet').filter((g) => g.lat !== null).map((g) => mark(`navy-${g.area}`, { ...g, published: fleet.published, url: fleet.url }, 'navy', `US Navy, ${g.area}: ${(g.ships as unknown[]).length} ships`)),
+        ...part('conflict').map((e) => mark(`conflict-${e.id}`, e, 'conflict', `${e.kind}, ${e.place}`)),
+        ...part('gps').map((g, i) => mark(`gps-${i}`, { ...g, date: gps.date }, 'gps-jam', `GPS interference: ${g.affected} of ${g.aircraft} aircraft`)),
+      ];
+    }
+
+    // — Ports and company sites ------------------------------------------------
+    case 'ports': {
+      const p = data.ports as Rec;
+      return ((p?.rows ?? []) as Rec[]).map((r) => ({ id: `port-${r.id}`, lat: num(r.lat), lng: num(r.lon), kind: 'port' as MarkerKind, label: `${r.name} port`, data: { ...r, to: p.to, days: p.days } }));
+    }
+    case 'company_sites':
+      return ((data.sites ?? []) as Rec[]).map((r) => ({ id: `site-${r.id}`, lat: num(r.lat), lng: num(r.lon), kind: 'site' as MarkerKind, label: `${r.name} (${r.company})`, data: r }));
 
     // — Shipping chokepoints --------------------------------------------------
     case 'chokepoints': {
@@ -396,9 +421,9 @@ async function init(): Promise<void> {
   // -------------------------------------------------------------------------
 
   const MAP_SOURCES = [
-    'vessels', 'flights', 'military', 'earthquakes', 'cyber',
+    'vessels', 'flights', 'military_watch', 'earthquakes', 'cyber',
     'webcams', 'wildfires', 'radiation', 'unrest',
-    'infrastructure', 'gps_jamming', 'satellites', 'chokepoints',
+    'infrastructure', 'satellites', 'chokepoints', 'ports', 'company_sites',
   ] as const;
 
   for (const source of MAP_SOURCES) {
@@ -471,6 +496,16 @@ async function init(): Promise<void> {
     tour.stop();
     openFile(e.detail);
   }) as EventListener);
+  // Clicking a country, on the globe or in the brief, opens its file
+  const openCountry = (iso: string, name: string) => {
+    tour.stop();
+    mapContainer.getGlobe()?.closeTarget();
+    void file.openCountry(iso, name);
+  };
+  window.addEventListener('atlas:ground-click', ((e: CustomEvent<{ lat: number; lng: number }>) => {
+    void countryInfo(e.detail.lat, e.detail.lng).then((c) => { if (c?.iso && !tour.running) openCountry(c.iso, c.name); });
+  }) as EventListener);
+  window.addEventListener('atlas:country-file', ((e: CustomEvent<{ iso: string; name: string }>) => openCountry(e.detail.iso, e.detail.name)) as EventListener);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tour.stop(); });
 
   // Fly to a place picked in a panel

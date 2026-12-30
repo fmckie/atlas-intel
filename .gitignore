@@ -54,3 +54,9 @@ public/textures/*.jpg
 
 # Your own saved briefs
 dashboard/data/history/
+
+# Prices are fetched on your own computer and not for redistribution
+dashboard/data/shares_live.json
+
+# Mixed sources with their own terms: also fetched on your own computer
+dashboard/data/military_watch.json

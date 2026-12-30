@@ -11,12 +11,31 @@ import type { LayerCategory, LayerDefinition } from '@/types/index';
 export const MAP_LAYERS: LayerDefinition[] = [
   // ── Military ─────────────────────────────────────────────────────────────
   {
+    id: 'us-navy',
+    name: 'US Navy Groups',
+    icon: '⚓',
+    category: 'military',
+    defaultEnabled: true,
+    markerKind: 'navy',
+    dataSource: 'usni',
+  },
+  {
+    id: 'company-sites',
+    name: 'Company Sites',
+    icon: '🏭',
+    category: 'economic',
+    defaultEnabled: true,
+    markerKind: 'site',
+    dataSource: 'wikidata',
+  },
+  {
     id: 'conflicts',
-    name: 'Active Conflicts',
+    name: 'Conflict Events',
     icon: '⚔️',
     category: 'military',
     defaultEnabled: true,
-    dataSource: 'acled',
+    markerKind: 'conflict',
+    dataSource: 'ucdp',
     refreshInterval: 300_000,
   },
   {
@@ -362,9 +381,9 @@ export const MAP_LAYERS: LayerDefinition[] = [
     name: 'Ports & Terminals',
     icon: '🏭',
     category: 'economic',
-    defaultEnabled: false,
-    markerKind: 'infrastructure',
-    dataSource: 'static-ports',
+    defaultEnabled: true,
+    markerKind: 'port',
+    dataSource: 'portwatch',
   },
   {
     id: 'exchanges',
