@@ -87,7 +87,8 @@ def conflict() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     for back in range(4):
         month = (now.replace(day=15) - timedelta(days=30 * back))
         try:
-            text = get(f"https://ucdp.uu.se/downloads/candidateged/GEDEvent_v{month:%y}_0_{month.month}.csv").text
+            # The file is UTF-8 but the server doesn't say so, which would garble accents
+            text = get(f"https://ucdp.uu.se/downloads/candidateged/GEDEvent_v{month:%y}_0_{month.month}.csv").content.decode("utf-8-sig", "replace")
         except requests.HTTPError:
             continue
         rows = [r for r in csv.DictReader(io.StringIO(text)) if r.get("latitude")]
@@ -95,7 +96,7 @@ def conflict() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             break
     else:
         raise ValueError("no recent UCDP file")
-    known = lambda side: "an unidentified group" if side.startswith("XXX") else re.sub(r" \(Soviet Union\)", "", side)
+    known = lambda side: "an unidentified group" if side.startswith("XXX") else re.sub(r" \((?:Soviet Union|North Yemen|Zaire)\)", "", side)
     out = [{"id": r["id"], "country": re.sub(r" \(.*\)", "", r["country"]), "place": r["where_coordinates"], "lat": float(r["latitude"]), "lon": float(r["longitude"]),
             "date": r["date_start"][:10], "kind": VIOLENCE.get(r["type_of_violence"], "Violence"), "sides": [known(r["side_a"]), known(r["side_b"])],
             "deaths": int(r["best"] or 0), "headline": (r.get("source_headline") or "")[:200]} for r in rows]

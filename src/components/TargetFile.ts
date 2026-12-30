@@ -351,7 +351,7 @@ export class TargetFile {
     section(`Military aircraft within ${c.aircraft.within_km} km now`, c.aircraft.count
       ? c.aircraft.near.slice(0, 6).map((a) => line(`${a.callsign ?? a.registration ?? 'No callsign'}${a.type ? `, ${MILITARY_TYPES[a.type] ?? a.type}` : ''}`, `${f(a.km)} km`))
       : [h('p', null, 'None broadcasting. Many switch their signal off.')]);
-    section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} deaths`)));
+    section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} ${e.deaths === 1 ? 'death' : 'deaths'}`)));
     if (c.trade) {
       section(`Main suppliers, ${c.trade.year}`, c.trade.suppliers.map((t) => line(t.country, `${t.share}%`)));
       section(`Main customers, ${c.trade.year}`, c.trade.customers.map((t) => line(t.country, `${t.share}%`)));
