@@ -11,6 +11,15 @@ import type { LayerCategory, LayerDefinition } from '@/types/index';
 export const MAP_LAYERS: LayerDefinition[] = [
   // ── Military ─────────────────────────────────────────────────────────────
   {
+    id: 'airspace',
+    name: 'Airspace Hazards',
+    icon: '⚠️',
+    category: 'aviation',
+    defaultEnabled: false,
+    markerKind: 'airspace',
+    dataSource: 'aviationweather',
+  },
+  {
     id: 'us-navy',
     name: 'US Navy Groups',
     icon: '⚓',
@@ -182,7 +191,8 @@ export const MAP_LAYERS: LayerDefinition[] = [
     name: 'Volcanic Activity',
     icon: '🌋',
     category: 'seismic',
-    defaultEnabled: false,
+    defaultEnabled: true,
+    markerKind: 'volcano',
     dataSource: 'smithsonian-gvp',
     refreshInterval: 600_000,
   },
@@ -232,11 +242,12 @@ export const MAP_LAYERS: LayerDefinition[] = [
   },
   {
     id: 'displacement',
-    name: 'Population Displacement',
+    name: 'People Displaced',
     icon: '🏃',
     category: 'civil',
-    defaultEnabled: false,
-    dataSource: 'unhcr',
+    defaultEnabled: true,
+    markerKind: 'displaced',
+    dataSource: 'idmc',
     refreshInterval: 3_600_000,
   },
   {
@@ -280,12 +291,12 @@ export const MAP_LAYERS: LayerDefinition[] = [
   },
   {
     id: 'power-grid',
-    name: 'Power Grid Status',
+    name: 'Power Stations',
     icon: '⚡',
     category: 'infrastructure',
     defaultEnabled: false,
-    markerKind: 'infrastructure',
-    dataSource: 'power-outage',
+    markerKind: 'power',
+    dataSource: 'wri',
     refreshInterval: 300_000,
   },
   {
@@ -460,6 +471,7 @@ export const MAP_LAYERS: LayerDefinition[] = [
     icon: '🚀',
     category: 'space',
     defaultEnabled: false,
+    markerKind: 'launch',
     dataSource: 'launch-library',
     refreshInterval: 3_600_000,
   },

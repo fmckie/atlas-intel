@@ -60,3 +60,10 @@ dashboard/data/shares_live.json
 
 # Mixed sources with their own terms: also fetched on your own computer
 dashboard/data/military_watch.json
+
+# Undersea cables: licence doesn't allow commercial use, so fetched on your own computer
+dashboard/data/cables_live.json
+
+# Many sources with their own terms: also fetched on your own computer
+dashboard/data/places_live.json
+dashboard/data/countries_live.json

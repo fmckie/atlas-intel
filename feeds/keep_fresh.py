@@ -26,14 +26,17 @@ JOBS = {  # script: (file it writes, seconds between runs)
     "press": ("press_live.json", 20 * MIN),
     "news_tracker": ("news_live.json", 30 * MIN),
     "world": ("world_live.json", 60 * MIN),
+    "places": ("places_live.json", 30 * MIN),
     "shares": ("shares_live.json", 30 * MIN),
+    "countries": ("countries_live.json", 120 * MIN),
+    "cables": ("cables_live.json", 10080 * MIN),
     "ports": ("ports_live.json", 1440 * MIN),
     "wildfire_tracker": ("wildfire_live.json", 60 * MIN),
     "cyber_tracker": ("cyber_threats_live.json", 360 * MIN),
     "chokepoint_tracker": ("chokepoints_live.json", 720 * MIN),
     "radiation_tracker": ("radiation_live.json", 1440 * MIN),
 }
-BRIEF_NEEDS = {"press", "world", "chokepoint_tracker", "ports"}
+BRIEF_NEEDS = {"press", "world", "chokepoint_tracker", "ports", "places", "countries"}
 
 
 def fetched_at(path: Path) -> float:

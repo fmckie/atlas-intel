@@ -34,6 +34,17 @@ interface CountryData {
   odds: { question: string; chance: number; week: number; url: string }[];
   sanctions: { date: string; title: string; url: string }[];
   companies: [string, string][];
+  economy: { year: number; growth?: number; growth_next?: number; inflation?: number; debt?: number } | null;
+  refugees: { year: number; abroad: number; inside: number } | null;
+  hunger: { phase: number; name: string; date: string } | null;
+  ransomware: { claims: number; from: string } | null;
+  uk_advice: { alerts: string[]; updated: string } | null;
+  displaced: Record<string, number>;
+  elections: { date: string; what: string }[];
+  market: { name: string; price: number; week: number } | null;
+  currency: { code: string; price: number; month: number } | null;
+  power: { name: string; mw: number; fuel: string }[];
+  borders: { port: string; crossing: string; cars: number | null; lorries: number | null }[];
 }
 
 const CURRENCY: Record<string, string> = { '': 'USD', L: 'GBp', PA: 'EUR', DE: 'EUR', AS: 'EUR', BR: 'EUR', MI: 'EUR', MC: 'EUR', HE: 'EUR', TO: 'CAD', AX: 'AUD', SI: 'SGD', HK: 'HKD', T: 'JPY', KS: 'KRW', NS: 'INR', BO: 'INR', IS: 'TRY', OL: 'NOK', ST: 'SEK', CO: 'DKK', SW: 'CHF', SR: 'SAR', SA: 'BRL', JO: 'ZAc', SS: 'CNY' };
@@ -117,6 +128,25 @@ export class TargetFile {
       case 'site': this.site(m, d); void this.satellite(m); break;
       case 'conflict': this.event(m, d); void this.satellite(m); break;
       case 'gps-jam': this.interference(m, d); break;
+      case 'power':
+        this.show('Power station', String(d.name), null, [['Fuel', s(d.fuel)], ['Size', `${f(n(d.mw) ?? 0)} megawatts`], ['Owner', s(d.owner)], ['Country', s(d.country)], ['Position', position(m)]], null,
+          `Global Power Plant Database, WRI (CC BY 4.0), last updated in ${d.to}, so it may have closed or changed since. Photo: Copernicus Sentinel-2`);
+        void this.satellite(m);
+        break;
+      case 'displaced':
+        this.show('People displaced', `${f(n(d.people) ?? 0)} people`, s(d.event), [['Where', s(d.place)], ['Cause', `${d.cause}${d.type && d.type !== d.cause ? `, ${String(d.type).toLowerCase()}` : ''}`], ['Date', when(`${d.date}T00:00Z`)?.split(',')[0]], ['Reported by', s(d.source)]], null,
+          'Internal Displacement Monitoring Centre, provisional. The marker is often the middle of a region, not the exact place');
+        break;
+      case 'volcano':
+        this.show('Volcano', String(d.name), s(d.report), [['Status', s(d.status)], ['Country', s(d.country)], ['Report covers', s(d.week)], ['Position', position(m)]], null, 'Smithsonian Global Volcanism Program and US Geological Survey. Photo: Copernicus Sentinel-2');
+        void this.satellite(m);
+        break;
+      case 'launch':
+        this.show('Rocket launch', String(d.name), null, [['Planned for', when(d.when)], ['Purpose', s(d.purpose)], ['Launched by', s(d.by)], ['From', s(d.site)], ['Place', s(d.place)]], null, 'The Space Devs. Launch times often change');
+        break;
+      case 'airspace':
+        this.show('Airspace', String(d.kind), s(d.area), [['Detail', s(d.detail)], ['Up to', n(d.top) ? `${f(n(d.top)!)} ft` : null], ['Until', d.until ? when(d.until) : null], ['Middle of area', position(m)]], null, String(d.source));
+        break;
       default:
         this.show(m.kind, m.label ?? m.kind, null, Object.entries(d).filter(([, v]) => ['string', 'number'].includes(typeof v)).slice(0, 12).map(([k, v]) => [k.replace(/_/g, ' '), String(v)]), null, '');
     }
@@ -236,7 +266,7 @@ export class TargetFile {
       ['Share of country’s sea imports', n(d.import_share) ? `${f(n(d.import_share)!)}%` : null],
       ['Share of country’s sea exports', n(d.export_share) ? `${f(n(d.export_share)!)}%` : null],
       ['Counted to', when(`${d.to}T00:00Z`)?.split(',')[0]],
-    ], null, 'IMF PortWatch, estimated from ship signals. Photo: Copernicus Sentinel-2');
+    ], null, 'IMF PortWatch, from ship signals, so ships with their signal off aren’t counted. Photo: Copernicus Sentinel-2');
   }
 
   private site(m: MapMarker, d: Data): void {
@@ -335,13 +365,24 @@ export class TargetFile {
     if (!c) return this.show('Country', name, 'This file couldn’t be opened. Check that the data server is running.', [], null, '');
     const p = c.ports, against = (a: number, b: number) => `${f(a)}, against ${f(b)} a year ago`, day = (v: string) => when(`${v.slice(0, 10)}T00:00Z`)?.split(',')[0] ?? '';
     this.show('Country', c.name, null, [
+      ['UK travel advice', c.uk_advice ? `${c.uk_advice.alerts.length ? c.uk_advice.alerts.join('; ') : 'No warning against travel'}, updated ${day(c.uk_advice.updated)}` : null],
       ['US travel advice', c.advice ? `Level ${c.advice.level} of 4, updated ${day(c.advice.updated)}` : null],
       ['Fighting recorded', c.conflict.to ? (c.conflict.events ? `${f(c.conflict.events)} events and ${f(c.conflict.deaths)} deaths in the 30 days to ${day(c.conflict.to)}` : `None in the 30 days to ${day(c.conflict.to)}`) : null],
       ['Deaths forecast', c.forecast ? (c.forecast.deaths < 1 ? 'Fewer than 1 a month in fighting' : `About ${f(c.forecast.deaths)} a month in fighting`) : null],
       ['Ship visits to ports', p ? `${against(p.ships, p.ships_year_ago)} (${p.days} days)` : null],
       ['Tanker visits', p && (p.tankers || p.tankers_year_ago) ? against(p.tankers, p.tankers_year_ago) : null],
+      ['Growth', c.economy?.growth !== undefined ? `${f(c.economy.growth, 1)}% in ${c.economy.year}${c.economy.growth_next !== undefined ? `, ${f(c.economy.growth_next, 1)}% expected next year` : ''}` : null],
+      ['Inflation', c.economy?.inflation !== undefined ? `${f(c.economy.inflation, 1)}% in ${c.economy.year}` : null],
+      ['Government debt', c.economy?.debt !== undefined ? `${f(c.economy.debt)}% of the economy` : null],
+      ['Stock market', c.market ? `${c.market.name}, ${c.market.week >= 0 ? 'up' : 'down'} ${f(Math.abs(c.market.week), 1)}% this week` : null],
+      ['Currency', c.currency ? `${f(c.currency.price, 2)} ${c.currency.code} to the US dollar, ${c.currency.month > 0 ? 'weaker' : 'stronger'} by ${f(Math.abs((100 / (100 + c.currency.month) - 1) * 100), 1)}% this month` : null],
+      ['Food crisis level', c.hunger ? `${c.hunger.name} (${c.hunger.phase} of 5) in the worst areas, ${day(c.hunger.date)}` : null],
+      ['Fled abroad', c.refugees && c.refugees.abroad > 1000 ? `${f(c.refugees.abroad)} people` : null],
+      ['Displaced inside', c.refugees && c.refugees.inside > 1000 ? `${f(c.refugees.inside)} people` : null],
+      ['Newly displaced', Object.keys(c.displaced).length ? `${Object.entries(c.displaced).map(([k, v]) => `${f(v)} by ${k.toLowerCase()}`).join(', ')}, last 30 days` : null],
+      ['Ransomware', c.ransomware ? `${f(c.ransomware.claims)} claimed attacks since ${day(c.ransomware.from)}` : null],
       ['Websites blocked', c.blocked ? `${f(c.blocked.blocked, 1)}% of volunteers’ tests` : null],
-    ], null, 'US State Department, UCDP, VIEWS, IMF PortWatch, OONI, adsb.lol, UN Comtrade, Polymarket, US Treasury');
+    ], null, 'US State Department, UCDP, VIEWS, IMF PortWatch, OONI, adsb.lol, UN Comtrade, Polymarket, US Treasury, UK Foreign Office, IMF, UNHCR, IDMC, FEWS NET, Wikipedia, Yahoo Finance, WRI, ransomware.live');
     const link = (text: string, url: string) => h('a', { href: sanitizeURL(url), target: '_blank', rel: 'noopener noreferrer' }, text);
     const section = (title: string, rows: (HTMLElement | null)[]) => {
       const shown = rows.filter((r): r is HTMLElement => !!r);
@@ -351,6 +392,7 @@ export class TargetFile {
     section(`Military aircraft within ${c.aircraft.within_km} km now`, c.aircraft.count
       ? c.aircraft.near.slice(0, 6).map((a) => line(`${a.callsign ?? a.registration ?? 'No callsign'}${a.type ? `, ${MILITARY_TYPES[a.type] ?? a.type}` : ''}`, `${f(a.km)} km`))
       : [h('p', null, 'None broadcasting. Many switch their signal off.')]);
+    section('Coming elections', c.elections.map((e) => line(e.what, day(e.date))));
     section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} ${e.deaths === 1 ? 'death' : 'deaths'}`)));
     if (c.trade) {
       section(`Main suppliers, ${c.trade.year}`, c.trade.suppliers.map((t) => line(t.country, `${t.share}%`)));
@@ -358,6 +400,8 @@ export class TargetFile {
     }
     section('What people are betting', c.odds.map((o) => h('p', { class: 'line' }, link(o.question, o.url), h('b', null, `${Math.round(o.chance)}%`))));
     section('US sanctions notices', c.sanctions.map((x) => h('p', { class: 'line' }, link(x.title, x.url), h('b', null, day(x.date)))));
+    section('Biggest power stations', c.power.map((x) => line(`${x.name}, ${x.fuel.toLowerCase()}`, `${f(x.mw)} MW`)));
+    section('Longest border waits, US side', c.borders.filter((b) => b.cars || b.lorries).map((b) => line([b.port, b.crossing].filter(Boolean).join(', '), `${f(Math.max(b.cars ?? 0, b.lorries ?? 0))} min`)));
     section('Listed companies with sites here', c.companies.map(([company, symbol]) => this.share(company, symbol)).slice(0, 8));
   }
 

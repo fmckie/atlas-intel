@@ -20,7 +20,7 @@ interface DataSourceConfig {
 }
 
 /**
- * All 30 data sources served by the FastAPI backend.
+ * All data sources served by the FastAPI backend.
  * Intervals are tuned per source: high-frequency live feeds poll faster,
  * static reference data polls infrequently.
  */
@@ -39,7 +39,6 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   unrest:             { endpoint: '/api/data/unrest_live.json',          interval: 60_000,   critical: true  },
   infrastructure:     { endpoint: '/api/data/infrastructure_live.json',  interval: 120_000,  critical: false },
   gps_jamming:        { endpoint: '/api/data/gps_jamming_live.json',     interval: 60_000,   critical: true  },
-  cables:             { endpoint: '/api/data/cable_health_live.json',    interval: 120_000,  critical: false },
 
   chokepoints:        { endpoint: '/api/data/chokepoints_live.json',     interval: 600_000,  critical: false },
 
@@ -50,6 +49,12 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   company_sites:      { endpoint: '/api/data/company_sites.json',        interval: 3_600_000, critical: false },
   aviation_companies: { endpoint: '/api/data/aviation_companies.json',   interval: 3_600_000, critical: false },
   shares:             { endpoint: '/api/data/shares_live.json',          interval: 300_000,  critical: false },
+
+  world:              { endpoint: '/api/data/world_live.json',           interval: 300_000,  critical: false },
+  places:             { endpoint: '/api/data/places_live.json',          interval: 300_000,  critical: false },
+  countries:          { endpoint: '/api/data/countries_live.json',       interval: 600_000,  critical: false },
+  power_stations:     { endpoint: '/api/data/power_stations.json',       interval: 3_600_000, critical: false },
+  cables:             { endpoint: '/api/data/cables_live.json',          interval: 3_600_000, critical: false },
 
   // — Alerts / analytical —
   alerts:             { endpoint: '/api/data/alerts.json',               interval: 30_000,   critical: true  },

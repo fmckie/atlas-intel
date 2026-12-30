@@ -31,6 +31,23 @@ def shapes() -> dict[str, dict[str, Any]]:
     return out
 
 
+OTHER_NAMES = {"united states": "USA", "united kingdom": "GBR", "russia": "RUS", "south korea": "KOR", "north korea": "PRK", "ivory coast": "CIV", "czech republic": "CZE", "turkey": "TUR", "palestine": "PSE",
+               "democratic republic of the congo": "COD", "republic of the congo": "COG", "the gambia": "GMB", "gambia": "GMB", "the bahamas": "BHS", "bahamas": "BHS", "serbia": "SRB", "tanzania": "TZA", "syria": "SYR", "iran": "IRN", "east timor": "TLS"}
+
+
+def iso_for(name: str) -> str | None:
+    """Three-letter code for a country's everyday English name."""
+    key = name.strip().lower()
+    return OTHER_NAMES.get(key) or next((iso for iso, s in shapes().items() if s["name"].lower() == key), None)
+
+
+@lru_cache(maxsize=256)
+def uk_advice(name: str) -> dict[str, Any] | None:
+    slug = name.lower().replace(",", "").replace("'", "").replace(" ", "-")
+    details = get(f"https://www.gov.uk/api/content/foreign-travel-advice/{slug}").json()["details"]
+    return {"alerts": [a.replace("_", " ") for a in details.get("alert_status") or []], "updated": details["updated_at"], "url": f"https://www.gov.uk/foreign-travel-advice/{slug}"}
+
+
 def km(a: tuple[float, float], b: tuple[float, float]) -> float:
     la1, lo1, la2, lo2 = map(math.radians, (*a, *b))
     return 12742 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
@@ -120,7 +137,24 @@ def build(iso: str) -> dict[str, Any] | None:
         partners = trade(iso)
     except Exception:  # trade data is extra: the rest of the file should still open
         partners = None
+    try:
+        uk = uk_advice(shape["name"])
+    except Exception:  # no page for this country, or the site is down
+        uk = None
+    facts, spots, prices = read("countries_live.json"), read("places_live.json"), read("shares_live.json")
+    fact = lambda k: next(({**r, **{x: v for x, v in facts[k].items() if x not in ("rows", "fetched")}} for r in rows(facts, k) if r["iso"] == iso), None)
+    month = (datetime.now(timezone.utc).date() - timedelta(days=30)).isoformat()
+    moved: dict[str, int] = {}
+    for d in rows(spots, "displaced"):
+        if d["iso"] == iso and d["date"] >= month:
+            moved[d["cause"]] = moved.get(d["cause"], 0) + d["people"]
+    stations = sorted((s for s in read("power_stations.json").get("stations", []) if s["iso"] == iso), key=lambda s: -s["mw"])
     return {
+        "economy": fact("economy"), "refugees": fact("refugees"), "hunger": fact("hunger"), "ransomware": fact("ransomware"), "uk_advice": uk, "displaced": moved,
+        "elections": [e for e in rows(facts, "elections") if e["iso"] == iso][:3],
+        "market": next((m for m in rows(prices, "indexes") if m["iso"] == iso), None), "currency": next((c for c in rows(prices, "currencies") if iso in c["isos"]), None),
+        "power": [{k: s[k] for k in ("name", "mw", "fuel", "lat", "lon")} for s in stations[:4]],
+        "borders": sorted((b for b in rows(spots, "borders") if b["border"] == iso or iso == "USA"), key=lambda b: -max(b["cars"] or 0, b["lorries"] or 0))[:4],
         "iso": iso, "name": name, "forecast": forecast, "advice": advice, "trade": partners,
         "aircraft": {"near": sorted(near, key=lambda a: a["km"])[:12], "count": len(near), "within_km": NEAR_KM, "at": watch.get("aircraft", {}).get("fetched")},
         "conflict": {"events": len(recent), "deaths": sum(e["deaths"] for e in recent), "to": since, "worst": sorted(recent, key=lambda e: -e["deaths"])[:3]},

@@ -9,9 +9,9 @@ import type { MapMarker } from '@/types/index';
 import { headingVector, toVector } from './geo';
 
 type Shaped = 'flight' | 'vessel';
-type Dots = 'fire' | 'earthquake' | 'port' | 'site' | 'conflict' | 'gps-jam';
+type Dots = 'fire' | 'earthquake' | 'port' | 'site' | 'conflict' | 'gps-jam' | 'power' | 'displaced' | 'volcano' | 'launch' | 'airspace';
 export type DrawnKind = Shaped | Dots;
-export const DRAWN_KINDS: readonly string[] = ['flight', 'vessel', 'fire', 'earthquake', 'conflict', 'port', 'site', 'gps-jam'];
+export const DRAWN_KINDS: readonly string[] = ['flight', 'vessel', 'fire', 'earthquake', 'conflict', 'port', 'site', 'gps-jam', 'power', 'displaced', 'volcano', 'launch', 'airspace'];
 const perKind = <T>(make: () => T) => Object.fromEntries(DRAWN_KINDS.map((k) => [k, make()])) as Record<DrawnKind, T>;
 
 const HALF: Record<Shaped, [number, number][]> = {
@@ -78,6 +78,7 @@ const SYMBOL_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(mix(vC, vec3(0.02, 0.03, 0.05), smoothstep(0.62, 0.8, r)), vA);
   }`;
 
+const FUEL_COLORS: Record<string, string> = { Nuclear: '#c4ff4d', Coal: '#9a8f86', Gas: '#ffb35c', Oil: '#e0764a', Hydro: '#4db8ff', Solar: '#ffe45c', Wind: '#8ff0d2' };
 const SITE_COLORS: Record<string, string> = { Refinery: '#ff9a3d', Mine: '#c79bff', 'Power station': '#ffe45c', Factory: '#7de0b0' };
 
 /** Size and colour of one symbol. */
@@ -90,6 +91,11 @@ function look(kind: Dots, d: Record<string, unknown>): [number, string] {
       const share = num(d.ships_year_ago) >= 20 ? num(d.ships) / num(d.ships_year_ago) : 1;
       return [0.6 + Math.min(Math.sqrt(num(d.ships)), 40) / 32, share < 0.5 ? '#ff7a3d' : '#58b7ff'];
     }
+    case 'power': return [0.6 + Math.min(num(d.mw), 8000) / 6500, FUEL_COLORS[String(d.fuel)] ?? '#c9d1d9'];
+    case 'displaced': return [0.6 + Math.min(Math.sqrt(num(d.people)), 450) / 170, d.cause === 'Conflict' ? '#ff9ec2' : '#9fd6ff'];
+    case 'volcano': return [1.25, '#ff5a1f'];
+    case 'launch': return [1.1, '#ffffff'];
+    case 'airspace': return [1, d.kind === 'US flight restriction' ? '#ff7ad9' : '#ffd166'];
     case 'site': return [0.85, SITE_COLORS[String(d.kind)] ?? '#ffffff'];
     default: return [0.7 + Math.min(num(d.affected), 60) / 60, '#ff4fd8'];
   }
@@ -182,10 +188,10 @@ export class ObjectLayer {
     const points = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: DOT_VERTEX, fragmentShader: kind === 'fire' ? FIRE_FRAGMENT : kind === 'earthquake' ? QUAKE_FRAGMENT : SYMBOL_FRAGMENT,
       transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, shape: { value: { port: 2, site: 1, 'gps-jam': 3 }[kind as string] ?? 0 } },
+      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, shape: { value: { port: 2, site: 1, 'gps-jam': 3, power: 2, volcano: 1, launch: 1 }[kind as string] ?? 0 } },
     }));
     points.frustumCulled = false;
-    points.renderOrder = kind === 'gps-jam' ? 4 : kind === 'port' || kind === 'site' ? 4.5 : 5;
+    points.renderOrder = kind === 'gps-jam' ? 4 : kind === 'port' || kind === 'site' || kind === 'power' ? 4.5 : 5;
     return [points];
   }
 
@@ -194,7 +200,8 @@ export class ObjectLayer {
     const close = 1 - THREE.MathUtils.smoothstep(Math.log10(above), -2, 0.3);
     const perPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / height;
     const px: Record<DrawnKind, number> = { flight: 7 + 23 * close, vessel: 8 + 26 * close, fire: 11 + 30 * close, earthquake: 40 + 60 * close,
-      conflict: 6 + 14 * close, port: 5 + 13 * close, site: 6 + 14 * close, 'gps-jam': 16 + 60 * close };
+      conflict: 6 + 14 * close, port: 5 + 13 * close, site: 6 + 14 * close, 'gps-jam': 16 + 60 * close,
+      power: 5 + 13 * close, displaced: 6 + 14 * close, volcano: 8 + 14 * close, launch: 8 + 14 * close, airspace: 8 + 14 * close };
     for (const kind of Object.keys(this.meshes) as DrawnKind[]) {
       for (const mesh of this.meshes[kind]) {
         const u = (mesh.material as THREE.ShaderMaterial).uniforms;

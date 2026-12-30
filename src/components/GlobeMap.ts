@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { MapMarker, Coordinates, RenderQuality } from '@/types/index';
 import { debounce } from '@/utils/dom-utils';
 import { RealEarth } from '@/globe/RealEarth';
+import { CableLayer, type Cable } from '@/globe/CableLayer';
 import { DRAWN_KINDS, ObjectLayer } from '@/globe/ObjectLayer';
 import { TargetView } from '@/globe/TargetView';
 
@@ -31,6 +32,7 @@ export class GlobeMap {
   private resizeHandler: (() => void) | null = null;
   private earth: RealEarth | null = null;
   private objects: ObjectLayer | null = null;
+  private cables: CableLayer | null = null;
   private target: TargetView | null = null;
   private reticle = document.createElement('div');
   private hoverLabel = document.createElement('div');
@@ -88,6 +90,7 @@ export class GlobeMap {
     const scene = this.globe.scene();
     this.earth = new RealEarth(scene, this.globe.renderer().capabilities.getMaxAnisotropy());
     this.objects = new ObjectLayer(scene);
+    this.cables = new CableLayer(scene);
     this.target = new TargetView(scene, this.camera());
     this.globe.globeMaterial(this.earth.material).lights([]);
     this.reticle.className = 'reticle';
@@ -181,6 +184,14 @@ export class GlobeMap {
 
   drawPath(path: [number, number, number][]): void {
     this.target?.drawPath(path);
+  }
+
+  setCables(cables: Cable[]): void {
+    this.cables?.set(cables);
+  }
+
+  showCables(on: boolean): void {
+    this.cables?.show(on);
   }
 
   getTargetKind(): string | null {

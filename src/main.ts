@@ -14,25 +14,18 @@ import { BriefPanel } from '@/components/BriefPanel';
 import { FeedsPanel } from '@/components/FeedsPanel';
 import { TargetFile } from '@/components/TargetFile';
 import { Tour } from '@/tour';
+import type { Cable } from '@/globe/CableLayer';
 import { countryInfo } from '@/utils/places';
 import { ChokepointPanel } from '@/components/ChokepointPanel';
 import { CIIPanel } from '@/components/CIIPanel';
+import { livePanels } from '@/components/LivePanels';
 import { NewsPanel } from '@/components/NewsPanel';
 import { LiveNewsPanel } from '@/components/LiveNewsPanel';
 import { InsightsPanel } from '@/components/InsightsPanel';
 import { DeductionPanel } from '@/components/DeductionPanel';
 import { StrategicPosturePanel } from '@/components/StrategicPosturePanel';
 import { StrategicRiskPanel } from '@/components/StrategicRiskPanel';
-import { MarketPanel } from '@/components/MarketPanel';
-import { CommodityPanel } from '@/components/CommodityPanel';
-import { EnergyPanel } from '@/components/EnergyPanel';
-import { PredictionPanel } from '@/components/PredictionPanel';
-import { LiveWebcamsPanel } from '@/components/LiveWebcamsPanel';
 import { MonitorPanel } from '@/components/MonitorPanel';
-import { CascadePanel } from '@/components/CascadePanel';
-import { DisplacementPanel } from '@/components/DisplacementPanel';
-import { ClimateAnomalyPanel } from '@/components/ClimateAnomalyPanel';
-import { AirlineIntelPanel } from '@/components/AirlineIntelPanel';
 import { CountryBriefPage } from '@/components/CountryBriefPage';
 import { SettingsPanel } from '@/components/SettingsPanel';
 
@@ -72,16 +65,8 @@ const panels: Panel[] = [
   new DeductionPanel(),
   new StrategicPosturePanel(),
   new StrategicRiskPanel(),
-  new MarketPanel(),
-  new CommodityPanel(),
-  new EnergyPanel(),
-  new PredictionPanel(),
-  new LiveWebcamsPanel(),
   new MonitorPanel(),
-  new CascadePanel(),
-  new DisplacementPanel(),
-  new ClimateAnomalyPanel(),
-  new AirlineIntelPanel(),
+  ...livePanels(),
   new SettingsPanel(),
 ];
 
@@ -258,6 +243,20 @@ function convertToMarkers(source: string, raw: unknown): MapMarker[] {
     case 'company_sites':
       return ((data.sites ?? []) as Rec[]).map((r) => ({ id: `site-${r.id}`, lat: num(r.lat), lng: num(r.lon), kind: 'site' as MarkerKind, label: `${r.name} (${r.company})`, data: r }));
 
+    // — People displaced, volcanoes, airspace, launches and power stations --------
+    case 'places': {
+      const rows = (k: string) => (((data[k] as Rec)?.rows ?? []) as Rec[]);
+      const mark = (k: string, kind: MarkerKind, name: (r: Rec) => string) => rows(k).map((r, i): MapMarker => ({ id: `${kind}-${r.id ?? i}`, lat: num(r.lat), lng: num(r.lon), kind, label: name(r), data: r }));
+      return [
+        ...mark('displaced', 'displaced', (r) => `${num(r.people).toLocaleString('en-GB')} people displaced, ${r.place}`),
+        ...mark('volcanoes', 'volcano', (r) => `${r.name} volcano`),
+        ...mark('airspace', 'airspace', (r) => `${r.kind}, ${r.area}`),
+        ...mark('launches', 'launch', (r) => `Launch: ${r.name}`),
+      ];
+    }
+    case 'power_stations':
+      return ((data.stations ?? []) as Rec[]).map((r) => ({ id: `power-${r.id}`, lat: num(r.lat), lng: num(r.lon), kind: 'power' as MarkerKind, label: `${r.name} power station`, data: { ...r, to: data.to } }));
+
     // — Shipping chokepoints --------------------------------------------------
     case 'chokepoints': {
       const points = (data.chokepoints ?? []) as Rec[];
@@ -423,7 +422,7 @@ async function init(): Promise<void> {
   const MAP_SOURCES = [
     'vessels', 'flights', 'military_watch', 'earthquakes', 'cyber',
     'webcams', 'wildfires', 'radiation', 'unrest',
-    'infrastructure', 'satellites', 'chokepoints', 'ports', 'company_sites',
+    'infrastructure', 'satellites', 'chokepoints', 'ports', 'company_sites', 'places', 'power_stations',
   ] as const;
 
   for (const source of MAP_SOURCES) {
@@ -507,6 +506,12 @@ async function init(): Promise<void> {
   }) as EventListener);
   window.addEventListener('atlas:country-file', ((e: CustomEvent<{ iso: string; name: string }>) => openCountry(e.detail.iso, e.detail.name)) as EventListener);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tour.stop(); });
+
+  // Undersea cables are lines, so they have their own layer
+  dataBridge.on('cables', (raw) => mapContainer.getGlobe()?.setCables((((raw as Rec).cables as Rec)?.rows ?? []) as Cable[]));
+  window.addEventListener('atlas:layer-toggled', ((e: CustomEvent<{ layerId: string; enabled: boolean }>) => {
+    if (e.detail.layerId === 'undersea-cables') mapContainer.getGlobe()?.showCables(e.detail.enabled);
+  }) as EventListener);
 
   // Fly to a place picked in a panel
   window.addEventListener('atlas:fly-to', ((e: CustomEvent) => {

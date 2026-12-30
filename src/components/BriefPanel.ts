@@ -15,6 +15,8 @@ interface Money { name: string; unit: string; kind: string; date: string; value:
 interface Brief {
   generated_at: string; date: string; compared_with: string | null; stories: Story[]; notable: Fact[]; money: Money[];
   odds_moved: { question: string; chance: number; week: number; url: string }[];
+  recorded?: { date: string; topic: string; text: string; url: string; reporter: string }[];
+  elections?: { date: string; country: string; what: string }[];
   forecasts_rising: { country: string; deaths: number; before: number }[];
   press: { headlines: number; answered: number; outlets: number };
 }
@@ -53,6 +55,8 @@ export class BriefPanel {
         h('p', null, `${b.press.headlines.toLocaleString('en-GB')} headlines from ${b.press.answered} outlets, updated ${timeAgo(new Date(b.generated_at).getTime())}`)), close),
       h('div', { class: 'money' }, ...b.money.map((m) => this.price(m))),
       ...b.stories.map((s) => this.story(s, b.compared_with)),
+      ...(b.recorded?.length ? [this.list('Other events in the last two days', b.recorded.map((e) => this.fact({ text: e.text, url: e.url, source: `${e.reporter}, listed by Wikipedia’s editors`, date: e.date })))] : []),
+      ...(b.elections?.length ? [this.list('Elections in the next six weeks', b.elections.map((e) => this.fact({ text: `${e.country}: ${e.what}`, source: 'Wikipedia', date: e.date })))] : []),
       ...(b.notable.length ? [this.list('Also measured or announced', b.notable.map((n) => this.fact(n)))] : []),
       ...(b.odds_moved.length ? [this.list('Odds that moved most this week', b.odds_moved.map((o) => this.fact({ text: o.question, chance: o.chance, week: o.week, url: o.url, source: 'Polymarket' })))] : []),
       ...(b.forecasts_rising.length ? [this.list('Where deadlier fighting is now forecast', b.forecasts_rising.map((f) => this.fact({ text: `${f.country}: about ${Math.round(f.deaths).toLocaleString('en-GB')} deaths a month, up from ${Math.round(f.before).toLocaleString('en-GB')}`, source: 'VIEWS' })))] : []),

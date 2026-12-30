@@ -22,6 +22,8 @@ Every object on the globe opens a file with what the public sources say about it
 | **Conflict event** | Who was fighting, estimated deaths and the source headline |
 | **Port** | Ship and tanker visits against a year ago, and its main goods |
 | **Company site** | The mine, refinery, power station or factory, its listed owner and that company's share price |
+| **Power station** | Fuel, size and owner |
+| **People displaced, volcano, rocket launch, airspace hazard** | What was reported, where and by whom |
 | **A country** | Trade partners, port traffic, nearby military aircraft, recent fighting, forecasts, odds and sanctions notices |
 
 Ports, company sites, conflict events and shipping routes also show the latest clear satellite photo of the place, next to one from about a year earlier.
@@ -74,6 +76,15 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Share prices | Yahoo Finance | Every 30 minutes, for personal use |
 | Satellite photos | Copernicus Sentinel-2, via Microsoft Planetary Computer | Every few days, if the sky is clear |
 | Trade between countries | UN Comtrade | Yearly |
+| Power stations, 3,234 | Global Power Plant Database | Fixed list, last updated in 2021 |
+| Undersea cables | TeleGeography | Weekly check |
+| People displaced, refugees, food crises | IDMC, UNHCR, FEWS NET | Daily, yearly and every few months |
+| Volcanoes, airspace hazards, rocket launches | Smithsonian, US Aviation Weather Center and FAA, Launch Library | Weekly to every 30 minutes |
+| Traffic delays | US airports, US land borders and London roads only | Every 30 to 60 minutes |
+| Growth, inflation and debt | IMF | Yearly, partly estimates |
+| Share indexes, commodities, currencies | Yahoo Finance | Every 30 to 60 minutes, for personal use |
+| Interest rate and recession odds | Kalshi | Every three hours |
+| Elections and other listed events | Wikipedia | Daily and every two hours |
 | Blocked websites, sanctions notices | OONI, US Treasury | Daily |
 | Prices | FRED: oil, gas, the dollar, US borrowing cost and share swings | Daily, a day or more behind |
 | Disasters, outages, outbreaks, travel advice | GDACS, IODA, WHO, US State Department | Hourly check |
@@ -81,7 +92,7 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 
 None of these need a key. While the app is running, each one updates by itself, from every five minutes for ships to once a day for radiation. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
-**Some panels aren't connected yet.** Nine of them, including markets, energy and webcams, still show example figures and are marked "SAMPLE DATA". The military base, pipeline and trade route lists are fixed reference data, and GPS jamming zones are estimates. The country instability scores mostly start from preset values, so treat them as a placeholder. Radiation readings come from Safecast volunteers and are mostly several years old.
+**There are no made-up figures left.** Panels that used to show samples now read real feeds or have been removed. The military base, pipeline and trade route lists are fixed reference data and can be out of date. The country instability scores mostly start from preset values, so treat them as a placeholder. Radiation readings come from Safecast volunteers and are mostly several years old.
 
 ## What I learned
 
@@ -92,7 +103,7 @@ None of these need a key. While the app is running, each one updates by itself, 
 ## What's next
 
 1. Make the news check stricter, so ordinary news days don't count as a match.
-2. Connect the sample panels to real sources.
+2. Link each story to the prices, companies and countries it affects.
 3. Use the same two-source check for flights and fires.
 
 ## Run it yourself

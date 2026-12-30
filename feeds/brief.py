@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from feeds.news_tracker import LOCATION_MAP
+from feeds.press import words
 
 DATA = Path(__file__).resolve().parent.parent / "dashboard" / "data"
 HISTORY = DATA / "history"
@@ -113,6 +114,28 @@ def context(where: list[str], terms: list[str], world: dict[str, Any], routes: l
     return measured, ahead
 
 
+def newly_displaced(where: list[str], isos: dict[str, str], spots: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
+    """Countries where at least a thousand people were reported displaced by conflict in the last 30 days."""
+    since, out = (now - timedelta(days=30)).date().isoformat(), []
+    for c in where:
+        people = sum(d["people"] for d in rows(spots, "displaced") if d["iso"] == isos.get(c) and d["cause"] == "Conflict" and d["date"] >= since)
+        if people >= 1000:
+            out.append({"text": f"{c}: about {people:,} people displaced by conflict in 30 days", "source": "IDMC, provisional", "date": now.date().isoformat()})
+    return out
+
+
+def also_recorded(events: list[dict[str, Any]], stories: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Events listed by Wikipedia's editors that the five stories don't cover, at most two from each topic."""
+    covered = [set(words(" ".join([s["title"], *(r["title"] for r in s["reports"])]))) for s in stories]
+    out: list[dict[str, Any]] = []
+    for e in events:
+        mine = set(words(e["text"]))
+        if e["topic"] == "Sports" or sum(o["topic"] == e["topic"] for o in out) >= 2 or any(len(mine & c) >= 4 for c in covered):
+            continue
+        out.append(e)
+    return out[:8]
+
+
 def port_changes(where: list[str], isos: dict[str, str], harbours: dict[str, Any]) -> list[dict[str, Any]]:
     """Countries whose ports are at least a third quieter or busier than the same weeks last year."""
     out = []
@@ -121,7 +144,7 @@ def port_changes(where: list[str], isos: dict[str, str], harbours: dict[str, Any
         for key, what in (("ships", "ship"), ("tankers", "tanker")):
             now, before = sum(p[key] for p in ports), sum(p[key + "_year_ago"] for p in ports)
             if before >= 12 and abs(now / before - 1) >= 0.33:
-                out.append({"text": f"{c}: {now:,} {what} visits to its ports in {harbours['days']} days, against {before:,} a year ago", "source": "IMF PortWatch", "date": harbours["to"]})
+                out.append({"text": f"{c}: {now:,} {what} visits to its ports in {harbours['days']} days, against {before:,} a year ago", "source": "IMF PortWatch, ships with their signal off aren't counted", "date": harbours["to"]})
     return out
 
 
@@ -148,7 +171,7 @@ def notable(world: dict[str, Any], routes: list[dict[str, Any]], now: datetime) 
     return out
 
 
-def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, Any]], last: dict[str, Any] | None, now: datetime, harbours: dict[str, Any] | None = None) -> dict[str, Any]:
+def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, Any]], last: dict[str, Any] | None, now: datetime, harbours: dict[str, Any] | None = None, facts: dict[str, Any] | None = None, spots: dict[str, Any] | None = None) -> dict[str, Any]:
     names = patterns([f["country"] for f in rows(world, "forecasts")])
     isos = {f["country"]: f["iso"] for f in rows(world, "forecasts")}
     stories: list[dict[str, Any]] = []
@@ -159,6 +182,7 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
             continue
         where = places(texts, names)
         measured, ahead = context(where, s["terms"], world, routes, names, now)
+        measured += newly_displaced([c for c in where if c != "United States"][:2] or where[:1], isos, spots or {}, now)
         measured += port_changes([c for c in where if c != "United States"][:2] or where[:1], isos, harbours or {})
         spot = next((LOCATION_MAP[c.lower()] for c in sorted(where, key=lambda c: c == "United States") if c.lower() in LOCATION_MAP), None)
         stories.append({**s, "topic": kind, "places": where, "files": [[c, isos[c]] for c in where[:3] if c in isos], "lat": spot and spot[0], "lon": spot and spot[1], "measured": measured, "ahead": ahead,
@@ -168,7 +192,8 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
     moved = sorted((o for o in rows(world, "odds") if abs(o["week"]) >= 5), key=lambda o: abs(o["week"]), reverse=True)[:4]
     rising = sorted((f for f in rows(world, "forecasts") if f["before"] and f["deaths"] >= 25 and f["deaths"] > f["before"] * 1.25), key=lambda f: f["deaths"] - f["before"], reverse=True)[:4]
     return {"generated_at": now.isoformat(), "date": now.date().isoformat(), "compared_with": last["date"] if last else None, "stories": stories,
-            "notable": notable(world, routes, now), "odds_moved": moved, "forecasts_rising": rising,
+            "notable": notable(world, routes, now), "recorded": also_recorded(rows(facts or {}, "recorded"), stories),
+            "elections": [e for e in rows(facts or {}, "elections") if e["date"] <= (now + timedelta(days=45)).date().isoformat()], "odds_moved": moved, "forecasts_rising": rising,
             "money": [{k: v for k, v in m.items() if k != "history"} for m in rows(world, "money")],
             "press": {"headlines": press["headlines"], "answered": sum(bool(v) for v in press["outlets"].values()), "outlets": len(press["outlets"]), "at": press["generated_at"]},
             "ages": {k: v["fetched"] for k, v in world.items() if isinstance(v, dict)}}
@@ -176,12 +201,13 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
 
 def main() -> None:
     read = lambda name: json.loads((DATA / name).read_text())
+    maybe = lambda name: read(name) if (DATA / name).exists() else {}
     now = datetime.now(timezone.utc)
     HISTORY.mkdir(exist_ok=True)
     older = sorted(p for p in HISTORY.glob("*.json") if p.stem < now.date().isoformat())
     last = json.loads(older[-1].read_text()) if older else None
     world = read("world_live.json")
-    brief = build(read("press_live.json"), world, read("chokepoints_live.json")["chokepoints"], last, now, read("ports_live.json").get("ports") if (DATA / "ports_live.json").exists() else None)
+    brief = build(read("press_live.json"), world, read("chokepoints_live.json")["chokepoints"], last, now, maybe("ports_live.json").get("ports"), maybe("countries_live.json"), maybe("places_live.json"))
     text = json.dumps(brief, ensure_ascii=False)
     (DATA / "brief_live.json").write_text(text)
     # Kept every day, with every forecast shown, so each source can be scored later

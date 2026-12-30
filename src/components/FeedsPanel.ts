@@ -7,23 +7,29 @@ import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 
 type Rec = Record<string, unknown>;
 type Rows = Rec[];
-export interface Feed { id: string; data: string; name: string; source: string; color: string; layer: string; rows: (d: Rec) => Rows; at?: (d: Rec) => unknown }
+export interface Feed { id: string; data: string; name: string; source: string; color: string; layer: string; group: string; rows: (d: Rec) => Rows; at?: (d: Rec) => unknown }
 
 const list = (key: string) => (d: Rec) => (d[key] ?? []) as Rows;
 const part = (key: string) => (d: Rec) => ((d[key] as Rec)?.rows ?? []) as Rows;
 const fetched = (key: string) => (d: Rec) => (d[key] as Rec)?.fetched;
 
 export const FEEDS: Feed[] = [
-  { id: 'flights', data: 'flights', name: 'Aircraft', source: 'OpenSky, adsb.lol', color: '#ffe08a', layer: 'military-flights', rows: list('aircraft') },
-  { id: 'vessels', data: 'vessels', name: 'Ships', source: 'Fintraffic, Baltic Sea', color: '#7fe3ff', layer: 'vessels', rows: list('vessels') },
-  { id: 'navy', data: 'military_watch', name: 'US Navy groups', source: 'USNI News, weekly', color: '#ffffff', layer: 'us-navy', rows: part('fleet'), at: fetched('fleet') },
-  { id: 'conflict', data: 'military_watch', name: 'Conflict events', source: 'Uppsala, weeks behind', color: '#ff3b4e', layer: 'conflicts', rows: part('conflict'), at: fetched('conflict') },
-  { id: 'gps', data: 'military_watch', name: 'GPS interference', source: 'gpsjam.org, yesterday', color: '#ff4fd8', layer: 'gps-jamming', rows: part('gps'), at: fetched('gps') },
-  { id: 'chokepoints', data: 'chokepoints', name: 'Shipping routes', source: 'IMF PortWatch', color: '#ffc043', layer: 'chokepoints', rows: list('chokepoints') },
-  { id: 'ports', data: 'ports', name: 'Ports', source: 'IMF PortWatch', color: '#58b7ff', layer: 'ports', rows: part('ports'), at: fetched('ports') },
-  { id: 'company_sites', data: 'company_sites', name: 'Company sites', source: 'Wikidata, share prices', color: '#c79bff', layer: 'company-sites', rows: list('sites'), at: (d) => d.built },
-  { id: 'wildfires', data: 'wildfires', name: 'Fires', source: 'NASA, strongest 2,000', color: '#ff7a3d', layer: 'wildfires', rows: list('fires') },
-  { id: 'earthquakes', data: 'earthquakes', name: 'Earthquakes', source: 'USGS, last 24 hours', color: '#ff9f7a', layer: 'earthquakes', rows: list('earthquakes') },
+  { id: 'flights', data: 'flights', name: 'Aircraft', source: 'OpenSky, adsb.lol', color: '#ffe08a', layer: 'military-flights', group: 'Moving now', rows: list('aircraft') },
+  { id: 'vessels', data: 'vessels', name: 'Ships', source: 'Fintraffic, Baltic Sea', color: '#7fe3ff', layer: 'vessels', group: 'Moving now', rows: list('vessels') },
+  { id: 'navy', data: 'military_watch', name: 'US Navy groups', source: 'USNI News, weekly', color: '#ffffff', layer: 'us-navy', group: 'Military', rows: part('fleet'), at: fetched('fleet') },
+  { id: 'conflict', data: 'military_watch', name: 'Conflict events', source: 'Uppsala, weeks behind', color: '#ff3b4e', layer: 'conflicts', group: 'Military', rows: part('conflict'), at: fetched('conflict') },
+  { id: 'gps', data: 'military_watch', name: 'GPS interference', source: 'gpsjam.org, yesterday', color: '#ff4fd8', layer: 'gps-jamming', group: 'Military', rows: part('gps'), at: fetched('gps') },
+  { id: 'airspace', data: 'places', name: 'Airspace hazards', source: 'US weather centre, FAA', color: '#ffd166', layer: 'airspace', group: 'Moving now', rows: part('airspace'), at: fetched('airspace') },
+  { id: 'chokepoints', data: 'chokepoints', name: 'Shipping routes', source: 'IMF PortWatch', color: '#ffc043', layer: 'chokepoints', group: 'Trade and industry', rows: list('chokepoints') },
+  { id: 'ports', data: 'ports', name: 'Ports', source: 'IMF PortWatch', color: '#58b7ff', layer: 'ports', group: 'Trade and industry', rows: part('ports'), at: fetched('ports') },
+  { id: 'company_sites', data: 'company_sites', name: 'Company sites', source: 'Wikidata, share prices', color: '#c79bff', layer: 'company-sites', group: 'Trade and industry', rows: list('sites'), at: (d) => d.built },
+  { id: 'power', data: 'power_stations', name: 'Power stations', source: 'WRI, 500 MW and over, to 2021', color: '#c4ff4d', layer: 'power-grid', group: 'Trade and industry', rows: list('stations'), at: () => null },
+  { id: 'cables', data: 'cables', name: 'Undersea cables', source: 'TeleGeography', color: '#39d0ff', layer: 'undersea-cables', group: 'Trade and industry', rows: part('cables'), at: fetched('cables') },
+  { id: 'displaced', data: 'places', name: 'People displaced', source: 'IDMC, last 90 days', color: '#ff9ec2', layer: 'displacement', group: 'People and nature', rows: part('displaced'), at: fetched('displaced') },
+  { id: 'wildfires', data: 'wildfires', name: 'Fires', source: 'NASA, strongest 2,000', color: '#ff7a3d', layer: 'wildfires', group: 'People and nature', rows: list('fires') },
+  { id: 'earthquakes', data: 'earthquakes', name: 'Earthquakes', source: 'USGS, last 24 hours', color: '#ff9f7a', layer: 'earthquakes', group: 'People and nature', rows: list('earthquakes') },
+  { id: 'volcanoes', data: 'places', name: 'Volcanoes', source: 'Smithsonian, this week', color: '#ff5a1f', layer: 'volcanoes', group: 'People and nature', rows: part('volcanoes'), at: fetched('volcanoes') },
+  { id: 'launches', data: 'places', name: 'Rocket launches', source: 'Launch Library, next 20', color: '#ffffff', layer: 'launches', group: 'People and nature', rows: part('launches'), at: fetched('launches') },
 ];
 
 export function feedCount(feed: Feed): number {
@@ -47,16 +53,17 @@ export class FeedsPanel {
       dataBridge.on(feed.data, () => this.render(feed));
       this.render(feed);
     }
-    replaceChildren(this.el, h('button', { class: 'open-brief', onClick: onBrief }, 'Open today’s brief'), h('h2', null, 'Data feeds'), ...this.rows.values(), this.tourButton);
+    replaceChildren(this.el, h('button', { class: 'open-brief', onClick: onBrief }, 'Open today’s brief'), h('h2', null, 'Data feeds'),
+      ...['Moving now', 'Military', 'Trade and industry', 'People and nature'].flatMap((g) => [h('h3', null, g), ...FEEDS.filter((x) => x.group === g).map((x) => this.rows.get(x.id)!)]), this.tourButton);
     parent.appendChild(this.el);
     setInterval(() => FEEDS.forEach((feed) => this.render(feed)), 30_000);
   }
 
   private render(feed: Feed): void {
-    const data = dataBridge.getCached<Rec>(feed.data), at = data && (feed.at?.(data) ?? data.generated_at ?? data.lastUpdate);
+    const data = dataBridge.getCached<Rec>(feed.data), at = data && (feed.at ? feed.at(data) : data.generated_at ?? data.lastUpdate);
     replaceChildren(this.rows.get(feed.id)!,
       h('span', { class: 'name' }, feed.name), h('b', null, data ? feedCount(feed).toLocaleString('en-GB') : '–'),
-      h('small', null, feed.source), h('small', null, at ? timeAgo(new Date(String(at)).getTime()) : 'No data yet'));
+      h('small', null, feed.source), h('small', null, at ? timeAgo(new Date(String(at)).getTime()) : data ? '' : 'No data yet'));
   }
 
   highlight(id: string | null): void {

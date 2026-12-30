@@ -162,3 +162,16 @@
 .brief .reach { flex-wrap: wrap; }
 .globe-marker.navy { width: 24px; height: 24px; background: #fff; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); z-index: 6; }
 .globe-marker.navy::after { content: ''; position: absolute; inset: 4px; background: #14508c; clip-path: inherit; }
+
+/* ===== GROUPED FEEDS AND LIVE PANELS ===== */
+.feeds h3 { font-size: 11.5px; font-weight: 600; color: #98a3ae; padding: 10px 14px 4px; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+.live-lines h3 { font-size: 13px; font-weight: 650; color: #e8edf2; margin: 10px 0 4px; }
+.live-lines > div { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; line-height: 1.35; }
+.live-lines span { color: #dfe6ec; }
+.live-lines small { display: block; font-size: 11px; color: #98a3ae; }
+.live-lines b { font-weight: 600; font-variant-numeric: tabular-nums; color: #f2f5f8; text-align: right; }
+.live-lines i { font-style: normal; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+.live-lines i.up { color: #5fd38d; }
+.live-lines i.down { color: #ff8a70; }
+.live-lines a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
+.live-empty { font-size: 13px; color: #98a3ae; }

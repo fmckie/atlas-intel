@@ -31,6 +31,15 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Company sites | Wikidata | CC0 |
 | Share prices | Yahoo Finance | Personal use, never stored in this repository |
 | Trade between countries | UN Comtrade | Looked up when needed, not republished here |
+| Power stations | Global Power Plant Database v1.3, World Resources Institute | CC BY 4.0 |
+| Undersea cables | [TeleGeography](https://www.submarinecablemap.com) | Non-commercial. Fetched on your own computer, not republished here |
+| Displacement, refugees, food crises | IDMC, UNHCR, FEWS NET | Fetched on your own computer, not republished here |
+| Volcanoes | Smithsonian Global Volcanism Program and USGS | Credited, not republished here |
+| Airspace and airport delays | US Aviation Weather Center, FAA | US public data |
+| Rocket launches | [The Space Devs](https://thespacedevs.com) | Free public service |
+| Elections and listed events | Wikipedia | CC BY-SA 4.0 |
+| London roads | Powered by TfL Open Data | Open licence |
+| Ransomware claims | [ransomware.live](https://www.ransomware.live) | Counts only |
 | Blocked websites | [OONI](https://ooni.org) | Open data |
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

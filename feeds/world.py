@@ -109,6 +109,28 @@ def odds() -> list[dict[str, Any]]:
     return out
 
 
+BETS = ["KXFEDDECISION", "KXCBDECISIONEU", "KXCBDECISIONENGLAND", "KXCBDECISIONJAPAN", "KXCBDECISIONCANADA", "KXRECSSNBER"]
+
+
+def betting() -> list[dict[str, Any]]:
+    """The next interest rate decisions, and US recession odds, on Kalshi, a regulated US exchange. Thin markets are skipped."""
+    out = []
+    for series in BETS:
+        events = [e for e in get("https://api.elections.kalshi.com/trade-api/v2/events", series_ticker=series, status="open", with_nested_markets="true").json()["events"] if e.get("markets")]
+        events.sort(key=lambda e: min(m["close_time"] for m in e["markets"]))
+        for e in events[:1 if "DECISION" in series else 2]:
+            if sum(float(m.get("open_interest_fp") or 0) for m in e["markets"]) < 20_000:
+                continue
+            top = max(e["markets"], key=lambda m: float(m.get("last_price_dollars") or 0))
+            choice = (top.get("yes_sub_title") or "").strip()
+            out.append({"id": top["ticker"], "question": f"{e['title'].rstrip('?')}: {choice[:1].lower() + choice[1:]}" if len(e["markets"]) > 1 else f"US recession in 20{top['ticker'][-2:]}", "chance": round(float(top["last_price_dollars"]) * 100, 1),
+                        "ends": top["close_time"], "url": f"https://kalshi.com/markets/{series.lower()}"})
+        time.sleep(0.3)
+    if not out:
+        raise ValueError("no odds returned")
+    return out
+
+
 def forecasts() -> list[dict[str, Any]]:
     """Expected deaths in fighting involving a state, averaged over the next three months (VIEWS)."""
     base = "https://api.viewsforecasting.org"
@@ -153,7 +175,7 @@ def sanctions() -> list[dict[str, Any]]:
 
 # How often each source is worth asking again, in minutes
 SOURCES = {"money": (money, 180), "disasters": (disasters, 55), "outages": (outages, 55), "advisories": (advisories, 180), "outbreaks": (outbreaks, 360),
-           "odds": (odds, 55), "forecasts": (forecasts, 1440), "censorship": (censorship, 720), "sanctions": (sanctions, 180)}
+           "odds": (odds, 55), "betting": (betting, 175), "forecasts": (forecasts, 1440), "censorship": (censorship, 720), "sanctions": (sanctions, 180)}
 
 
 if __name__ == "__main__":
