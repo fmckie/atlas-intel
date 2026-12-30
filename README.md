@@ -48,7 +48,7 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 
 None of these need a key. Each one updates when you run the refresh script. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
-**Some panels aren't connected yet.** Nine of them, including markets, energy and webcams, still show example figures and are marked "SAMPLE DATA". The military base, pipeline and trade route lists are fixed reference data, and GPS jamming zones are estimates. Radiation readings come from Safecast volunteers and are mostly several years old.
+**Some panels aren't connected yet.** Nine of them, including markets, energy and webcams, still show example figures and are marked "SAMPLE DATA". The military base, pipeline and trade route lists are fixed reference data, and GPS jamming zones are estimates. The country instability scores mostly start from preset values, so treat them as a placeholder. Radiation readings come from Safecast volunteers and are mostly several years old.
 
 ## What I learned
 

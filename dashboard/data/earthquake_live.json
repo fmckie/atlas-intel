@@ -40,7 +40,7 @@
       "time": "2026-12-30T13:08:41.538000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9d2",
       "tsunami": false,
-      "felt": 4,
+      "felt": 5,
       "significance": 555,
       "category": "major",
       "id": "us7000u9d2"
@@ -166,6 +166,21 @@
       "id": "us7000u99t"
     },
     {
+      "lat": -17.577,
+      "lon": -172.0961,
+      "lng": -172.0961,
+      "magnitude": 4.8,
+      "depth": 10.0,
+      "place": "232 km ENE of Neiafu, Tonga",
+      "time": "2026-12-30T18:23:02.959000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ec",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 354,
+      "category": "moderate",
+      "id": "us7000u9ec"
+    },
+    {
       "lat": 61.414,
       "lon": -150.122,
       "lng": -150.122,
@@ -254,21 +269,6 @@
       "significance": 284,
       "category": "moderate",
       "id": "us7000u9da"
-    },
-    {
-      "lat": -24.9924,
-      "lon": -179.0639,
-      "lng": -179.0639,
-      "magnitude": 4.3,
-      "depth": 424.851,
-      "place": "south of the Fiji Islands",
-      "time": "2026-12-29T19:21:33.938000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u98q",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 284,
-      "category": "moderate",
-      "id": "us7000u98q"
     },
     {
       "lat": 41.8311,
@@ -526,17 +526,17 @@
       "id": "pr71542528"
     },
     {
-      "lat": 36.3075,
-      "lon": -89.4775,
-      "lng": -89.4775,
+      "lat": 36.3071666666667,
+      "lon": -89.4788333333333,
+      "lng": -89.4788333333333,
       "magnitude": 3.14,
-      "depth": 7.29,
+      "depth": 7.33,
       "place": "4 km N of Ridgely, Tennessee",
       "time": "2026-12-30T18:00:56.710000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629806",
       "tsunami": false,
-      "felt": 20,
-      "significance": 160,
+      "felt": 30,
+      "significance": 164,
       "category": "light",
       "id": "nm60629806"
     },
@@ -601,21 +601,6 @@
       "id": "us7000u9b0"
     },
     {
-      "lat": 53.4,
-      "lon": -165.177,
-      "lng": -165.177,
-      "magnitude": 2.9,
-      "depth": 20.4,
-      "place": "90 km SSE of Akutan, Alaska",
-      "time": "2026-12-30T16:06:29.329000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvsefo",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 129,
-      "category": "minor",
-      "id": "aka2026zvsefo"
-    },
-    {
       "lat": 51.5417,
       "lon": -175.0631,
       "lng": -175.0631,
@@ -659,6 +644,21 @@
       "significance": 126,
       "category": "minor",
       "id": "pr71542453"
+    },
+    {
+      "lat": 53.3583,
+      "lon": -165.0817,
+      "lng": -165.0817,
+      "magnitude": 2.8,
+      "depth": 35.0,
+      "place": "97 km SSE of Akutan, Alaska",
+      "time": "2026-12-30T16:06:28.759000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9dv",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 121,
+      "category": "minor",
+      "id": "us7000u9dv"
     },
     {
       "lat": 58.027,
@@ -706,6 +706,21 @@
       "id": "nc75485641"
     },
     {
+      "lat": 18.5145,
+      "lon": -66.9638333333333,
+      "lng": -66.9638333333333,
+      "magnitude": 2.67,
+      "depth": 12.54,
+      "place": "5 km NNW of Quebradillas, Puerto Rico",
+      "time": "2026-12-30T18:26:40.180000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542573",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 110,
+      "category": "minor",
+      "id": "pr71542573"
+    },
+    {
       "lat": 51.336,
       "lon": -176.494,
       "lng": -176.494,
@@ -749,6 +764,21 @@
       "significance": 104,
       "category": "minor",
       "id": "aka2026zuotbs"
+    },
+    {
+      "lat": 37.3325004577637,
+      "lon": -118.7431640625,
+      "lng": -118.7431640625,
+      "magnitude": 2.57,
+      "depth": 14.6199998855591,
+      "place": "16 km SW of Round Valley, CA",
+      "time": "2026-12-30T18:40:20.740000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485896",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 102,
+      "category": "minor",
+      "id": "nc75485896"
     },
     {
       "lat": 39.783332824707,
@@ -824,6 +854,21 @@
       "significance": 93,
       "category": "minor",
       "id": "nc75485551"
+    },
+    {
+      "lat": 61.423,
+      "lon": -147.934,
+      "lng": -147.934,
+      "magnitude": 2.4,
+      "depth": 20.2,
+      "place": "45 km SSW of Glacier View, Alaska",
+      "time": "2026-12-30T19:02:58.869000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvybij",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 89,
+      "category": "minor",
+      "id": "aka2026zvybij"
     },
     {
       "lat": 59.416,
@@ -1261,6 +1306,21 @@
       "id": "nc75485706"
     },
     {
+      "lat": 36.3013333333333,
+      "lon": -89.4781666666667,
+      "lng": -89.4781666666667,
+      "magnitude": 2.12,
+      "depth": 6.57,
+      "place": "4 km NNE of Ridgely, Tennessee",
+      "time": "2026-12-30T18:15:25.390000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60506813",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 69,
+      "category": "minor",
+      "id": "nm60506813"
+    },
+    {
       "lat": 61.401,
       "lon": -150.943,
       "lng": -150.943,
@@ -1454,6 +1514,21 @@
       "significance": 62,
       "category": "minor",
       "id": "pr71542463"
+    },
+    {
+      "lat": 59.64,
+      "lon": -151.756,
+      "lng": -151.756,
+      "magnitude": 2.0,
+      "depth": 59.4,
+      "place": "11 km W of Homer, Alaska",
+      "time": "2026-12-30T19:24:37.229000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvyucl",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 62,
+      "category": "minor",
+      "id": "aka2026zvyucl"
     },
     {
       "lat": 62.949,
@@ -1801,21 +1876,6 @@
       "id": "aka2026zuhkeu"
     },
     {
-      "lat": 33.98467,
-      "lon": -117.22133,
-      "lng": -117.22133,
-      "magnitude": 1.89,
-      "depth": 11.48,
-      "place": "7 km N of Moreno Valley, CA",
-      "time": "2026-12-29T19:29:17.630000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381983",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 55,
-      "category": "minor",
-      "id": "ci41381983"
-    },
-    {
       "lat": 19.4440002441406,
       "lon": -155.868835449219,
       "lng": -155.868835449219,
@@ -1934,6 +1994,21 @@
       "significance": 53,
       "category": "minor",
       "id": "mb90222728"
+    },
+    {
+      "lat": 36.3021666666667,
+      "lon": -89.484,
+      "lng": -89.484,
+      "magnitude": 1.84,
+      "depth": 6.71,
+      "place": "4 km N of Ridgely, Tennessee",
+      "time": "2026-12-30T18:10:21.160000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60506818",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 52,
+      "category": "minor",
+      "id": "nm60506818"
     },
     {
       "lat": 19.3331661224365,
@@ -2131,21 +2206,6 @@
       "id": "aka2026zufgwl"
     },
     {
-      "lat": 19.1905,
-      "lon": -155.492666666667,
-      "lng": -155.492666666667,
-      "magnitude": 1.7,
-      "depth": 29.54,
-      "place": "2 km SW of P\u0101hala, Hawaii",
-      "time": "2026-12-29T18:26:28.230000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091377",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 44,
-      "category": "minor",
-      "id": "hv75091377"
-    },
-    {
       "lat": 36.2108333333333,
       "lon": -89.499,
       "lng": -89.499,
@@ -2219,21 +2279,6 @@
       "significance": 39,
       "category": "minor",
       "id": "aka2026zuolrp"
-    },
-    {
-      "lat": 38.7970008850098,
-      "lon": -122.775329589844,
-      "lng": -122.775329589844,
-      "magnitude": 1.6,
-      "depth": 3.32999992370605,
-      "place": "3 km NW of The Geysers, CA",
-      "time": "2026-12-29T18:51:33.800000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485536",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 39,
-      "category": "minor",
-      "id": "nc75485536"
     },
     {
       "lat": 41.5783333333333,
@@ -2881,6 +2926,21 @@
       "id": "ci41382007"
     },
     {
+      "lat": 61.285,
+      "lon": -152.062,
+      "lng": -152.062,
+      "magnitude": 0.8,
+      "depth": 26.8,
+      "place": "55 km WNW of Beluga, Alaska",
+      "time": "2026-12-30T18:58:44.028000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvxxqv",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 10,
+      "category": "minor",
+      "id": "aka2026zvxxqv"
+    },
+    {
       "lat": 61.325,
       "lon": -152.222,
       "lng": -152.222,
@@ -3016,21 +3076,6 @@
       "id": "ci41382023"
     },
     {
-      "lat": 38.7763328552246,
-      "lon": -122.741668701172,
-      "lng": -122.741668701172,
-      "magnitude": 0.55,
-      "depth": 4.92999982833862,
-      "place": "1 km E of The Geysers, CA",
-      "time": "2026-12-29T18:30:52.030000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485531",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 5,
-      "category": "minor",
-      "id": "nc75485531"
-    },
-    {
       "lat": 38.8126678466797,
       "lon": -122.793502807617,
       "lng": -122.793502807617,
@@ -3076,8 +3121,8 @@
       "id": "mb90222658"
     }
   ],
-  "count": 205,
+  "count": 208,
   "max_magnitude": 7.1,
-  "significant_count": 16,
-  "generated_at": "2026-12-30T18:21:23.239437+00:00"
+  "significant_count": 17,
+  "generated_at": "2026-12-30T19:33:07.596803+00:00"
 }

@@ -445,17 +445,6 @@ export interface CacheEntry<T> {
 export type CacheTier = 'memory' | 'localStorage' | 'indexedDB';
 
 // ---------------------------------------------------------------------------
-// DEFCON / PizzInt
-// ---------------------------------------------------------------------------
-
-export interface PizzIntStatus {
-  level: number;
-  label: string;
-  description: string;
-  timestamp: number;
-}
-
-// ---------------------------------------------------------------------------
 // Risk
 // ---------------------------------------------------------------------------
 

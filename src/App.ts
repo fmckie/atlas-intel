@@ -46,8 +46,8 @@ export class App {
   private bottomBar!: HTMLElement;
   private clockEl!: HTMLElement;
   private scanlines!: HTMLElement;
-  private defconEl!: HTMLElement;
-  private signalCountEl!: HTMLElement;
+  private routeAlertEl!: HTMLElement;
+  private routeAlertCount!: HTMLElement;
   private dataSourceCountEl!: HTMLElement;
   private commandPalette!: HTMLElement;
   private commandInput!: HTMLInputElement;
@@ -104,34 +104,19 @@ export class App {
       h('span', { class: 'classification' }, 'OSINT // UNCLASSIFIED'),
     );
 
-    // Center: DEFCON indicator + signal badge
-    this.defconEl = h(
-      'div',
-      { class: 'defcon-indicator defcon-5' },
-      h('span', null, '⬟'),
-      h('span', null, 'DEFCON 5'),
-    );
-
-    this.signalCountEl = h('span', { class: 'count' }, '0');
-    const signalBadge = h(
-      'div',
+    // Center: shipping routes that are well below normal right now
+    this.routeAlertCount = h('span', { class: 'count' }, '–');
+    this.routeAlertEl = h(
+      'button',
       {
-        class: 'signal-badge',
-        onClick: () => {
-          const signalsPanel = this.panels.get('signals');
-          if (signalsPanel) signalsPanel.toggle();
-        },
+        class: 'route-alerts',
+        title: 'Shipping routes well below normal. Click for details',
+        onClick: () => this.panels.get('chokepoints')?.toggle(),
       },
-      h('span', null, '⚡ SIGNALS'),
-      this.signalCountEl,
+      h('span', null, 'ROUTE ALERTS'),
+      this.routeAlertCount,
     );
-
-    const centerSection = h(
-      'div',
-      { class: 'center-section' },
-      this.defconEl,
-      signalBadge,
-    );
+    const centerSection = h('div', { class: 'center-section' }, this.routeAlertEl);
 
     // Right: UTC clock + system status dots
     this.clockEl = h('span', { class: 'utc-clock' }, '--:--:--Z');
@@ -479,22 +464,10 @@ export class App {
     }, 5_000);
   }
 
-  // --------------------------------------------------------------------------
-  // DEFCON
-  // --------------------------------------------------------------------------
-
-  /** Update the DEFCON indicator (1-5). */
-  setDefcon(level: number): void {
-    const clamped = Math.max(1, Math.min(5, Math.round(level)));
-    this.defconEl.className = `defcon-indicator defcon-${clamped}`;
-    this.defconEl.innerHTML = '';
-    this.defconEl.appendChild(h('span', null, '⬟'));
-    this.defconEl.appendChild(h('span', null, `DEFCON ${clamped}`));
-  }
-
-  /** Update the signal count badge. */
-  setSignalCount(count: number): void {
-    this.signalCountEl.textContent = String(count);
+  /** How many shipping routes are well below normal. */
+  setRouteAlerts(count: number): void {
+    this.routeAlertCount.textContent = String(count);
+    this.routeAlertEl.classList.toggle('active', count > 0);
   }
 
   /** Set a status dot state. */
@@ -595,15 +568,6 @@ export class App {
       this.breakingBannerEl?.classList.remove('visible');
       this.breakingBannerTimer = null;
     }, 10_000);
-  }
-
-  // --------------------------------------------------------------------------
-  // DEFCON mount point
-  // --------------------------------------------------------------------------
-
-  /** Get the DEFCON indicator element in the top bar for external component mounting. */
-  getDefconMount(): HTMLElement {
-    return this.defconEl;
   }
 
   // --------------------------------------------------------------------------

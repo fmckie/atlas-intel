@@ -1,6 +1,6 @@
 // ============================================================================
 // Atlas Intel — Entry Point
-// Wires together all panels, services, map, and DEFCON indicator.
+// Wires together all panels, services and the map.
 // ============================================================================
 
 import '@/styles/main.css';
@@ -42,7 +42,6 @@ import { signalEngine } from '@/services/signal-engine';
 import '@/services/threat-classifier';
 import { breakingNews } from '@/services/breaking-news';
 import { ollama } from '@/services/ollama';
-import { DefconIndicator } from '@/components/DefconIndicator';
 import { MapContainer } from '@/components/MapContainer';
 import { Panel } from '@/components/Panel';
 
@@ -86,7 +85,7 @@ const panels: Panel[] = [
 
 panels.forEach((panel, i) => {
   // Stagger panel positions across a grid
-  panel.setPosition(50 + (i % 4) * 320, 60 + Math.floor(i / 4) * 30);
+  panel.setPosition(290 + (i % 3) * 320, 100 + Math.floor(i / 3) * 30); // clear of the data feeds
   // Inject app reference into SettingsPanel
   if (panel instanceof SettingsPanel) {
     (panel as SettingsPanel).setApp(app);
@@ -97,9 +96,6 @@ panels.forEach((panel, i) => {
 // Country brief page (special — full screen overlay)
 const countryBrief = new CountryBriefPage();
 app.registerPanel(countryBrief);
-
-// DEFCON indicator
-const defcon = new DefconIndicator();
 
 // ---------------------------------------------------------------------------
 // Marker Store — central registry of markers by data source
@@ -444,12 +440,10 @@ async function init(): Promise<void> {
     }
   });
 
-  // -------------------------------------------------------------------------
-  // Wire alerts to DEFCON indicator
-  // -------------------------------------------------------------------------
-
-  dataBridge.on('alerts', () => {
-    defcon.refresh();
+  // Shipping routes well below normal → alert in the top bar
+  dataBridge.on('chokepoints', (raw) => {
+    const routes = ((raw as Rec).chokepoints ?? []) as Rec[];
+    app.setRouteAlerts(routes.filter((r) => r.status !== 'normal').length);
   });
 
   // -------------------------------------------------------------------------
@@ -497,8 +491,6 @@ async function init(): Promise<void> {
   // -------------------------------------------------------------------------
 
   setInterval(() => {
-    defcon.refresh();
-
     for (const panel of app.getAllPanels()) {
       if (panel.isOpen) panel.refresh();
     }
@@ -577,4 +569,4 @@ if (import.meta.hot) {
 // Debug handle — accessible via __atlas in the browser console
 // ---------------------------------------------------------------------------
 
-((window as unknown) as Record<string, unknown>).__atlas = { app, mapContainer, defcon };
+((window as unknown) as Record<string, unknown>).__atlas = { app, mapContainer };
