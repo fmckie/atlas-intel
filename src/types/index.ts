@@ -227,14 +227,6 @@ export interface TheaterPosture {
 // Live Channels
 // ---------------------------------------------------------------------------
 
-export interface LiveChannel {
-  id: string;
-  name: string;
-  youtubeId: string;
-  category?: string;
-  language?: string;
-}
-
 // ---------------------------------------------------------------------------
 // Webcams
 // ---------------------------------------------------------------------------

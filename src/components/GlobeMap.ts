@@ -13,6 +13,7 @@ import { RealEarth } from '@/globe/RealEarth';
 import { SatelliteLayer } from '@/globe/SatelliteLayer';
 import { Sky } from '@/globe/Sky';
 import { TargetView } from '@/globe/TargetView';
+import { TradeLayer, type TradeMark } from '@/globe/TradeLayer';
 
 export const HANDOFF = 0.06; // height, in Earth radii, where the ground view takes over
 const HIGHEST = 6.5;
@@ -24,6 +25,7 @@ export class GlobeMap {
   private earth!: RealEarth;
   private objects!: ObjectLayer;
   private cables!: CableLayer;
+  private trade!: TradeLayer;
   private target!: TargetView;
   private sky!: Sky;
   private satellites!: SatelliteLayer;
@@ -50,6 +52,7 @@ export class GlobeMap {
     this.earth = new RealEarth(scene, renderer.capabilities.getMaxAnisotropy());
     this.objects = new ObjectLayer(scene);
     this.cables = new CableLayer(scene);
+    this.trade = new TradeLayer(scene);
     this.satellites = new SatelliteLayer(scene);
     this.target = new TargetView(scene, camera);
     this.globe.globeMaterial(this.earth.material).lights([]);
@@ -98,6 +101,7 @@ export class GlobeMap {
     this.objects.update(camera, h, dpr);
     this.sky.update(camera, dpr);
     this.satellites.update(dpr);
+    this.trade.update(camera);
   };
 
   // --- Zoom ------------------------------------------------------------------
@@ -242,6 +246,7 @@ export class GlobeMap {
   }
 
   setCables(cables: Cable[]): void { this.cables.set(cables); }
+  setTrade(marks: TradeMark[]): void { this.trade.set(marks); }
   showCables(on: boolean): void { this.cables.show(on); }
   getEarth(): RealEarth { return this.earth; }
   getObjects(): ObjectLayer { return this.objects; }

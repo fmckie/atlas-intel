@@ -57,6 +57,20 @@ There's no sentiment score, on purpose. I tried a standard tone scorer, and it r
 
 Atlas saves each day's brief, with every forecast it showed, so I can later check how often each source was right.
 
+## What moved, and why
+
+**Markets** lists the prices that moved most, each with the reason in one sentence. Open one to see:
+
+- **Why:** the headlines that give a cause. One only counts if it says the price moved the way it really did. If none does, Atlas says it doesn't know.
+- **Pulling the other way:** causes that would normally push the price in the opposite direction.
+- **Measured:** facts such as ships through the Strait of Hormuz, gas in storage, or a forecast that's warmer than usual.
+- **Who feels it:** companies whose shares have tended to move with it, with what they usually do beside what they did this week.
+- **Who sells it and who buys it,** marked on the globe.
+
+A company's file works the other way round. It splits the week's share price move into the market, prices such as oil, and everything else, and each one links back to its own reasons.
+
+**Live** has news channels that are on air now, and street cameras in London and Finland.
+
 ## Stocks and the economy
 
 **Stocks** shows what's inside the S&P 500 and which companies moved it. Look up almost any listed company to see:
@@ -116,6 +130,10 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Interest rate and recession odds | Kalshi | Every three hours |
 | Elections and other listed events | Wikipedia | Daily and every two hours |
 | Blocked websites, sanctions notices | OONI, US Treasury | Daily |
+| Reasons for price moves | Market headlines from ten outlets, read by fixed rules | Every 25 minutes |
+| Ten-day temperature forecast | Open-Meteo | Every six hours |
+| US gas in storage | US Energy Information Administration | Weekly |
+| Live news channels | Each broadcaster's own YouTube stream | On air now |
 | Prices | FRED: oil, gas, the dollar, US borrowing cost and share swings | Daily, a day or more behind |
 | Disasters, outages, outbreaks, travel advice | GDACS, IODA, WHO, US State Department | Hourly check |
 | Odds and conflict forecasts | Polymarket, VIEWS | Hourly and monthly |

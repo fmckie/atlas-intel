@@ -233,3 +233,33 @@
 .brief .again { font-size: 14px; color: var(--dim); }
 .brief .caution { display: block; padding-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
 @media (max-width: 480px) { .brief .words li { grid-template-columns: 1fr; gap: 2px; } .brief .supply .price { flex-direction: column; gap: 0; } }
+
+/* ===== MARKETS, REASONS AND LIVE ===== */
+.up { color: #5fd38d; } .down { color: #ff8a70; }
+.spark svg { display: block; width: 100%; height: 40px; } .spark path { fill: none; stroke: currentColor; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.markets .moves { margin-top: 18px; }
+.markets .move { display: grid; grid-template-columns: 170px 1fr auto; gap: 2px 18px; align-items: center; width: 100%; padding: 16px 0; text-align: left; border-top: 1px solid rgba(150, 208, 234, 0.14); }
+.markets .move:hover { background: rgba(95, 212, 255, 0.08); }
+.markets .move.up .spark, .markets .move.up strong { color: #5fd38d; } .markets .move.down .spark, .markets .move.down strong { color: #ff8a70; }
+.markets .name b { display: block; font-size: 18px; } .markets .name small { font-size: 12.5px; color: var(--dim); }
+.markets strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+.markets .answer { grid-column: 1 / -1; font-size: 16px; color: var(--ice); }
+.markets .still { padding: 14px 0; border-top: 1px solid rgba(150, 208, 234, 0.14); color: var(--dim); }
+.brief .money button { text-align: left; } .brief .money button:hover b { text-decoration: underline; text-underline-offset: 4px; } .brief .money b.up { color: #5fd38d; } .brief .money b.down { color: #ff8a70; }
+.live-lines .go { font: inherit; padding: 0; color: var(--cyan); background: none; border: 0; cursor: pointer; text-align: left; }
+.target-file .asset-chart.up .spark { color: #5fd38d; } .target-file .asset-chart.down .spark { color: #ff8a70; } .target-file .asset-chart svg { height: 76px; }
+.target-file .reason { padding: 6px 0 4px; } .target-file .reason > b { font-size: 15px; color: var(--ice); }
+.target-file .feel { display: grid; grid-template-columns: 1fr 58px 66px; gap: 8px; font-variant-numeric: tabular-nums; } .target-file .feel > :not(:first-child) { text-align: right; } .target-file .feel.head { font-size: 11.5px; color: var(--dim); }
+.target-file section p b.up { color: #5fd38d; } .target-file section p b.down { color: #ff8a70; }
+.target-file .bar { display: grid; grid-template-columns: 112px 1fr 38px; gap: 10px; align-items: center; } .target-file .bar i { display: block; height: 8px; background: var(--cyan); } .target-file .bar b { text-align: right; }
+.target-file .pull { display: grid; grid-template-columns: 1fr 84px 52px; gap: 10px; align-items: center; } .target-file .pull b { text-align: right; font-variant-numeric: tabular-nums; }
+.target-file .track { position: relative; height: 12px; border-left: 0; background: linear-gradient(var(--dim), var(--dim)) 50% / 1px 100% no-repeat; } .target-file .track i { position: absolute; top: 1px; height: 10px; } .target-file .track i.up { left: 50%; background: #5fd38d; } .target-file .track i.down { right: 50%; background: #ff8a70; }
+.brief.live { width: min(760px, 100%); }
+.live .live-player { width: 100%; } .live .now { padding: 10px 0; font-size: 14px; color: var(--dim); } .live .now b { color: var(--ice); }
+.live .channels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.live .channels button { padding: 8px 10px; text-align: left; border: 1px solid var(--line); } .live .channels button:hover { border-color: var(--cyan); } .live .channels [aria-pressed='true'] { background: rgba(95, 212, 255, 0.18); border-color: var(--cyan); }
+.live .channels b { display: block; font-size: 14px; } .live .channels small { font-size: 12px; color: var(--dim); }
+.live .spans { display: flex; gap: 6px; margin: 8px 0 12px; } .live .spans button { padding: 6px 12px; font-size: 14px; border: 1px solid var(--line); } .live .spans [aria-pressed='true'] { color: var(--ink); background: var(--cyan); }
+.live .wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .live .wall button { text-align: left; } .live .wall img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #11161c; } .live .wall button:hover img { outline: 2px solid var(--cyan); }
+.live .wall span { display: block; padding-top: 5px; font-size: 12.5px; line-height: 1.3; color: var(--dim); }
+@media (max-width: 600px) { .live .wall { grid-template-columns: repeat(2, 1fr); } .markets .move { grid-template-columns: 1fr 70px auto; gap: 2px 10px; } }

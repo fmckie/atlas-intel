@@ -737,6 +737,30 @@ async def stream(request: Request):
     return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
+@app.get("/api/intel/tv")
+async def intel_tv():
+    """News channels that are live now, with the address of today's stream."""
+    import asyncio
+    import sys
+    import httpx
+    if "tv" in _INTEL_CACHE and time.time() - _INTEL_CACHE["tv"][0] < 1200:
+        return _INTEL_CACHE["tv"][1]
+    sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    from feeds.tv import CHANNELS, HEADERS, read_page
+
+    async with httpx.AsyncClient(timeout=20, headers=HEADERS, follow_redirects=True) as client:
+        async def one(handle: str, name: str, country: str, control: str) -> dict | None:
+            try:
+                found = read_page((await client.get(f"https://www.youtube.com/@{handle}/live")).text)
+            except httpx.HTTPError:
+                return None
+            return {"id": handle, "name": name, "country": country, "control": control, **found} if found else None
+        out = {"channels": [c for c in await asyncio.gather(*(one(*c) for c in CHANNELS)) if c]}
+    if out["channels"]:
+        _INTEL_CACHE["tv"] = (time.time(), out)
+    return out
+
+
 @app.get("/api/intel/satellite")
 async def intel_satellite(lat: float, lng: float):
     """The latest clear 10-metre satellite photo of a place, and one from a year earlier (Sentinel-2, via Microsoft Planetary Computer)."""

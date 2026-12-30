@@ -47,7 +47,7 @@ def collect(out: Path, sources: dict[str, tuple[Callable[[], Any], int]]) -> Non
             data[name] = {"fetched": now.isoformat(), **extra, "rows": rows}
             good += 1
             save(out, data)
-            print(f"{name:11} {len(rows)} rows {extra or ''}", flush=True)
+            print(f"{name:11} {len(rows)} rows {str(extra or '')[:120]}", flush=True)
         except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError) as exc:
             logger.warning("%s failed (%s: %s): keeping its last real data", name, type(exc).__name__, str(exc)[:90])
     if todo and not good:

@@ -5,6 +5,7 @@
 // ============================================================================
 
 import { dataBridge } from '@/services/data-bridge';
+import { assets, openAsset, type Asset } from '@/services/why';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 import { sanitizeURL } from '@/utils/sanitize';
 
@@ -61,7 +62,7 @@ export class BriefPanel {
     replaceChildren(this.el,
       h('header', null, h('div', null, h('h2', null, date),
         h('p', null, `${b.press.headlines.toLocaleString('en-GB')} headlines from ${b.press.answered} outlets, updated ${timeAgo(new Date(b.generated_at).getTime())}`)), close),
-      h('div', { class: 'money' }, ...b.money.map((m) => this.price(m))),
+      h('div', { class: 'money' }, ...(assets().length ? [...assets()].filter((a) => !a.quiet).sort((x, y) => Math.abs(y.week) - Math.abs(x.week)).slice(0, 6).map((a) => this.asset(a)) : b.money.map((m) => this.price(m)))),
       ...b.stories.map((s) => this.story(s, b.compared_with)),
       ...(b.recorded?.length ? [this.list('Other events in the last two days', b.recorded.map((e) => this.fact({ text: e.text, url: e.url, source: `${e.reporter}, listed by Wikipedia’s editors`, date: e.date })))] : []),
       ...(b.elections?.length ? [this.list('Elections in the next six weeks', b.elections.map((e) => this.fact({ text: `${e.country}: ${e.what}`, source: 'Wikipedia', date: e.date })))] : []),
@@ -69,6 +70,10 @@ export class BriefPanel {
       ...(b.odds_moved.length ? [this.list('Odds that moved most this week', b.odds_moved.map((o) => this.fact({ text: o.question, chance: o.chance, week: o.week, url: o.url, source: 'Polymarket' })))] : []),
       ...(b.forecasts_rising.length ? [this.list('Where deadlier fighting is now forecast', b.forecasts_rising.map((f) => this.fact({ text: `${f.country}: about ${Math.round(f.deaths).toLocaleString('en-GB')} deaths a month, up from ${Math.round(f.before).toLocaleString('en-GB')}`, source: 'VIEWS' })))] : []),
       h('footer', null, 'Stories are ranked by how many countries’ press cover them, so events that few outlets report can be missed. Odds show what people are betting, not what will happen.'));
+  }
+
+  private asset(a: Asset): HTMLElement {
+    return h('button', { title: 'See why', onClick: () => openAsset(a.id) }, h('span', null, a.name), h('b', { class: a.week >= 0 ? 'up' : 'down' }, `${signed(a.week, 1)}%`), h('span', null, a.why[0] ? `${a.why[0].cause[0].toUpperCase()}${a.why[0].cause.slice(1)}` : 'No clear reason given'));
   }
 
   private price(m: Money): HTMLElement {

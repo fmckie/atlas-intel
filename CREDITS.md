@@ -56,6 +56,10 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Milky Way and Moon | NASA Scientific Visualization Studio | Open data |
 | Street cameras | Powered by TfL Open Data, and Fintraffic / digitraffic.fi (CC BY 4.0) | Linked, not stored |
 | B612 typeface | The B612 Project Authors | SIL Open Font License |
+| Market headlines | Investing.com, Rigzone, OilPrice.com, CNBC, The Guardian, Financial Times, MarketWatch, New York Times, BBC, FXStreet | Headlines only, linked to the source, fetched on your own computer |
+| Temperatures | [Open-Meteo](https://open-meteo.com) | CC BY 4.0, free for non-commercial use |
+| US gas in storage | US Energy Information Administration | US public data |
+| Live news channels | Each broadcaster, through YouTube's own player | Shown, not stored |
 | Blocked websites | [OONI](https://ooni.org) | Open data |
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

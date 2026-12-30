@@ -8,6 +8,7 @@ import type { MapMarker } from '@/types/index';
 import { dataBridge } from '@/services/data-bridge';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 import { sanitizeURL } from '@/utils/sanitize';
+import { assetNamed, cost, openAsset, signed, spark, type Reason } from '@/services/why';
 import { countryAt } from '@/utils/places';
 import type { SatelliteReading } from '@/globe/SatelliteLayer';
 
@@ -24,6 +25,7 @@ interface Quote { symbol: string; price: number; day: number; week: number; hist
 interface Link { name: string; size: number; points: boolean; effect: number; strength: string }
 type Year = { to: string; currency: string } & Record<string, number | undefined>;
 interface StockData {
+  week: { total: number; parts: { name: string; moved: number; points: boolean; share: number }[]; own: number; answer: string } | null;
   symbol: string; name: string; exchange: string | null; sector: string | null; business: string | null; about: { text: string; url: string } | null; history: number[];
   accounts: Year[]; split: { name: string; of_100: number }[] | null;
   links: { weeks: number; market: string; per_market_1: number; market_share: number; found: Link[]; none: string[] } | null;
@@ -100,6 +102,7 @@ export class TargetFile {
   close(): void {
     if (!this.open_) return;
     this.open_ = null;
+    this.trade(null);
     this.el.classList.remove('open');
     this.onClose();
   }
@@ -170,6 +173,7 @@ export class TargetFile {
   }
 
   private show(kind: string, title: string, lead: string | Node | null, rows: Row[], picture: Node | null, source: string): void {
+    this.trade(null);
     replaceChildren(this.el,
       h('header', null, h('span', { class: 'kind' }, kind), h('button', { 'aria-label': 'Close file', onClick: () => this.close() }, '×')),
       h('h2', null, title),
@@ -405,6 +409,47 @@ export class TargetFile {
   }
 
   /** A company: where its money goes, what its price has moved with, and where its sites are. */
+  /** Marks who sells and buys something on the globe, or clears the marks. */
+  private trade(detail: { sellers: { iso: string | null; share: number }[]; buyers: { iso: string | null; share: number }[] } | null): void {
+    window.dispatchEvent(new CustomEvent('atlas:trade', { detail }));
+  }
+
+  private section(title: string, ...parts: (HTMLElement | null)[]): void {
+    const shown = parts.filter((p): p is HTMLElement => !!p);
+    if (shown.length) this.el.insertBefore(h('section', null, h('h3', null, title), ...shown), this.el.querySelector('footer'));
+  }
+
+  /** One price: what happened, why, and who feels it. */
+  openAsset(id: string): void {
+    const a = assetNamed(id);
+    if (!a) return;
+    this.open_ = `asset-${a.id}`;
+    this.el.classList.add('open');
+    this.el.scrollTop = 0;
+    this.show('Market move', a.name, a.answer, [], null, 'Prices: Yahoo Finance. Trade: UN Comtrade. Reasons come from the headlines shown. Past links between prices don’t prove a cause and may not continue. This isn’t financial advice');
+    const chart = h('figure', { class: `asset-chart ${a.week >= 0 ? 'up' : 'down'}` }, spark(a.history, 60), h('figcaption', null, h('span', null, 'Last three months'), h('span', null, `Now ${cost(a)}`)));
+    this.insert(chart);
+    const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+    const reason = (r: Reason) => h('div', { class: 'reason' }, h('b', null, cap(r.cause)), ...r.headlines.slice(0, 2).map((x) => h('p', null, h('a', { href: sanitizeURL(x.url), target: '_blank', rel: 'noopener noreferrer' }, x.title), h('small', null, `${x.by}, ${timeAgo(new Date(x.at).getTime())}`))));
+    if (!a.quiet) this.section('Why', ...(a.why.length ? a.why.map(reason) : [h('p', { class: 'note' }, 'None of the ten outlets Atlas reads for market news clearly says why, so it won’t guess. What it can measure is below.')]));
+    this.section('Pulling the other way', ...a.against.map(reason));
+    this.section('Measured', ...(a.measured ?? []).map((m) => h('p', null, `${m.text}.`, h('small', null, `${m.source}, ${when(`${m.date}T00:00Z`)?.split(',')[0] ?? m.date}`))));
+    if (a.companies.length) {
+      const usual = (c: { effect: number }) => (c.effect * a.week) / 10, same = a.companies.filter((c) => usual(c) * c.week > 0 && Math.abs(c.week) >= 0.3).length;
+      this.section('Who feels it',
+        h('p', { class: 'note' }, a.quiet ? `These shares have tended to move with ${a.name.toLowerCase()}. The first figure is their usual move when it rises 10%.` : `Shares that have tended to move with it. ${same} of these ${a.companies.length} went the usual way this week.`),
+        h('p', { class: 'feel head' }, h('span', null, ''), h('span', null, 'Usual'), h('span', null, 'This week')),
+        ...a.companies.map((c) => { const u = a.quiet ? c.effect : usual(c); return h('p', { class: 'feel' }, h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:stock-file', { detail: { symbol: c.symbol, name: c.name } })); } }, c.name), h('span', null, `${signed(u)}%`), h('b', { class: c.week >= 0 ? 'up' : 'down' }, `${signed(c.week)}%`)); }));
+    }
+    const bars = (rows: { iso: string | null; name: string; share: number }[]) => rows.map((r) => { const bar = h('i', null); bar.style.width = `${Math.min(100, (r.share / rows[0].share) * 100)}%`; return h('p', { class: 'bar' }, r.iso ? h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso: r.iso, name: r.name } })); } }, r.name) : h('span', null, r.name), h('span', null, bar), h('b', null, `${Math.round(r.share)}%`)); });
+    if (a.sellers.length) {
+      this.section(`Who sells it to the world, ${a.trade_year}`, ...bars(a.sellers));
+      this.section(`Who buys it, ${a.trade_year}`, ...bars(a.buyers));
+      this.trade({ sellers: a.sellers, buyers: a.buyers });
+    }
+    if (a.note) this.section('About this figure', h('p', { class: 'note' }, a.note));
+  }
+
   async openStock(symbol: string, name: string): Promise<void> {
     const id = `stock-${symbol}`;
     this.open_ = id;
@@ -419,7 +464,7 @@ export class TargetFile {
     if (!c) return this.show('Company', name, 'This company’s file couldn’t be opened. Try again in a moment.', [], null, '');
     const last = c.accounts.at(-1), money = (v: number | undefined) => (v === undefined ? null : `${Math.abs(v) >= 1e12 ? `${f(v / 1e12, 2)} trillion` : Math.abs(v) >= 1e9 ? `${f(v / 1e9, 1)} billion` : `${f(v / 1e6)} million`} ${last?.currency ?? ''}`.trim());
     const year = (y: Year) => `Year to ${new Date(`${y.to}T12:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`;
-    this.show(c.sector ?? 'Company', c.name, c.about?.text ?? null, [
+    this.show(c.sector ?? 'Company', c.name, c.week?.answer ?? c.about?.text ?? null, [
       ['Share code', [c.symbol, c.exchange].filter(Boolean).join(', ')], ['Business', s(c.business)],
       ['In the S&P 500', c.index ? `${f(c.index.weight, 2)}% of the index, number ${c.index.rank} of ${c.index.of}` : null],
     ], null, 'Accounts, prices and headlines: Yahoo Finance, for personal use. Description: Wikipedia. Sites: Wikidata, which can be incomplete. Past links don’t show cause, and may not continue. This isn’t financial advice');
@@ -429,6 +474,14 @@ export class TargetFile {
       if (shown.length) this.el.insertBefore(h('section', null, h('h3', null, title), ...shown), this.el.querySelector('footer'));
     };
     const line = (left: string, right: string | null) => (right ? h('p', { class: 'line' }, h('span', null, left), h('b', null, right)) : null);
+    if (c.week && Math.abs(c.week.total) >= 0.5) {
+      const w = c.week, most = Math.max(...w.parts.map((x) => Math.abs(x.share)), Math.abs(w.own), 0.1);
+      const row = (label: HTMLElement | string, share: number) => { const bar = h('i', { class: share >= 0 ? 'up' : 'down' }); bar.style.width = `${(Math.abs(share) / most) * 50}%`; return h('p', { class: 'pull' }, h('span', null, label), h('span', { class: 'track' }, bar), h('b', null, `${signed(share)}%`)); };
+      section('What pushed the share price this week',
+        ...w.parts.map((x) => { const a = assetNamed(x.name), text = `${x.name[0].toUpperCase()}${x.name.slice(1)} ${Math.abs(x.moved) < 0.05 ? 'didn’t move' : `${x.moved > 0 ? 'rose' : 'fell'} ${Math.abs(x.moved).toFixed(x.points ? 2 : 1)}${x.points ? ' points' : '%'}`}`; return row(a ? h('button', { class: 'go', title: 'See why', onClick: () => openAsset(a.id) }, text) : text, x.share); }),
+        row('Everything else', w.own), h('p', { class: 'note' }, 'Worked out from how it moved with these over two years. “Everything else” is what they can’t explain, such as company news.'));
+    }
+    if (c.week && c.about) section('What it does', h('p', null, c.about.text));
     if (c.split && last) {
       const bar = h('div', { class: 'split', 'aria-hidden': 'true' }, ...c.split.map(() => h('i', null)));
       [...bar.children].forEach((el, i) => { (el as HTMLElement).style.flexGrow = String(c!.split![i].of_100); });

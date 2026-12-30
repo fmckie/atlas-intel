@@ -41,6 +41,7 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "countries": ("Country facts and elections", "countries_live.json", 120 * MIN),
     "economy": ("Economy", "economy_live.json", 360 * MIN),
     "exposure": ("Trade and linked companies", "exposure_live.json", 60 * MIN),
+    "why": ("Why prices moved", "why_live.json", 25 * MIN),
     "ports": ("Ports", "ports_live.json", 1440 * MIN),
     "cables": ("Undersea cables", "cables_live.json", 10080 * MIN),
     "cyber_tracker": ("Botnet servers", "cyber_threats_live.json", 360 * MIN),
@@ -48,7 +49,7 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
 BRIEF = ("Today’s brief", "brief_live.json")
 BRIEF_NEEDS = {"exposure", "press", "world", "chokepoint_tracker", "ports", "places", "countries"}
 # Feeds that ask the same service never run at the same time
-LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
+LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "why": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
 AT_ONCE = 5
 TOO_LONG = 900
 

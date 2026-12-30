@@ -52,3 +52,24 @@ export async function countryList(): Promise<{ name: string; iso: string }[]> {
     return [];
   }
 }
+
+/** The middle of a country's largest piece of land, for placing a label. */
+export async function countryMiddle(iso: string): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const c = (await (countries ??= load())).find((x) => x.iso === iso);
+    if (!c) return null;
+    let best = 0, spot: { lat: number; lng: number } | null = null;
+    for (const [ring] of c.polygons) {
+      let area = 0, x = 0, y = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const k = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+        area += k; x += (ring[j][0] + ring[i][0]) * k; y += (ring[j][1] + ring[i][1]) * k;
+      }
+      if (Math.abs(area) > best) { best = Math.abs(area); spot = { lng: x / (3 * area), lat: y / (3 * area) }; }
+    }
+    return spot;
+  } catch {
+    countries = null;
+    return null;
+  }
+}

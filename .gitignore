@@ -74,3 +74,4 @@ dashboard/data/cameras_live.json
 dashboard/data/exposure_live.json
 dashboard/data/feed_status.json
 dashboard/data/*.part
+dashboard/data/why_live.json

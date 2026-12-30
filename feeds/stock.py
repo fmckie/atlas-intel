@@ -20,6 +20,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from feeds.common import DATA, get
 from feeds.country import km
+from feeds.shares import closes
 
 YAHOO = "https://query1.finance.yahoo.com"
 MARKETS = {"": ("^GSPC", "the S&P 500"), "L": ("^FTSE", "the FTSE 100"), "PA": ("^FCHI", "the CAC 40"), "DE": ("^GDAXI", "the DAX"), "MC": ("^IBEX", "the IBEX 35"), "MI": ("FTSEMIB.MI", "the FTSE MIB"),
@@ -111,6 +112,67 @@ def links(prices: dict[str, dict[Any, float]], symbol: str, market: tuple[str, s
     return {"weeks": len(pairs), "market": market[1], "per_market_1": round(beta, 1), "market_share": round(100 * r * r), "found": sorted(found, key=lambda f: {"strong": 0, "moderate": 1, "weak": 2}[f["strength"]]), "none": none}
 
 
+# Funds that follow each part of the US market, to tell a company's own move from one its whole sector made
+SECTORS = {"Energy": ("XLE", "energy companies"), "Technology": ("XLK", "technology companies"), "Financial Services": ("XLF", "banks and finance companies"), "Healthcare": ("XLV", "health care companies"),
+           "Consumer Cyclical": ("XLY", "shops, car makers and travel companies"), "Consumer Defensive": ("XLP", "food and household goods companies"), "Industrials": ("XLI", "industrial companies"),
+           "Basic Materials": ("XLB", "mining and materials companies"), "Utilities": ("XLU", "power and water companies"), "Real Estate": ("XLRE", "property companies"), "Communication Services": ("XLC", "media and telecoms companies")}
+
+
+def fit(ys: list[float], columns: list[list[float]]) -> list[float]:
+    """Best-fit effect of several things at once on ys, by least squares."""
+    centre = lambda v: [x - mean(v) for x in v]
+    y, xs = centre(ys), [centre(c) for c in columns]
+    a = [[sum(p * q for p, q in zip(i, j)) for j in xs] + [sum(p * q for p, q in zip(i, y))] for i in xs]
+    n = len(a)
+    for i in range(n):
+        best = max(range(i, n), key=lambda r: abs(a[r][i]))
+        a[i], a[best] = a[best], a[i]
+        if abs(a[i][i]) < 1e-12:
+            raise ValueError("can't be separated")
+        for r in range(n):
+            if r != i:
+                k = a[r][i] / a[i][i]
+                a[r] = [u - k * v for u, v in zip(a[r], a[i])]
+    return [a[i][n] / a[i][i] for i in range(n)]
+
+
+def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str, dict[Any, float]], found: list[dict[str, Any]], sector: str | None = None) -> dict[str, Any] | None:
+    """Splits this week's share price move into the market's part, the part that matches a price it usually follows, and the rest."""
+    known = {d[1]: d for d in DRIVERS}
+    use = [known[f["name"]] for f in found if f["strength"] != "weak"][:2]
+    codes = [market[0], *(d[0] for d in use)]
+    weeks = sorted(set.intersection(*(set(prices.get(c, {})) for c in [symbol, *codes])))
+    points = {d[0]: d[3] for d in use}
+    change = lambda c: [(prices[c][b] - prices[c][a]) if points.get(c) else (prices[c][b] / prices[c][a] - 1) * 100 for a, b in zip(weeks, weeks[1:])]
+    if len(weeks) < 60:
+        return None
+    effect = fit(change(symbol), [change(c) for c in codes])
+    peers = SECTORS.get(sector or "")
+    now = closes([symbol, *codes, *([peers[0]] if peers else [])], "1mo")
+    if any(c not in now or len(now[c]) < 6 for c in [symbol, *codes]):
+        return None
+    last = lambda c: (now[c][-1] - now[c][-6]) if points.get(c) else (now[c][-1] / now[c][-6] - 1) * 100
+    total = last(symbol)
+    parts = [{"name": n, "moved": round(last(c), 2), "points": bool(points.get(c)), "share": round(k * last(c), 1)} for n, c, k in zip([market[1], *(d[1] for d in use)], codes, effect)]
+    own = round(total - sum(p["share"] for p in parts), 1)
+    way = 1 if total > 0 else -1
+    group = {"name": peers[1], "week": round(last(peers[0]), 1)} if peers and len(now.get(peers[0], [])) >= 6 else None
+    said = f"{name} {'rose' if total > 0 else 'fell'} {abs(total):.1f}% this week. "
+    lead = max(parts, key=lambda p: p["share"] * way)
+    if abs(total) < 0.5:
+        said = f"{name} has barely moved this week."
+    elif lead["share"] * way >= abs(total) * 0.5 and lead["share"] * way >= own * way:
+        fell = "falling" if lead["moved"] < 0 else "rising"
+        said += f"Most of that is what you’d expect from {lead['name']} {fell}."
+    elif own * way >= abs(total) * 0.5:
+        others = " or ".join(p["name"] for p in parts)
+        together = group and group["week"] * way >= max(0.7, abs(total) * 0.4)
+        said += f"That isn’t explained by {others}, but other {group['name']} {'rose' if total > 0 else 'fell'} too, by {abs(group['week']):.1f}%." if together else f"Most of that is particular to this company: it isn’t explained by {others}{', and its sector didn’t move the same way' if group else ''}."
+    else:
+        said += "No single thing explains most of it."
+    return {"total": round(total, 1), "parts": parts, "own": own, "sector": group, "answer": said}
+
+
 def about(name: str) -> dict[str, str] | None:
     """The opening of its Wikipedia page. Only used if the page has exactly this company's name, so it can't describe another one."""
     p = next(iter(get("https://en.wikipedia.org/w/api.php", action="query", prop="extracts", exintro=1, explaintext=1, exsentences=2, titles=name, redirects=1, format="json").json()["query"]["pages"].values()))
@@ -157,9 +219,10 @@ def build(symbol: str) -> dict[str, Any] | None:
     sites = [s for s in json.loads((DATA / "company_sites.json").read_text())["sites"] if s["symbol"] == symbol or core(s["company"]) == core(who["name"])]
     parts = json.loads((DATA / "index_parts.json").read_text())["sp500"]["rows"] if (DATA / "index_parts.json").exists() else []
     news = attempt(lambda: get(f"{YAHOO}/v1/finance/search", q=symbol, quotesCount=1, newsCount=12).json()["news"], [])
+    linked = links(prices, symbol, market) if prices else None
     ranked = [p["symbol"] for p in sorted(parts, key=lambda p: -p["weight"])]
     line = list(prices.get(symbol, {}).values())
     return {**who, "about": attempt(lambda: about(who["name"]), None), "history": [round(v, 4) for v in line], "accounts": years[-4:], "split": split(years[-1]) if years else None,
-            "links": links(prices, symbol, market) if prices else None, "sites": sites, "nearby": nearby(sites),
+            "links": linked, "week": attempt(lambda: this_week(who["name"], symbol, market, prices, linked["found"], who.get("sector")), None) if linked else None, "sites": sites, "nearby": nearby(sites),
             "index": {"weight": next(p["weight"] for p in parts if p["symbol"] == symbol), "rank": ranked.index(symbol) + 1, "of": len(ranked)} if symbol in ranked else None,
             "news": [{"title": n["title"], "by": n["publisher"], "at": datetime.fromtimestamp(n["providerPublishTime"], timezone.utc).isoformat(), "url": n["link"]} for n in news if symbol in (n.get("relatedTickers") or [])[:4] or core(who["name"]).split(" ")[0] in n["title"].lower()][:5]}

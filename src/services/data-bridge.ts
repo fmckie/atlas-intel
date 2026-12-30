@@ -56,6 +56,8 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   cameras:            { endpoint: '/api/data/cameras_live.json',         interval: 3_600_000, critical: false },
   press:              { endpoint: '/api/data/press_live.json',           interval: 300_000,  critical: false },
 
+  why:                { endpoint: '/api/data/why_live.json',             interval: 300_000,  critical: false },
+
   // — Alerts / analytical —
 
   // — Reference / static data (poll infrequently) —

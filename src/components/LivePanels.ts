@@ -6,10 +6,11 @@
 import { Panel } from '@/components/Panel';
 import { dataBridge } from '@/services/data-bridge';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
+import { assetNamed, openAsset } from '@/services/why';
 import { sanitizeURL } from '@/utils/sanitize';
 
 type Rec = Record<string, unknown>;
-interface Line { name: string; note?: string | null; value: string; change?: number; url?: string }
+interface Line { open?: () => void; name: string; note?: string | null; value: string; change?: number; url?: string }
 interface Group { title?: string; lines: Line[] }
 interface Spec { id: string; title: string; icon: string; description: string; feed: string; parts: string[]; source: string; empty: string; build: (rows: (part: string) => Rec[], data: Rec) => Group[] }
 
@@ -25,7 +26,7 @@ const SPECS: Spec[] = [
   { id: 'markets', title: 'Stock markets', icon: '📈', description: 'Share indexes by country', feed: 'shares', parts: ['indexes'], source: 'Yahoo Finance, change over a week', empty: 'No share prices yet',
     build: (rows) => [{ lines: rows('indexes').sort((a, b) => n(a.week) - n(b.week)).map((r) => ({ name: country(HOME[String(r.iso)] ?? ''), note: String(r.name), value: price(r.price), change: n(r.week) })) }] },
   { id: 'commodities', title: 'Commodities', icon: '🛢️', description: 'Energy, metals and food prices', feed: 'shares', parts: ['goods'], source: 'Yahoo Finance futures, change over a week. A price can jump when one contract ends and the next begins', empty: 'No prices yet',
-    build: (rows) => ['Energy', 'Metals', 'Food'].map((g) => ({ title: g, lines: rows('goods').filter((r) => r.group === g).map((r) => ({ name: String(r.name), note: String(r.unit), value: price(r.price), change: n(r.week) })) })) },
+    build: (rows) => ['Energy', 'Metals', 'Food'].map((g) => ({ title: g, lines: rows('goods').filter((r) => r.group === g).map((r) => { const a = assetNamed(String(r.symbol)); return { name: String(r.name), note: String(r.unit), value: price(r.price), change: a ? a.week : n(r.week), open: a && (() => openAsset(a.id)) }; }) })) },
   { id: 'currencies', title: 'Currencies', icon: '💱', description: 'Currencies that moved most against the US dollar', feed: 'shares', parts: ['currencies'], source: 'Yahoo Finance, per US dollar, change in value over a month', empty: 'No exchange rates yet',
     build: (rows) => {
       // The feed counts currency per dollar, so a rise there is a fall in the currency's value
@@ -68,7 +69,7 @@ class LivePanel extends Panel {
   }
 
   private line(l: Line): HTMLElement {
-    const name = l.url ? h('a', { href: sanitizeURL(l.url), target: '_blank', rel: 'noopener noreferrer' }, l.name) : l.name;
+    const name = l.open ? h('button', { class: 'go', title: 'See why it moved', onClick: l.open }, l.name) : l.url ? h('a', { href: sanitizeURL(l.url), target: '_blank', rel: 'noopener noreferrer' }, l.name) : l.name;
     return h('div', null, h('span', null, name, l.note ? h('small', null, l.note) : null), h('b', null, l.value),
       l.change === undefined ? null : h('i', { class: l.change >= 0 ? 'up' : 'down' }, `${l.change >= 0 ? '+' : '−'}${Math.abs(l.change).toFixed(1)}%`));
   }
