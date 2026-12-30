@@ -27,7 +27,7 @@ export class FeedsPanel {
   private rows = new Map<string, HTMLElement>();
   readonly tourButton: HTMLElement;
 
-  constructor(parent: HTMLElement, isOn: (layer: string) => boolean, toggle: (layer: string) => void, onTour: () => void) {
+  constructor(parent: HTMLElement, isOn: (layer: string) => boolean, toggle: (layer: string) => void, onTour: () => void, onBrief: () => void) {
     this.tourButton = h('button', { class: 'tour', onClick: onTour }, 'Start walkthrough');
     for (const feed of FEEDS) {
       const row = h('button', { class: 'feed', title: `Show or hide ${feed.name.toLowerCase()}`, onClick: () => { toggle(feed.layer); row.classList.toggle('off', !isOn(feed.layer)); } });
@@ -37,7 +37,7 @@ export class FeedsPanel {
       dataBridge.on(feed.id, () => this.render(feed));
       this.render(feed);
     }
-    replaceChildren(this.el, h('h2', null, 'Data feeds'), ...this.rows.values(), this.tourButton);
+    replaceChildren(this.el, h('button', { class: 'open-brief', onClick: onBrief }, 'Open today’s brief'), h('h2', null, 'Data feeds'), ...this.rows.values(), this.tourButton);
     parent.appendChild(this.el);
     setInterval(() => FEEDS.forEach((feed) => this.render(feed)), 30_000);
   }

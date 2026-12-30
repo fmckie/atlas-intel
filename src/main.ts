@@ -10,6 +10,7 @@ import '@/styles/target.css';
 import { App } from '@/App';
 
 // Import all panels
+import { BriefPanel } from '@/components/BriefPanel';
 import { FeedsPanel } from '@/components/FeedsPanel';
 import { TargetFile } from '@/components/TargetFile';
 import { Tour } from '@/tour';
@@ -461,10 +462,11 @@ async function init(): Promise<void> {
     mapContainer.getGlobe()?.openTarget(marker);
     void file.open(marker);
   };
-  const feeds: FeedsPanel = new FeedsPanel(stage, (id) => mapContainer.isLayerOn(id), (id) => mapContainer.toggleLayer(id), () => void tour.start());
+  const feeds: FeedsPanel = new FeedsPanel(stage, (id) => mapContainer.isLayerOn(id), (id) => mapContainer.toggleLayer(id), () => void tour.start(), () => { tour.stop(); file.close(); brief.open(); });
+  const brief: BriefPanel = new BriefPanel(stage, (lat, lng) => mapContainer.flyTo({ lat, lng, alt: 1.1 }));
   const tour: Tour = new Tour(mapContainer, feeds, openFile, () => file.close(),
     () => (file.isOpen ? mapContainer.getGlobe()?.getTargetKind() ?? null : null));
-  Object.assign((window as unknown as { __atlas: object }).__atlas, { tour, openFile, file, feeds });
+  Object.assign((window as unknown as { __atlas: object }).__atlas, { tour, openFile, file, feeds, brief });
   window.addEventListener('atlas:marker-click', ((e: CustomEvent<MapMarker>) => {
     tour.stop();
     openFile(e.detail);

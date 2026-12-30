@@ -20,6 +20,18 @@ Every object on the globe opens a file with what the public sources say about it
 
 **Start walkthrough** visits one real example of each. The globe shows day and night as they are right now, with recent cloud cover, and switches to satellite imagery as you get closer.
 
+## Today's brief
+
+**Open today's brief** gives you the five stories covered in the most countries, and for each one:
+
+- **How it's being told:** headlines side by side from 31 outlets in 23 places, each labelled as private, public, state or exile press.
+- **What was measured in the same countries:** ship traffic, internet outages and official travel advice. These sit next to a story, but aren't claimed to be connected to it.
+- **What could come next:** betting odds from Polymarket and conflict forecasts from VIEWS, a university project. Atlas doesn't make its own predictions.
+
+Fixed rules in [one file](feeds/brief.py) choose everything, and no AI writes any of it. That doesn't make it free of bias. The outlets are all in English, and an event few of them report can be missed.
+
+Atlas saves each day's brief, with every forecast it showed, so I can later check how often each source was right.
+
 ## What it can spot
 
 Atlas watches six of the world's key shipping routes and flags when traffic falls well below normal. I ran it on daily ship counts going back to 2019, and it picked up these events from the numbers alone:
@@ -43,10 +55,13 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Aircraft | OpenSky Network | Positions at the last refresh |
 | Earthquakes | US Geological Survey | Last 24 hours |
 | Fires | NASA FIRMS, strongest 2,000 | Last 24 hours |
-| News | BBC, Al Jazeera, NPR and France 24 | Latest headlines |
+| News | 31 outlets in 23 places | Last 36 hours |
 | Botnet servers | abuse.ch | Current list |
+| Prices | FRED: oil, gas, the dollar, US borrowing cost and share swings | Daily, a day or more behind |
+| Disasters, outages, outbreaks, travel advice | GDACS, IODA, WHO, US State Department | Hourly check |
+| Odds and conflict forecasts | Polymarket, VIEWS | Hourly and monthly |
 
-None of these need a key. Each one updates when you run the refresh script. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
+None of these need a key. While the app is running, each one updates by itself, from every five minutes for ships to once a day for radiation. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
 **Some panels aren't connected yet.** Nine of them, including markets, energy and webcams, still show example figures and are marked "SAMPLE DATA". The military base, pipeline and trade route lists are fixed reference data, and GPS jamming zones are estimates. The country instability scores mostly start from preset values, so treat them as a placeholder. Radiation readings come from Safecast volunteers and are mostly several years old.
 

@@ -1,32 +1,57 @@
 {
-  "generated_at": "2026-12-30T16:55:49.048037+00:00",
-  "total_articles": 115,
-  "geolocated_count": 86,
+  "generated_at": "2026-12-30T20:03:17.251370+00:00",
+  "total_articles": 114,
+  "geolocated_count": 85,
   "breaking_count": 12,
   "by_category": {
     "conflict": 49,
-    "general": 27,
-    "humanitarian": 4,
+    "general": 30,
+    "humanitarian": 6,
+    "geopolitical": 24,
     "cyber": 1,
-    "geopolitical": 27,
-    "economic": 4,
-    "terrorism": 2,
-    "protest": 1
+    "economic": 3,
+    "terrorism": 1
   },
   "by_severity": {
-    "high": 39,
-    "low": 35,
-    "medium": 29,
-    "critical": 12
+    "high": 38,
+    "critical": 12,
+    "low": 39,
+    "medium": 25
   },
   "by_source": {
-    "BBC World": 30,
+    "BBC World": 29,
     "BBC Business": 26,
     "Al Jazeera": 25,
     "NPR World": 10,
     "France24": 24
   },
   "geolocated_articles": [
+    {
+      "title": "Analysis: Vance and Rubio navigate 2028 election tightrope after Cuba attack",
+      "description": "The two potential presidential contenders have to balance Trump\u2019s legacy-defining ambitions with a frustrated Republican base.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/c9gkkg7pr32no?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 18:49:24 GMT",
+      "category": "conflict",
+      "severity": "critical",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
+    {
+      "title": "Bonding at Bite Club: The shark attack survivor group you hope to never join",
+      "description": "Dave Pearson founded the unusual club 15 years ago after finding it difficult to cope with his experience.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cmwy07x8xn96o?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 19:17:46 GMT",
+      "category": "conflict",
+      "severity": "critical",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
     {
       "title": "AI allegations against award-winning Australian writer prompt magazine to remove stories",
       "description": "The journal says it pulled stories by Kailum Graves due to \"troubling\" claims they were AI-generated.",
@@ -38,19 +63,6 @@
       "lat": -33.87,
       "lon": 151.21,
       "lng": 151.21,
-      "geolocated": true
-    },
-    {
-      "title": "Democrats push war powers measure after Trump's strikes on Cuba",
-      "description": "Top Democrats say they are unsatisfied with the Trump administration's justification for the strikes and threatened to curb military funding.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cwe99ne5gngdo?at_medium=RSS&at_campaign=rss",
-      "published": "Tue, 29 Dec 2026 01:41:10 GMT",
-      "category": "conflict",
-      "severity": "critical",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
       "geolocated": true
     },
     {
@@ -80,29 +92,16 @@
       "geolocated": true
     },
     {
-      "title": "German police suspect Leverkusen explosion that killed eight was deliberate",
-      "description": "A 56-year-old suspect was seriously injured during the incident and remains in a critical condition.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/german-police-suspect-leverkusen-explosion-that-killed-eight-was-deliberate?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 12:49:36 +0000",
+      "title": "Ukraine war: The battle goes underground",
+      "description": "As drone attacks become an increasingly serious threat on the battlefield, Russian and Ukrainian forces are moving underground, building artillery positions, training camps and field hospitals deep be",
+      "source": "France24",
+      "url": "https://www.france24.com/en/ukraine-war-the-battle-goes-underground",
+      "published": "Wed, 30 Dec 2026 17:27:23 GMT",
       "category": "conflict",
       "severity": "critical",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
-      "geolocated": true
-    },
-    {
-      "title": "Why Iran has warned South Korea over naval operations near Hormuz",
-      "description": "Iran warns that South Korea will face &#039;consequences&#039; for expanding naval operations to areas nearer its shores.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/why-iran-has-warned-south-korea-over-naval-operations-near-hormuz?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 10:49:17 +0000",
-      "category": "conflict",
-      "severity": "critical",
-      "lat": 37.57,
-      "lon": 126.98,
-      "lng": 126.98,
+      "lat": 48.38,
+      "lon": 31.17,
+      "lng": 31.17,
       "geolocated": true
     },
     {
@@ -171,24 +170,24 @@
       "geolocated": true
     },
     {
-      "title": "Cubans tell of anxiety and fears over what could follow US strikes",
-      "description": "The US strike on a Havana shipyard has left Cubans feeling uncertain about what will happen next.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/crx22gw8891wo?at_medium=RSS&at_campaign=rss",
-      "published": "Tue, 29 Dec 2026 21:34:32 GMT",
-      "category": "conflict",
-      "severity": "high",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
-      "geolocated": true
-    },
-    {
       "title": "Russia and Ukraine carry out deadly strikes ahead of new year ceasefire",
       "description": "The attacks took place as a large prisoner exchange between Moscow and Kyiv was due to be carried out.",
       "source": "BBC World",
       "url": "https://www.bbc.co.uk/news/articles/cm4gg0113lwwo?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 16:25:19 GMT",
+      "published": "Wed, 30 Dec 2026 17:46:28 GMT",
+      "category": "conflict",
+      "severity": "high",
+      "lat": 48.38,
+      "lon": 31.17,
+      "lng": 31.17,
+      "geolocated": true
+    },
+    {
+      "title": "Ukrainians hope for respite ahead of new year ceasefire",
+      "description": "Russia and Ukraine have traded deadly strikes before a two-day ceasefire comes into effect to mark the new year.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/videos/c6233085kvjpo?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 18:33:47 GMT",
       "category": "conflict",
       "severity": "high",
       "lat": 48.38,
@@ -246,6 +245,19 @@
       "lat": 9.08,
       "lon": 7.49,
       "lng": 7.49,
+      "geolocated": true
+    },
+    {
+      "title": "US strike on Havana in maps and images",
+      "description": "Satellite images showed at least one building had been almost entirely destroyed.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/ckg55yr1yv29o?at_medium=RSS&at_campaign=rss",
+      "published": "Tue, 29 Dec 2026 13:34:52 GMT",
+      "category": "conflict",
+      "severity": "high",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
       "geolocated": true
     },
     {
@@ -311,6 +323,19 @@
       "lat": 39.9,
       "lon": 116.41,
       "lng": 116.41,
+      "geolocated": true
+    },
+    {
+      "title": "Jerusalem Daily: Israel joins UNICEF after killing children in Gaza",
+      "description": "Israel is set to join UNICEF\u2019s Executive Board despite its military killing more than 20,000 Palestinian children in Gaz",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/aje-onl-nf_music-dnrbltn-261230-takieddiner-jerusalem_daily-301226?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 19:32:35 +0000",
+      "category": "conflict",
+      "severity": "high",
+      "lat": 31.77,
+      "lon": 35.23,
+      "lng": 35.23,
       "geolocated": true
     },
     {
@@ -405,16 +430,16 @@
       "geolocated": true
     },
     {
-      "title": "U.S. strikes on Cuba send ripples abroad. And, the science of keeping crime down",
-      "description": "Trump defended the strikes on Cuba as Havana vowed defiance and Cuban Americans expressed mixed reactions. And, U.S. crime is down for a fourth consecutive year. Researchers examine what's working.",
-      "source": "NPR World",
-      "url": "https://www.npr.org/2026/12/29/g-s1-161482/up-first-newsletter-trump-cuba-reactions-crime-numbers-ice-doctors-moral-code",
-      "published": "Tue, 29 Dec 2026 07:28:58 -0500",
+      "title": "Why Trump can't expect a repeat of Venezuela-style regime change in Cuba",
+      "description": "Almost a year after removing Venezuelan president Nicolas Maduro, US President Donald Trump has hinted that a similar change in leadership could be in store for Cuba. But experts warn the regime found",
+      "source": "France24",
+      "url": "https://www.france24.com/en/americas/20261230-cuban-delcy-rodriguez-why-trump-will-struggle-repeat-his-venezuela-move",
+      "published": "Wed, 30 Dec 2026 17:00:07 GMT",
       "category": "conflict",
       "severity": "high",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
+      "lat": 10.49,
+      "lon": -66.9,
+      "lng": -66.9,
       "geolocated": true
     },
     {
@@ -561,58 +586,6 @@
       "geolocated": true
     },
     {
-      "title": "Tanker hit at Saudi Arabian port",
-      "description": "Yemen\u2019s Houthi rebels say they have attacked energy facilities in Saudi Arabia, while calling for the evacuation of Red Sea ports. The group claims to have targeted the southern regions of Najran and ",
-      "source": "France24",
-      "url": "https://www.france24.com/en/tanker-hit-at-saudi-arabian-port",
-      "published": "Wed, 30 Dec 2026 09:34:05 GMT",
-      "category": "conflict",
-      "severity": "high",
-      "lat": 24.71,
-      "lon": 46.68,
-      "lng": 46.68,
-      "geolocated": true
-    },
-    {
-      "title": "Widespread power cuts as Russia strikes ahead of truce",
-      "description": "Russian overnight attacks have disrupted water and electricity supplies across Ukraine, including in the capital, Kyiv, just ahead of a planned 48-hour New Year truce. The attacks come as Moscow and K",
-      "source": "France24",
-      "url": "https://www.france24.com/en/widespread-power-cuts-as-russia-strikes-ahead-of-truce",
-      "published": "Wed, 30 Dec 2026 09:31:58 GMT",
-      "category": "conflict",
-      "severity": "high",
-      "lat": 48.38,
-      "lon": 31.17,
-      "lng": 31.17,
-      "geolocated": true
-    },
-    {
-      "title": "Ukraine: Blasts ring out across Kyiv",
-      "description": "Russian overnight attacks have disrupted water and electricity supplies across Ukraine, including in the capital, Kyiv, just ahead of a planned 48-hour New Year truce. The attacks come as Moscow and K",
-      "source": "France24",
-      "url": "https://www.france24.com/en/ukraine-blasts-ring-out-across-kyiv",
-      "published": "Wed, 30 Dec 2026 09:30:39 GMT",
-      "category": "conflict",
-      "severity": "high",
-      "lat": 48.38,
-      "lon": 31.17,
-      "lng": 31.17,
-      "geolocated": true
-    },
-    {
-      "title": "Donald Trump defends Cuba strikes at Summit",
-      "description": "Donald Trump has defended the US strike on Cuba, saying he ordered the bombing partly to \u201cdrive communism out of our hemisphere\u201d. His comments come after Monday\u2019s attack on a Cuban shipyard sparked in",
-      "source": "France24",
-      "url": "https://www.france24.com/en/donald-trump-defends-cuba-strikes-at-summit",
-      "published": "Wed, 30 Dec 2026 09:29:33 GMT",
-      "category": "conflict",
-      "severity": "high",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
-      "geolocated": true
-    },
-    {
       "title": "New Dune film to be released in China despite cancellation of premiere",
       "description": "The premiere was reportedly cancelled after the costume designer said an outfit was inspired by the exiled Tibetan leader, the Dalai Lama.",
       "source": "BBC World",
@@ -626,19 +599,6 @@
       "geolocated": true
     },
     {
-      "title": "Six dead during US East Coast storm as West Coast braces for own disruption",
-      "description": "Parts of the eastern US have experienced power cuts, falling trees and road issues after a fresh round of severe weather.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cmeqqj05qlj4o?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 12:01:59 GMT",
-      "category": "geopolitical",
-      "severity": "medium",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
-      "geolocated": true
-    },
-    {
       "title": "Watch: Combining life on Kyiv's front line and backstage at the ballet",
       "description": "Oleh Tokar divides his days and nights between working backstage and hunting down Russian drones bound for the capital.",
       "source": "BBC World",
@@ -649,19 +609,6 @@
       "lat": 55.75,
       "lon": 37.62,
       "lng": 37.62,
-      "geolocated": true
-    },
-    {
-      "title": "Cuba backlash at UN meeting puts distance between US and European allies",
-      "description": "The BBC's Tom Bateman explains how the emergency UN meeting seemed to put distance between US and its European allies.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/videos/cvgll0pk1pzzo?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 01:33:11 GMT",
-      "category": "geopolitical",
-      "severity": "medium",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
       "geolocated": true
     },
     {
@@ -717,6 +664,32 @@
       "geolocated": true
     },
     {
+      "title": "Netanyahu denies knowledge of Israel intel-sharing on Iran drones in Cuba",
+      "description": "A report says Israel shared intelligence with Trump in June 2025, indicating that Iran had provided drones to Cuba.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/netanyahu-denies-knowledge-of-israel-intel-sharing-on-iran-drones-in-cuba?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 19:08:05 +0000",
+      "category": "geopolitical",
+      "severity": "medium",
+      "lat": 31.77,
+      "lon": 35.21,
+      "lng": 35.21,
+      "geolocated": true
+    },
+    {
+      "title": "Switzerland offers to negotiate US-Cuba crisis as European criticism grows",
+      "description": "Switzerland has a long history of acting as a diplomatic intermediary between Washington \u200cand Havana \u200bunder a mandate.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/switzerland-offers-to-negotiate-us-cuba-crisis-as-european-criticism-grows?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 16:51:37 +0000",
+      "category": "geopolitical",
+      "severity": "medium",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
+    {
       "title": "How close is Iraq to gaining control over Iran-aligned Kataib Hezbollah?",
       "description": "Baghdad and Kataib Hezbollah advance disarmament talks, signalling progress to bring militias under state control.",
       "source": "Al Jazeera",
@@ -756,32 +729,6 @@
       "geolocated": true
     },
     {
-      "title": "Why is Israel joining UNICEF\u2019s board despite killing 21,000 children?",
-      "description": "Israel joins executive board of UN children&#039;s division, sparking outrage over grave violations against children in Gaza.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/why-is-israel-joining-unicefs-board-despite-killing-21000-children?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 12:23:20 +0000",
-      "category": "geopolitical",
-      "severity": "medium",
-      "lat": 31.77,
-      "lon": 35.21,
-      "lng": 35.21,
-      "geolocated": true
-    },
-    {
-      "title": "Iraq says progress made in al-Zaidi\u2019s talks with Iran-aligned armed group",
-      "description": "Kataib Hezbollah reports &#039;positive outcomes&#039; but has not agreed to disarm, as Baghdad targets June 30 deadline.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/iraq-says-progress-made-in-al-zaidis-talks-with-iran-aligned-armed-group?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 11:28:25 +0000",
-      "category": "geopolitical",
-      "severity": "medium",
-      "lat": 35.69,
-      "lon": 51.39,
-      "lng": 51.39,
-      "geolocated": true
-    },
-    {
       "title": "8,000-year-old cave art under threat from mining boom in Turkey",
       "description": "Open cast mines are spreading in western Turkey, putting prehistoric cave paintings \u2014 and villagers' health \u2014 at risk",
       "source": "NPR World",
@@ -792,6 +739,19 @@
       "lat": 39.93,
       "lon": 32.85,
       "lng": 32.85,
+      "geolocated": true
+    },
+    {
+      "title": "German police charge man with murder after fire triggers apartment collapse",
+      "description": "German authorities are investigating a 56-year-old resident on suspicion of deliberately causing an explosion that flattened a four-storey apartment building in the western city of Leverkusen, killing",
+      "source": "France24",
+      "url": "https://www.france24.com/en/europe/20261230-german-police-charge-man-murder-fire-triggers-apartment-collapse",
+      "published": "Wed, 30 Dec 2026 17:56:06 GMT",
+      "category": "geopolitical",
+      "severity": "medium",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
       "geolocated": true
     },
     {
@@ -840,6 +800,19 @@
       "url": "https://www.bbc.co.uk/news/articles/c68jj04n48meo?at_medium=RSS&at_campaign=rss",
       "published": "Wed, 30 Dec 2026 16:27:31 GMT",
       "category": "general",
+      "severity": "low",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
+    {
+      "title": "Snapchat owner agrees to pay up to $500m in US child safety settlement",
+      "description": "The firm said it would introduce features such as daily screen-time limits to teens in some US states.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cwm22x8rrjvgo?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 18:02:06 GMT",
+      "category": "humanitarian",
       "severity": "low",
       "lat": 38.91,
       "lon": -77.04,
@@ -909,19 +882,6 @@
       "lat": 9.08,
       "lon": 7.49,
       "lng": 7.49,
-      "geolocated": true
-    },
-    {
-      "title": "Singapore charges man with assaulting elderly stall owner who patted his daughter's head",
-      "description": "A video of the alleged assault in August went viral, sparking sympathy for the elderly noodle stall owner.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cmwyyd0j8nndo?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 05:02:01 GMT",
-      "category": "general",
-      "severity": "low",
-      "lat": 1.35,
-      "lon": 103.82,
-      "lng": 103.82,
       "geolocated": true
     },
     {
@@ -1016,6 +976,58 @@
       "geolocated": true
     },
     {
+      "title": "Snap agrees to pay up to $500m over teen safety and usage limits",
+      "description": "Snapchat&#039;s parent company agrees to multi-million dollar settlement and introduces new safeguards.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/economy/2026/12/30/snap-agrees-to-pay-up-to-500m-over-teen-safety-and-usage-limits?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 19:21:53 +0000",
+      "category": "general",
+      "severity": "low",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
+    {
+      "title": "Trump says the US made billions in Venezuela. Is Cuba next?",
+      "description": "Havana&#039;s state-owned cobalt and nickel reserves are among the resources Trump could target for investment.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/trump-says-the-us-made-billions-in-venezuela-is-cuba-next?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 18:56:01 +0000",
+      "category": "general",
+      "severity": "low",
+      "lat": 10.49,
+      "lon": -66.9,
+      "lng": -66.9,
+      "geolocated": true
+    },
+    {
+      "title": "Spain\u2019s king nominates right-wing leader to face parliamentary PM vote",
+      "description": "The leader of the far-right Vox party has pledged its full support for the right-wing People\u2019s Party&#039;s candidate.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/spains-king-nominates-right-wing-leader-to-face-parliamentary-pm-vote?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 17:42:11 +0000",
+      "category": "general",
+      "severity": "low",
+      "lat": 40.42,
+      "lon": -3.7,
+      "lng": -3.7,
+      "geolocated": true
+    },
+    {
+      "title": "Cuban president says US claims of drone threat \u2018completely ridiculous\u2019",
+      "description": "Experts say images shared by Washington of drones it targeted do not have major offensive capabilities.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/cuban-president-says-us-claims-of-drone-threat-completely-ridiculous?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 16:57:55 +0000",
+      "category": "general",
+      "severity": "low",
+      "lat": 38.91,
+      "lon": -77.04,
+      "lng": -77.04,
+      "geolocated": true
+    },
+    {
       "title": "South Korean regulator blocks Naver\u2019s $11b purchase of crypto exchange",
       "description": "The deal would have given Naver control over the issuance, distribution and payments of stablecoins, the regulator said.",
       "source": "Al Jazeera",
@@ -1081,29 +1093,16 @@
       "geolocated": true
     },
     {
-      "title": "How 2027 will be \u2018year of the machines\u2019 with fewer jobs for Brits: Report",
-      "description": "Rising costs, inflation and the advance of AI mark 2027 as a challenging year for UK households and workers.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/how-2027-will-be-year-of-the-machines-with-fewer-jobs-for-brits-report?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 12:53:38 +0000",
-      "category": "economic",
+      "title": "Greetings from Iraq's central marshes, where water is returning after drought",
+      "description": "After five years of drought, water is returning now, and families and their water buffalo have started to return as well. Migratory birds and local fish will take longer.",
+      "source": "NPR World",
+      "url": "https://www.npr.org/2026/12/30/g-s1-160759/iraq-marshes-drought",
+      "published": "Wed, 30 Dec 2026 12:31:40 -0500",
+      "category": "humanitarian",
       "severity": "low",
-      "lat": 38.91,
-      "lon": -77.04,
-      "lng": -77.04,
-      "geolocated": true
-    },
-    {
-      "title": "Giant hailstones pelt Argentina during severe storm",
-      "description": "Giant hailstones battered the city of Cordoba during a powerful storm, as torrential rain dumped 43mm in 35 minutes.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/giant-hailstones-pelt-argentina-during-severe-storm?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 11:59:18 +0000",
-      "category": "general",
-      "severity": "low",
-      "lat": -34.6,
-      "lon": -58.38,
-      "lng": -58.38,
+      "lat": 33.31,
+      "lon": 44.37,
+      "lng": 44.37,
       "geolocated": true
     },
     {
@@ -1130,19 +1129,6 @@
       "lat": 39.9,
       "lon": 116.41,
       "lng": 116.41,
-      "geolocated": true
-    },
-    {
-      "title": "Gucci-owner Kering CEO apologises over client 'cows' jibe",
-      "description": "Luca de Meo, chief executive of the French fashion conglomerate Kering, apologised Wednesday after outrage over his comparison of top-spending clients to \"cows\" sent the Gucci-owners' share price tumb",
-      "source": "France24",
-      "url": "https://www.france24.com/en/live-news/20261230-gucci-owner-kering-ceo-apologises-over-client-cows-jibe",
-      "published": "Wed, 30 Dec 2026 15:54:02 GMT",
-      "category": "general",
-      "severity": "low",
-      "lat": 48.86,
-      "lon": 2.35,
-      "lng": 2.35,
       "geolocated": true
     }
   ],
@@ -1178,21 +1164,21 @@
       "geolocated": false
     },
     {
+      "title": "Record crises, eroding rules: Is the world becoming more unstable?",
+      "description": "After a year of record-breaking humanitarian crises, experts talk peace, politics and the laws of war.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/talk-to-al-jazeera/2026/12/30/record-crises-eroding-rules-is-the-world-becoming-more-unstable?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 17:00:00 +0000",
+      "category": "conflict",
+      "severity": "high",
+      "geolocated": false
+    },
+    {
       "title": "Ben-Gvir\u2019s appointment as head of Knesset child rights body draws criticism",
       "description": "Yair Fink, a Democrats party lawmaker, says appointment of &#039;convicted terrorist&#039; as head of committee &#039;makes no sense&#039;.",
       "source": "Al Jazeera",
       "url": "https://www.aljazeera.com/news/2026/12/30/ben-gvir-appointment-head-of-knesset-child-rights-body-draws-criticism?traffic_source=rss",
       "published": "Wed, 30 Dec 2026 13:59:10 +0000",
-      "category": "terrorism",
-      "severity": "high",
-      "geolocated": false
-    },
-    {
-      "title": "UAE orders trial of flydubai co-pilot for attempted murder and hijacking",
-      "description": "Prosecutors say they discovered video material produced by the man intended to promote al-Qaeda.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/uae-orders-trial-of-flydubai-co-pilot-for-attempted-murder-and-hijacking?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 11:51:06 +0000",
       "category": "terrorism",
       "severity": "high",
       "geolocated": false
@@ -1208,22 +1194,32 @@
       "geolocated": false
     },
     {
+      "title": "Malagasy police combat seasonal crime wave",
+      "description": "In Madagascar, police have stepped up security in the capital, Antananarivo, ahead of the end-of-year holidays, when urban crime traditionally rises as people seek quick cash to finance the festivitie",
+      "source": "France24",
+      "url": "https://www.france24.com/en/malagasy-police-combat-seasonal-crime-wave",
+      "published": "Wed, 30 Dec 2026 17:20:15 GMT",
+      "category": "conflict",
+      "severity": "high",
+      "geolocated": false
+    },
+    {
+      "title": "California reels from another winter storm as New Year's parade faces uncertainty",
+      "description": "Much of southern California is on flood watch as storms are expected to dump excessive rain and bring powerful winds.",
+      "source": "BBC World",
+      "url": "https://www.bbc.co.uk/news/articles/cm2kkvd35dldo?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 18:09:22 GMT",
+      "category": "geopolitical",
+      "severity": "medium",
+      "geolocated": false
+    },
+    {
       "title": "Google says cutting-edge AI code stolen in Christmas hack",
       "description": "The breach adds to a wave of cyber-attacks that have been linked to the rise of advanced new AI systems.",
       "source": "BBC World",
       "url": "https://www.bbc.co.uk/news/articles/cw3dd82971jgo?at_medium=RSS&at_campaign=rss",
       "published": "Wed, 30 Dec 2026 10:47:35 GMT",
       "category": "cyber",
-      "severity": "medium",
-      "geolocated": false
-    },
-    {
-      "title": "One dead and five injured after California Sikh temple shooting",
-      "description": "Police say Sunday's incident appears to have been isolated and there is currently nothing to indicate the Sikh community was intentionally targeted.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/c63ee4ne5k4wo?at_medium=RSS&at_campaign=rss",
-      "published": "Tue, 29 Dec 2026 14:27:41 GMT",
-      "category": "geopolitical",
       "severity": "medium",
       "geolocated": false
     },
@@ -1288,36 +1284,6 @@
       "geolocated": false
     },
     {
-      "title": "Tensions flare in Beirut as Hezbollah supporters block major roads",
-      "description": "Major roads in Beirut have reopened following renewed protests by Hezbollah supporters.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/tensions-flare-in-beirut-as-hezbollah-supporters-block-major-roads?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 12:18:53 +0000",
-      "category": "protest",
-      "severity": "medium",
-      "geolocated": false
-    },
-    {
-      "title": "Fan violence halts football game in Mogadishu",
-      "description": "According to local media reports, young Somali footballer Ahmed Zakariye has died following fan violence at a game.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/fan-violence-halts-football-game-in-mogadishu?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 11:33:35 +0000",
-      "category": "geopolitical",
-      "severity": "medium",
-      "geolocated": false
-    },
-    {
-      "title": "Bangladesh launches security crackdown after Sheikh Hasina\u2019s failed return",
-      "description": "Authorities say the operation is aimed at eliminating &#039;terrorism&#039; after former PM&#039;s attempted return triggered violence.",
-      "source": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/30/bangladesh-launches-security-crackdown-after-sheikh-hasinas-failed-return?traffic_source=rss",
-      "published": "Wed, 30 Dec 2026 10:53:25 +0000",
-      "category": "geopolitical",
-      "severity": "medium",
-      "geolocated": false
-    },
-    {
       "title": "Life goes on in Havana the day after",
       "description": "Casablanca, the neighborhood where the naval shipyard is located in Cuba, is a working-class fishing community where people already struggle with shortages of food, electricity, water and other basic ",
       "source": "NPR World",
@@ -1332,27 +1298,17 @@
       "description": "Her search for the son she was forced to give up for adoption inspired the Oscar-nominated film Philomena and lead to real-world change.",
       "source": "BBC World",
       "url": "https://www.bbc.co.uk/news/articles/cme33450xl04o?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 13:03:45 GMT",
+      "published": "Wed, 30 Dec 2026 17:50:01 GMT",
       "category": "general",
       "severity": "low",
       "geolocated": false
     },
     {
-      "title": "Eleven-year-old becomes Mongolia's top Buddhist leader",
-      "description": "The Dalai Lama publicly recognised the child as the latest in the Bogd lineage in 2023.",
+      "title": "Car leaves path of destruction in Colorado craft store crash",
+      "description": "Local police released footage showing the vehicle inside the damaged store.",
       "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cm0rrz0pxwe2o?at_medium=RSS&at_campaign=rss",
-      "published": "Wed, 30 Dec 2026 02:07:07 GMT",
-      "category": "general",
-      "severity": "low",
-      "geolocated": false
-    },
-    {
-      "title": "Pope welcomes Chow Chow puppy Max to Vatican",
-      "description": "The six-month-old puppy has been spotted travelling with Pope Leo after being given to him as a gift.",
-      "source": "BBC World",
-      "url": "https://www.bbc.co.uk/news/articles/cq7778nxlre4o?at_medium=RSS&at_campaign=rss",
-      "published": "Tue, 29 Dec 2026 11:19:52 GMT",
+      "url": "https://www.bbc.co.uk/news/videos/c8vggpkve47yo?at_medium=RSS&at_campaign=rss",
+      "published": "Wed, 30 Dec 2026 17:22:24 GMT",
       "category": "general",
       "severity": "low",
       "geolocated": false
@@ -1418,11 +1374,41 @@
       "geolocated": false
     },
     {
+      "title": "Trump\u2019s proposed Somalia remittance ban threatens a vital lifeline",
+      "description": "Somalia received $3.13 billion in remittances in 2025, supporting families through decades of conflict.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/30/trump-us-remittance-ban-somalia?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 19:21:54 +0000",
+      "category": "general",
+      "severity": "low",
+      "geolocated": false
+    },
+    {
+      "title": "Aston Villa vs Liverpool LIVE: Premier League",
+      "description": "Follow updates from the Premier League clash, including the build-up, analysis, and live text commentary of the game.",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/sports/liveblog/2026/12/30/aston-villa-vs-liverpool-live-premier-league?traffic_source=rss",
+      "published": "Wed, 30 Dec 2026 17:15:00 +0000",
+      "category": "general",
+      "severity": "low",
+      "geolocated": false
+    },
+    {
       "title": "Lawmakers question Cuba's drone threat. And, Trump's D.C. projects",
       "description": "Lawmakers are questioning whether Cuba posed an imminent threat to the U.S. And, a lawsuit could block federal approval of Trump's construction projects in D.C.",
       "source": "NPR World",
       "url": "https://www.npr.org/2026/12/30/g-s1-161657/up-first-newsletter-cuba-un-security-council-tps-national-capital-planning-commission-meeting",
       "published": "Wed, 30 Dec 2026 07:46:19 -0500",
+      "category": "general",
+      "severity": "low",
+      "geolocated": false
+    },
+    {
+      "title": "CEO of Gucci owner Kering calls clients 'crazies' to 'milk like cows'",
+      "description": "Kering CEO Luca de Meo apologised Wednesday for telling Gucci employees that big-spending luxury consumers were milked \u201clike cows\u201d\u00a0as the luxury group scrambles to contain a controversy that sent its ",
+      "source": "France24",
+      "url": "https://www.france24.com/en/business/20261230-kering-shares-hit-after-gucci-owner-s-ceo-calls-clients-crazies-to-milk-like-cows",
+      "published": "Wed, 30 Dec 2026 15:54:02 GMT",
       "category": "general",
       "severity": "low",
       "geolocated": false

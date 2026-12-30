@@ -361,21 +361,6 @@
       "id": "aka2026zvexca"
     },
     {
-      "lat": 53.374,
-      "lon": -165.132,
-      "lng": -165.132,
-      "magnitude": 3.7,
-      "depth": 5.9,
-      "place": "94 km SSE of Akutan, Alaska",
-      "time": "2026-12-30T16:31:19.233000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvszyh",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 211,
-      "category": "light",
-      "id": "aka2026zvszyh"
-    },
-    {
       "lat": 53.3881,
       "lon": -165.1412,
       "lng": -165.1412,
@@ -466,6 +451,21 @@
       "id": "aka2026zusrpj"
     },
     {
+      "lat": 53.3429,
+      "lon": -165.165,
+      "lng": -165.165,
+      "magnitude": 3.2,
+      "depth": 2.284,
+      "place": "96 km SSE of Akutan, Alaska",
+      "time": "2026-12-30T16:31:19.072000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9dw",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 158,
+      "category": "light",
+      "id": "us7000u9dw"
+    },
+    {
       "lat": 51.7825,
       "lon": 177.3524,
       "lng": 177.3524,
@@ -535,8 +535,8 @@
       "time": "2026-12-30T18:00:56.710000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629806",
       "tsunami": false,
-      "felt": 30,
-      "significance": 164,
+      "felt": 31,
+      "significance": 165,
       "category": "light",
       "id": "nm60629806"
     },
@@ -646,6 +646,21 @@
       "id": "pr71542453"
     },
     {
+      "lat": 18.2538333333333,
+      "lon": -66.4213333333333,
+      "lng": -66.4213333333333,
+      "magnitude": 2.82,
+      "depth": 36.99,
+      "place": "4 km NW of Orocovis, Puerto Rico",
+      "time": "2026-12-30T19:23:04.410000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542578",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 122,
+      "category": "minor",
+      "id": "pr71542578"
+    },
+    {
       "lat": 53.3583,
       "lon": -165.0817,
       "lng": -165.0817,
@@ -704,6 +719,21 @@
       "significance": 120,
       "category": "minor",
       "id": "nc75485641"
+    },
+    {
+      "lat": 38.0467,
+      "lon": -118.05,
+      "lng": -118.05,
+      "magnitude": 2.7,
+      "depth": 4.4753,
+      "place": "38 km S of Mina, Nevada",
+      "time": "2026-12-30T19:40:23.227000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928712",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 112,
+      "category": "minor",
+      "id": "nn00928712"
     },
     {
       "lat": 18.5145,
@@ -839,21 +869,6 @@
       "significance": 96,
       "category": "minor",
       "id": "pr71542488"
-    },
-    {
-      "lat": 36.9446678161621,
-      "lon": -121.436996459961,
-      "lng": -121.436996459961,
-      "magnitude": 2.45,
-      "depth": 3.19000005722046,
-      "place": "11 km NNW of Hollister, CA",
-      "time": "2026-12-29T19:47:27.160000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485551",
-      "tsunami": false,
-      "felt": 1,
-      "significance": 93,
-      "category": "minor",
-      "id": "nc75485551"
     },
     {
       "lat": 61.423,
@@ -1756,6 +1771,21 @@
       "id": "nm60629791"
     },
     {
+      "lat": 59.825,
+      "lon": -152.052,
+      "lng": -152.052,
+      "magnitude": 1.9,
+      "depth": 70.1,
+      "place": "13 km WNW of Anchor Point, Alaska",
+      "time": "2026-12-30T19:35:07.221000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvzdfo",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "aka2026zvzdfo"
+    },
+    {
       "lat": 61.876,
       "lon": -150.306,
       "lng": -150.306,
@@ -1906,6 +1936,21 @@
       "id": "hv75091722"
     },
     {
+      "lat": 49.4473333333333,
+      "lon": -120.565833333333,
+      "lng": -120.565833333333,
+      "magnitude": 1.88,
+      "depth": 4.47,
+      "place": "4 km WSW of Princeton, Canada",
+      "time": "2026-12-29T21:21:58.780000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/uw714153771",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 54,
+      "category": "minor",
+      "id": "uw714153771"
+    },
+    {
       "lat": 37.4698333740234,
       "lon": -118.842163085938,
       "lng": -118.842163085938,
@@ -2039,21 +2084,6 @@
       "significance": 51,
       "category": "minor",
       "id": "nc75485751"
-    },
-    {
-      "lat": 35.71533203125,
-      "lon": -120.307167053223,
-      "lng": -120.307167053223,
-      "magnitude": 1.81,
-      "depth": 7.6399998664856,
-      "place": "1 km SW of Cholame, CA",
-      "time": "2026-12-29T19:59:27.710000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485561",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 50,
-      "category": "minor",
-      "id": "nc75485561"
     },
     {
       "lat": 60.397,
@@ -2416,21 +2446,6 @@
       "id": "aka2026zuvqnk"
     },
     {
-      "lat": 61.665,
-      "lon": -146.582,
-      "lng": -146.582,
-      "magnitude": 1.4,
-      "depth": 43.6,
-      "place": "37 km SSE of Nelchina, Alaska",
-      "time": "2026-12-29T19:58:10.931000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zudwqf",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 30,
-      "category": "minor",
-      "id": "aka2026zudwqf"
-    },
-    {
       "lat": 37.7980003356934,
       "lon": -121.962997436523,
       "lng": -121.962997436523,
@@ -2519,6 +2534,21 @@
       "significance": 26,
       "category": "minor",
       "id": "aka2026zuodni"
+    },
+    {
+      "lat": 48.7826666666667,
+      "lon": -119.4145,
+      "lng": -119.4145,
+      "magnitude": 1.3,
+      "depth": 12.2,
+      "place": "8 km NNE of Tonasket, Washington",
+      "time": "2026-12-30T00:42:39.470000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/uw714153791",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 26,
+      "category": "minor",
+      "id": "uw714153791"
     },
     {
       "lat": 36.0035018920898,
@@ -3121,8 +3151,8 @@
       "id": "mb90222658"
     }
   ],
-  "count": 208,
+  "count": 210,
   "max_magnitude": 7.1,
   "significant_count": 17,
-  "generated_at": "2026-12-30T19:33:07.596803+00:00"
+  "generated_at": "2026-12-30T20:03:08.256480+00:00"
 }

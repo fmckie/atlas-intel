@@ -20,7 +20,7 @@ interface DataSourceConfig {
 }
 
 /**
- * All 24 data sources served by the FastAPI backend.
+ * All 25 data sources served by the FastAPI backend.
  * Intervals are tuned per source: high-frequency live feeds poll faster,
  * static reference data polls infrequently.
  */
@@ -42,6 +42,8 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   cables:             { endpoint: '/api/data/cable_health_live.json',    interval: 120_000,  critical: false },
 
   chokepoints:        { endpoint: '/api/data/chokepoints_live.json',     interval: 600_000,  critical: false },
+
+  brief:              { endpoint: '/api/data/brief_live.json',           interval: 120_000,  critical: false },
 
   // — Alerts / analytical —
   alerts:             { endpoint: '/api/data/alerts.json',               interval: 30_000,   critical: true  },
