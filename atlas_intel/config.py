@@ -15,7 +15,7 @@ from dotenv import dotenv_values
 
 
 _GEMINI_SETTINGS_PATH = Path.home() / ".gemini" / "settings.json"
-_SUPABASE_ENV_PATH = Path("/home/ubuntu/clawd/config/supabase-atlas-intel.env")
+_SUPABASE_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 
 # Gemini embedding model
 EMBEDDING_MODEL = "gemini-embedding-2-preview"

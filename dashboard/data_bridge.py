@@ -127,7 +127,7 @@ def build_thermal_status():
     import os
     from dotenv import dotenv_values
 
-    env_path = Path("/home/ubuntu/clawd/config/supabase-atlas-intel.env")
+    env_path = Path(__file__).resolve().parent.parent / ".env"
     firms_key = os.getenv("FIRMS_API_KEY", "")
     if not firms_key and env_path.exists():
         firms_key = dotenv_values(str(env_path)).get("FIRMS_API_KEY", "")
@@ -418,23 +418,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-# ---------------------------------------------------------------------------
-# systemd service (save as /etc/systemd/system/atlas-data-bridge.service)
-# ---------------------------------------------------------------------------
-# [Unit]
-# Description=Atlas Intel Data Bridge
-# After=network.target atlas-vessel-tracker.service
-#
-# [Service]
-# Type=simple
-# User=ubuntu
-# WorkingDirectory=/home/ubuntu/clawd/projects/atlas-intel
-# ExecStart=/home/ubuntu/clawd/projects/atlas-intel/.venv/bin/python dashboard/data_bridge.py --loop
-# Restart=always
-# RestartSec=10
-# Environment=PYTHONUNBUFFERED=1
-#
-# [Install]
-# WantedBy=multi-user.target

@@ -15,7 +15,7 @@ Features:
 Setup:
 1. Register for free FIRMS API key at: https://firms.modaps.eosdis.nasa.gov/api/area/
 2. Set environment variable: export FIRMS_API_KEY="your_key_here"
-   Or add to /home/ubuntu/clawd/config/supabase-atlas-intel.env
+   Or add it to a .env file in the project folder
 
 Run every 6 hours via cron (FIRMS updates ~every 3 hours).
 
@@ -57,7 +57,7 @@ FIRMS_API_KEY = os.getenv("FIRMS_API_KEY")
 if not FIRMS_API_KEY:
     # Try loading from supabase config file
     from dotenv import dotenv_values
-    config_path = Path("/home/ubuntu/clawd/config/supabase-atlas-intel.env")
+    config_path = Path(__file__).resolve().parent.parent / ".env"
     if config_path.exists():
         env_vals = dotenv_values(str(config_path))
         FIRMS_API_KEY = env_vals.get("FIRMS_API_KEY", "")

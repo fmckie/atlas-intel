@@ -58,7 +58,7 @@ class XConfig:
         Priority:
         1. X_BEARER_TOKEN environment variable
         2. TWITTER_BEARER_TOKEN environment variable
-        3. /home/ubuntu/.clawdbot/.env file
+        3. ~/.clawdbot/.env file
         
         Returns:
             Bearer token string.
@@ -85,7 +85,7 @@ class XConfig:
         
         raise ValueError(
             "X API bearer token not found. Set X_BEARER_TOKEN environment variable "
-            "or add it to /home/ubuntu/.clawdbot/.env"
+            "or add it to ~/.clawdbot/.env"
         )
     
     def _load_rate_limit_state(self) -> None:

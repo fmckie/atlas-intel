@@ -28,7 +28,7 @@ def _get_client():
         if _cfg is None:
             raise RuntimeError(
                 "Supabase credentials not found. "
-                "Create /home/ubuntu/clawd/config/supabase-atlas-intel.env "
+                "Create a .env file in the project folder "
                 "with SUPABASE_URL and SUPABASE_KEY."
             )
         _supabase_client = create_client(_cfg.url, _cfg.key)

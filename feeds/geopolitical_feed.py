@@ -85,13 +85,10 @@ SEVERITY_KEYWORDS = {
 def run_exa_search(query: str, num_results: int = 5) -> str | None:
     """Execute Exa search via mcporter."""
     try:
-        env = os.environ.copy()
-        env.setdefault("HOME", "/home/ubuntu")
-        env.setdefault("MCPORTER_CONFIG", "/home/ubuntu/clawd/config/mcporter.json")
         result = subprocess.run(
             ["mcporter", "call", "exa", "web_search_exa",
              f"query={query}", f"numResults={num_results}"],
-            capture_output=True, text=True, timeout=30, env=env,
+            capture_output=True, text=True, timeout=30,
         )
         return result.stdout if result.returncode == 0 and result.stdout else None
     except Exception as e:

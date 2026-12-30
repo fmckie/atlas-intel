@@ -17,7 +17,7 @@ from typing import Any
 from .convergence import ConvergenceSignal, run_convergence_scan
 
 # Paths
-LOG_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/logs")
+LOG_DIR = Path(__file__).resolve().parent.parent / "logs"
 ALERTS_JSONL = LOG_DIR / "convergence_alerts.jsonl"
 CONVERGENCE_LOG = LOG_DIR / "convergence.log"
 
