@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 mkdir -p public/textures
 nasa="https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&BBOX=-90,-180,90,180&CRS=EPSG:4326&FORMAT=image/jpeg&WIDTH=8192&HEIGHT=4096&TIME=2016-01-01"
 curl -sfL "$nasa&LAYERS=BlueMarble_ShadedRelief_Bathymetry" -o public/textures/earth-day.jpg
