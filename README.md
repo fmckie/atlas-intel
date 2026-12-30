@@ -16,7 +16,9 @@ Atlas watches six of the world's key shipping routes and flags when traffic fall
 | Attacks on Red Sea shipping, early 2024 | Bab el-Mandeb Strait | 65 | 32 |
 | The Iran war, March 2026 | Strait of Hormuz | 60 | 1 |
 
-It flagged 23 drops in total. They aren't all major events, because traffic also dips for ordinary reasons. That's why Atlas checks a second source: it only calls something a match when news about that route has jumped as well. **I'm still testing that news check,** so I don't have a success rate for it yet.
+It flagged 23 drops in total. They aren't all major events, because traffic also dips for ordinary reasons. That's why Atlas checks a second source: it only calls something a match when news about that route has jumped as well.
+
+**The news check isn't strong enough yet.** News had jumped for 13 of the 22 drops I could check. But it also jumped on 31% of ordinary days in 2025 and 2026, when there was no drop nearby. So a match is a clue, not proof.
 
 ## What it pulls in
 
@@ -41,7 +43,7 @@ None of these need a key. Each one updates when you run the refresh script. If a
 
 ## What's next
 
-1. Finish testing the news check against all 23 drops.
+1. Make the news check stricter, so ordinary news days don't count as a match.
 2. Connect the sample panels to real sources.
 3. Use the same two-source check for flights and fires.
 
