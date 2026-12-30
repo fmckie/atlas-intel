@@ -1,8 +1,8 @@
 # Atlas Intel: a geospatial analyser for world events
 
-<img src="assets/atlas-intel.webp" width="100%" alt="A walkthrough of the Atlas Intel app. Clicking an aircraft on the globe flies down to it and opens a file with its airline, route, height and speed. The walkthrough then visits a cargo ship in the Baltic, a fire in Australia, an earthquake in Argentina and the Strait of Hormuz, where ships a day have fallen from 60 a year ago to 2.">
+<img src="assets/atlas-intel.webp" width="100%" alt="The Atlas Intel app, filmed in use. The view starts in orbit, with thousands of aircraft and satellites around the Earth. It flies down to an airliner over Mexico and opens a file with its route, height and speed, then to the port of Rotterdam, shown as a photo and as a hologram drawn from map data. The daily brief then shows which goods, buyers and companies a story could affect.">
 
-**Atlas Intel puts data on ships, aircraft, earthquakes, fires and news onto one globe. It's built to spot when separate sources point to the same event.**
+**Atlas Intel puts public data on ships, aircraft, satellites, conflict, ports and markets onto one globe, and you can zoom from orbit to street level. It's built to spot when separate sources point to the same event.**
 
 When something big happens, the signs show up in different places. Ships stop using a route, news coverage jumps, flights change course. Each source only shows part of it, so I'm bringing them together.
 
