@@ -44,3 +44,6 @@ public/textures/*.jpg
 public/textures/*.png
 !public/textures/.gitkeep
 public/countries.geojson
+
+# Dashboard login (never commit)
+dashboard/.auth_config.json

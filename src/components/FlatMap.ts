@@ -331,7 +331,10 @@ export class FlatMap {
   private rebuildLayers(): void {
     if (!this.deckOverlay || !this.ScatterplotLayerCtor) return;
 
-    const layers: InstanceType<typeof this.ScatterplotLayerCtor | typeof this.GeoJsonLayerCtor>[] = [];
+    const layers: Array<
+      | InstanceType<typeof import('@deck.gl/layers').ScatterplotLayer<MapMarker>>
+      | InstanceType<typeof import('@deck.gl/layers').GeoJsonLayer>
+    > = [];
 
     // --- Terminator overlay ---
     if (this.terminatorEnabled && this.GeoJsonLayerCtor) {
@@ -362,7 +365,7 @@ export class FlatMap {
       const radiusScale = Math.max(1, Math.min(10, zoom * 0.8));
 
       layers.push(
-        new this.ScatterplotLayerCtor({
+        new this.ScatterplotLayerCtor<MapMarker>({
           id: 'markers-scatter',
           data: this.markers,
           getPosition: (d: MapMarker) => [d.lng, d.lat],
