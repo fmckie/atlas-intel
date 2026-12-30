@@ -4,6 +4,7 @@ Civil Unrest & Protest Tracker
 Fetches global protest, riot, and demonstration data from GDELT
 """
 
+from pathlib import Path
 import requests
 import json
 from datetime import datetime
@@ -98,41 +99,6 @@ def cluster_hotspots(events: List[Dict], radius_km: float = 100) -> int:
     
     return len(hotspots)
 
-def generate_sample_events() -> List[Dict[str, Any]]:
-    """Generate sample events for demonstration when API is unavailable"""
-    import random
-    
-    sample_events = [
-        {'title': 'Climate protest in Berlin draws thousands', 'country': 'Germany', 'lat': 52.5200, 'lon': 13.4050, 'type': 'protest'},
-        {'title': 'Labor strike disrupts Paris metro', 'country': 'France', 'lat': 48.8566, 'lon': 2.3522, 'type': 'strike'},
-        {'title': 'Student demonstrations in Santiago', 'country': 'Chile', 'lat': -33.4489, 'lon': -70.6693, 'type': 'protest'},
-        {'title': 'Riot police deployed in Istanbul', 'country': 'Turkey', 'lat': 41.0082, 'lon': 28.9784, 'type': 'riot'},
-        {'title': 'Peaceful march in Washington DC', 'country': 'USA', 'lat': 38.9072, 'lon': -77.0369, 'type': 'protest'},
-        {'title': 'Transport workers strike in London', 'country': 'UK', 'lat': 51.5074, 'lon': -0.1278, 'type': 'strike'},
-        {'title': 'Demonstration in Hong Kong', 'country': 'Hong Kong', 'lat': 22.3193, 'lon': 114.1694, 'type': 'protest'},
-        {'title': 'Unrest in Karachi after elections', 'country': 'Pakistan', 'lat': 24.8607, 'lon': 67.0011, 'type': 'civil_unrest'},
-        {'title': 'Farmers protest in New Delhi', 'country': 'India', 'lat': 28.6139, 'lon': 77.2090, 'type': 'protest'},
-        {'title': 'Violence erupts in Caracas', 'country': 'Venezuela', 'lat': 10.4806, 'lon': -66.9036, 'type': 'riot'},
-    ]
-    
-    events = []
-    for sample in sample_events:
-        event = {
-            'lat': sample['lat'],
-            'lon': sample['lon'],
-            'lng': sample['lon'],
-            'type': sample['type'],
-            'title': sample['title'],
-            'country': sample['country'],
-            'source': 'Sample Data',
-            'url': 'https://example.com',
-            'date': datetime.now().isoformat(),
-            'event_count': random.randint(1, 5),
-            'description': sample['title']
-        }
-        events.append(event)
-    
-    return events
 
 def fetch_gdelt_events() -> List[Dict[str, Any]]:
     """Fetch protest/riot/demonstration events from GDELT"""
@@ -155,22 +121,9 @@ def fetch_gdelt_events() -> List[Dict[str, Any]]:
         print(f"GDELT returned {len(articles)} articles")
         
         for article in articles:
-            # GDELT sometimes provides geolocation in different formats
+            # GDELT's article list has no coordinates, so the story is listed but not mapped
             lat = None
             lon = None
-            
-            # Try to extract coordinates if available
-            if 'seendate' in article:
-                # GDELT GKG API doesn't always include lat/lon in doc mode
-                # For this demo, we'll use placeholder coordinates based on source
-                # In production, you'd use the GKG tables or geocoding API
-                pass
-            
-            # Generate semi-realistic coordinates for demo
-            # In production, use GDELT GKG locations or geocoding service
-            import random
-            lat = random.uniform(-60, 70)  # Reasonable latitude range
-            lon = random.uniform(-180, 180)
             
             url = article.get('url', '')
             title = article.get('title', 'Unknown Event')
@@ -199,8 +152,7 @@ def fetch_gdelt_events() -> List[Dict[str, Any]]:
     
     except Exception as e:
         print(f"GDELT API unavailable: {e}")
-        print("Falling back to sample data...")
-        return generate_sample_events()
+        return None
 
 def aggregate_stats(events: List[Dict]) -> Dict[str, Any]:
     """Generate aggregated statistics"""
@@ -221,6 +173,9 @@ def main():
     print("Fetching civil unrest data from GDELT...")
     
     events = fetch_gdelt_events()
+    if events is None:
+        print("No new data: keeping the last real data")
+        return
     print(f"Found {len(events)} events")
     
     stats = aggregate_stats(events)
@@ -235,7 +190,7 @@ def main():
         'generated_at': datetime.now().isoformat()
     }
     
-    output_path = '/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/unrest_live.json'
+    output_path = str(Path(__file__).resolve().parent.parent / "dashboard/data/unrest_live.json")
     with open(output_path, 'w') as f:
         json.dump(output, f, indent=2)
     

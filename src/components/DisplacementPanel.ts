@@ -49,6 +49,7 @@ export class DisplacementPanel extends Panel {
       icon: '🏚️',
       description: 'Global displacement data — refugees, IDPs, and returnees',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.data = getMockDisplacementData();

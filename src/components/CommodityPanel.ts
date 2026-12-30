@@ -77,6 +77,7 @@ export class CommodityPanel extends Panel {
       icon: '🛢️',
       description: 'Global commodity prices across energy, metals, and agriculture',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.listEl = h('div', { class: 'commodity-list' });

@@ -102,7 +102,7 @@ def generate_gps_jamming_data():
     
     for zone in KNOWN_JAMMING_ZONES:
         zone_data = zone.copy()
-        zone_data["last_detected"] = now.isoformat()
+        zone_data["last_detected"] = None  # a standing estimate, not a detection
         zones.append(zone_data)
     
     # Calculate statistics
@@ -125,7 +125,7 @@ def main():
     data = generate_gps_jamming_data()
     
     # Ensure output directory exists
-    output_path = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/gps_jamming_live.json")
+    output_path = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/gps_jamming_live.json"))
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     # Write output

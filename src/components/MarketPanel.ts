@@ -43,6 +43,7 @@ export class MarketPanel extends Panel {
       icon: '📈',
       description: 'Global market indices, crypto, and commodities with composite risk score',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.buildUI();

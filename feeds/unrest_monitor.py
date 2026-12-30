@@ -5,6 +5,7 @@ Aggregates protest, riot, and demonstration data from ACLED and GDELT
 Output: unrest_live.json
 """
 
+from pathlib import Path
 import json
 import sys
 import time
@@ -16,37 +17,7 @@ from urllib.parse import urlencode
 import os
 
 # Output file path
-OUTPUT_FILE = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/unrest_live.json"
-
-# Sample fallback data
-FALLBACK_DATA = {
-    "status": "DEGRADED",
-    "lastUpdate": None,
-    "summary": {"total_events": 25, "protests": 20, "riots": 3, "strikes": 2},
-    "events": [
-        {
-            "id": "sample-001",
-            "type": "protest",
-            "date": "2026-03-23",
-            "country": "France",
-            "location": "Paris",
-            "lat": 48.86,
-            "lon": 2.35,
-            "fatalities": 0,
-            "description": "Sample protest event (fallback data)",
-            "source": "sample",
-            "size_estimate": "medium"
-        }
-    ],
-    "hotspots": [
-        {
-            "country": "France",
-            "event_count": 10,
-            "trend": "stable",
-            "primary_cause": "economic"
-        }
-    ]
-}
+OUTPUT_FILE = str(Path(__file__).resolve().parent.parent / "dashboard/data/unrest_live.json")
 
 def log(msg: str):
     """Log with timestamp"""
@@ -151,7 +122,7 @@ def extract_location_from_text(text: str) -> tuple:
             return location, country, lat, lon
     
     # Default to unknown location
-    return "Unknown", "Unknown", 0, 0
+    return "Unknown", "Unknown", None, None
 
 def fetch_acled() -> List[Dict[str, Any]]:
     """Fetch protest events from ACLED (requires API key, may fail)"""
@@ -216,8 +187,7 @@ def generate_hotspots(events: List[Dict]) -> List[Dict[str, Any]]:
         hotspots.append({
             "country": country,
             "event_count": data["count"],
-            "trend": "increasing" if data["count"] > 5 else "stable",
-            "primary_cause": "political" if primary_type == "riot" else "economic"
+            "main_event_type": primary_type
         })
     
     return hotspots
@@ -241,12 +211,10 @@ def collect_data() -> Dict[str, Any]:
     except Exception as e:
         log(f"ACLED failed (expected without API key): {e}")
     
-    # If all sources failed, use fallback
+    # If every source failed, report that rather than inventing events
     if not events:
-        log("All sources failed, using fallback data")
-        result = FALLBACK_DATA.copy()
-        result["lastUpdate"] = datetime.now(timezone.utc).isoformat()
-        return result
+        log("All sources failed")
+        return None
     
     # Count event types
     type_counts = {"protests": 0, "riots": 0, "strikes": 0, "demonstrations": 0}
@@ -306,6 +274,9 @@ def write_output(data: Dict[str, Any]):
 def run_once():
     """Run a single data collection cycle"""
     data = collect_data()
+    if data is None:
+        log("No new data: keeping the last real data")
+        return
     write_output(data)
 
 def run_continuous(interval: int = 600):

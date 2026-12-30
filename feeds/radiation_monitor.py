@@ -4,6 +4,7 @@ Radiation Monitor Feed - Atlas Intel
 Fetches radiation data from EPA RadNet and Safecast APIs
 """
 
+from pathlib import Path
 import json
 import logging
 import time
@@ -15,7 +16,7 @@ from urllib.error import URLError, HTTPError
 # Configuration
 EPA_RADNET_URL = "https://ofmpub.epa.gov/enviro/efservice/getRadNetData/rows/0:100/JSON"
 SAFECAST_URL = "https://api.safecast.org/measurements.json?distance=100000&latitude=37&longitude=-122&order=created_at+desc&limit=100"
-OUTPUT_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/radiation_live.json"
+OUTPUT_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/radiation_live.json")
 
 logging.basicConfig(
     level=logging.INFO,

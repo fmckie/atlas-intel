@@ -30,7 +30,7 @@ except ImportError:
 OPENSKY_API_URL = "https://opensky-network.org/api/states/all"
 RATE_LIMIT_SECONDS = 10  # OpenSky anonymous rate limit
 
-OUTPUT_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data")
+OUTPUT_DIR = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data"))
 OUTPUT_LIVE = OUTPUT_DIR / "flight_live.json"
 OUTPUT_STATUS = OUTPUT_DIR / "flight_status.json"
 
@@ -768,7 +768,7 @@ def run_once(use_sample_data: bool = False):
     
     tracker = AircraftTracker()
     
-    # Fetch data — try OpenSky first, then FR24, then sample
+    # Fetch data: try OpenSky first, then FR24. Sample data only if asked for
     if use_sample_data:
         data = generate_sample_data()
     else:
@@ -779,8 +779,8 @@ def run_once(use_sample_data: bool = False):
             data = fetch_flightradar24()
     
     if data is None:
-        logger.error("All live sources failed - falling back to sample data")
-        data = generate_sample_data()
+        logger.error("All live sources failed - keeping the last real data")
+        return False
     
     # Process data
     aircraft_list, military_aircraft, total_tracked = tracker.process_opensky_data(data)
@@ -844,14 +844,11 @@ def run_continuous(interval: int = 15, use_sample_data: bool = False):
             else:
                 data = tracker.fetch_all_aircraft()
                 
-                # Fallback chain: OpenSky → FR24 → sample
+                # Fallback chain: OpenSky → FR24, then keep the last real data
                 if data is None:
                     logger.info("OpenSky failed — trying FlightRadar24 fallback...")
                     data = fetch_flightradar24()
                 
-                if data is None:
-                    logger.warning("All live sources failed, using sample data for this cycle")
-                    data = generate_sample_data()
             
             if data is not None:
                 # Process data
@@ -931,7 +928,7 @@ if __name__ == "__main__":
             print("Data source: OpenSky Network (https://opensky-network.org)")
             print("Rate limit: 10 seconds between requests (anonymous)")
             print()
-            print("Note: If API is unreachable, automatically falls back to sample data")
+            print("Note: If every live source fails, the last real data is kept")
             sys.exit(0)
         
         else:

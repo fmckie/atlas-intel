@@ -5,6 +5,7 @@ Fetches earthquake data from USGS GeoJSON feeds
 Outputs to earthquake_live.json with frontend-compatible schema
 """
 
+from pathlib import Path
 import json
 import logging
 import time
@@ -16,7 +17,7 @@ from urllib.error import URLError, HTTPError
 # Configuration
 USGS_ALL_DAY = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson"
 USGS_SIGNIFICANT_MONTH = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson"
-OUTPUT_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/earthquake_live.json"
+OUTPUT_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/earthquake_live.json")
 
 logging.basicConfig(
     level=logging.INFO,

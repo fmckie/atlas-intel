@@ -5,6 +5,7 @@ Aggregates data from multiple free threat intelligence sources
 Output: cyber_threats_live.json
 """
 
+from pathlib import Path
 import json
 import sys
 import time
@@ -15,48 +16,7 @@ from urllib.error import URLError, HTTPError
 import os
 
 # Output file path
-OUTPUT_FILE = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/cyber_threats_live.json"
-
-# Sample fallback data for when APIs are unreachable
-FALLBACK_DATA = {
-    "status": "DEGRADED",
-    "lastUpdate": None,
-    "summary": {"active_threats": 15, "critical_vulns": 3, "active_campaigns": 2, "top_targets": ["US", "GB", "DE"]},
-    "threats": [
-        {
-            "id": "sample-001",
-            "type": "malware",
-            "name": "Sample Malware",
-            "severity": "high",
-            "source": "sample",
-            "first_seen": "2026-03-20T12:00:00Z",
-            "targets": ["financial", "healthcare"],
-            "iocs": {"urls": 3, "ips": 8, "hashes": 2}
-        }
-    ],
-    "recent_vulns": [
-        {
-            "cve": "CVE-2026-0001",
-            "description": "Sample vulnerability (fallback data)",
-            "severity": "high",
-            "exploited": True,
-            "vendor": "Sample Vendor",
-            "due_date": "2026-04-01"
-        }
-    ],
-    "attack_map": [
-        {
-            "source_country": "RU",
-            "source_lat": 55.75,
-            "source_lon": 37.62,
-            "target_country": "US",
-            "target_lat": 38.9,
-            "target_lon": -77.0,
-            "attack_type": "ransomware",
-            "count": 50
-        }
-    ]
-}
+OUTPUT_FILE = str(Path(__file__).resolve().parent.parent / "dashboard/data/cyber_threats_live.json")
 
 def log(msg: str):
     """Log with timestamp"""
@@ -192,12 +152,10 @@ def collect_data() -> Dict[str, Any]:
     except Exception as e:
         log(f"ISC failed: {e}")
     
-    # If all sources failed, use fallback
+    # If every source failed, report that rather than inventing events
     if not threats and not vulns and not attack_map:
-        log("All sources failed, using fallback data")
-        result = FALLBACK_DATA.copy()
-        result["lastUpdate"] = datetime.now(timezone.utc).isoformat()
-        return result
+        log("All sources failed")
+        return None
     
     # Build final output
     summary = generate_summary(threats, vulns)
@@ -247,6 +205,9 @@ def write_output(data: Dict[str, Any]):
 def run_once():
     """Run a single data collection cycle"""
     data = collect_data()
+    if data is None:
+        log("No new data: keeping the last real data")
+        return
     write_output(data)
 
 def run_continuous(interval: int = 300):

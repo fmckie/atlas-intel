@@ -65,6 +65,7 @@ export class AirlineIntelPanel extends Panel {
       icon: '✈️',
       description: 'Global airport status, delays, and flight intelligence',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.data = getMockAirportData();

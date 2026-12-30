@@ -4,6 +4,7 @@ Cable Monitor for Atlas Intel
 Tracks submarine cable health using TeleGeography data and IODA outage signals
 """
 
+from pathlib import Path
 import json
 import time
 import logging
@@ -233,7 +234,7 @@ def generate_output(output_path: str) -> bool:
 
 def run_continuous(interval: int = 3600):
     """Run in daemon mode with periodic updates (default 1 hour)"""
-    output_path = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/cable_health_live.json"
+    output_path = str(Path(__file__).resolve().parent.parent / "dashboard/data/cable_health_live.json")
     
     logger.info(f"Starting cable monitor daemon (interval: {interval}s)")
     
@@ -253,7 +254,7 @@ def run_continuous(interval: int = 3600):
 if __name__ == "__main__":
     import sys
     
-    output_path = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/cable_health_live.json"
+    output_path = str(Path(__file__).resolve().parent.parent / "dashboard/data/cable_health_live.json")
     
     if len(sys.argv) > 1 and sys.argv[1] == "daemon":
         interval = int(sys.argv[2]) if len(sys.argv) > 2 else 3600

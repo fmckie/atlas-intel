@@ -59,8 +59,8 @@ INTENSITY_THRESHOLDS = {
 }
 
 # Logs and output
-LOG_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/logs")
-OUTPUT_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data")
+LOG_DIR = Path(str(Path(__file__).resolve().parent.parent / "logs"))
+OUTPUT_DIR = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data"))
 LOG_FILE = LOG_DIR / "military_tracker.log"
 EVENTS_FILE = LOG_DIR / "military_events.jsonl"
 OUTPUT_FILE = OUTPUT_DIR / "military_status.json"

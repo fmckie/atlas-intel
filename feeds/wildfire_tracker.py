@@ -28,7 +28,7 @@ DATA_SOURCES = [
 ]
 
 # Configuration
-OUTPUT_PATH = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/wildfire_live.json")
+OUTPUT_PATH = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/wildfire_live.json"))
 MAX_FIRES = 2000
 CLUSTER_THRESHOLD = 0.5  # degrees
 

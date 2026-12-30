@@ -110,6 +110,7 @@ export class CascadePanel extends Panel {
       icon: '🔗',
       description: 'Multi-domain infrastructure cascade detection and analysis',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.domains = buildDomainGraph();

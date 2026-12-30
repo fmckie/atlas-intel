@@ -152,7 +152,7 @@ def main():
     data = generate_radiation_data()
     
     # Ensure output directory exists
-    output_path = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/radiation_live.json")
+    output_path = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/radiation_live.json"))
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     # Write output

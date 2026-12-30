@@ -175,6 +175,7 @@ export class LiveWebcamsPanel extends Panel {
       icon: '📷',
       description: 'Strategic location webcams with pin/unpin favourites',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.pinnedIds = this.loadPinned();

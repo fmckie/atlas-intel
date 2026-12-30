@@ -4,6 +4,7 @@ GPS Jamming Monitor Feed - Atlas Intel
 Monitors GPS interference zones based on known hotspots and patterns
 """
 
+from pathlib import Path
 import json
 import logging
 import time
@@ -14,7 +15,7 @@ from urllib.error import URLError, HTTPError
 
 # Configuration
 GPSJAM_API = "https://gpsjam.org/api/data"  # May not be available
-OUTPUT_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/gps_jamming_live.json"
+OUTPUT_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/gps_jamming_live.json")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -189,42 +190,6 @@ def try_gpsjam_api() -> List[Dict[str, Any]]:
     return zones
 
 
-def add_intensity_variation(zones: List[Dict]) -> List[Dict]:
-    """Add realistic time-based intensity variations to zones"""
-    import random
-    import math
-    
-    # Use current time for pseudo-random but consistent variations
-    current_hour = datetime.now(timezone.utc).hour
-    seed = int(datetime.now(timezone.utc).timestamp() / 3600)  # Change every hour
-    random.seed(seed)
-    
-    varied_zones = []
-    for zone in zones:
-        # Simulate intensity based on time and location
-        # Higher intensity during night hours (military activity)
-        time_factor = 1.0 + 0.3 * math.sin((current_hour - 2) * math.pi / 12)
-        
-        # Random variation
-        intensity = random.uniform(0.7, 1.3) * time_factor
-        
-        # Potentially hide some zones if intensity is very low
-        if intensity < 0.8 and zone['level'] != 'high':
-            continue
-        
-        # Adjust radius based on intensity
-        zone_copy = zone.copy()
-        zone_copy['radius_km'] = int(zone['radius_km'] * intensity)
-        
-        # Some zones may escalate
-        if intensity > 1.2 and zone['level'] == 'medium':
-            zone_copy['level'] = 'high'
-        
-        varied_zones.append(zone_copy)
-    
-    return varied_zones
-
-
 def fetch_gps_jamming() -> Dict[str, Any]:
     """Fetch GPS jamming data from API or use known hotspots"""
     logger.info("Checking GPS jamming data...")
@@ -232,20 +197,18 @@ def fetch_gps_jamming() -> Dict[str, Any]:
     # Try to fetch from GPSJam API first
     zones = try_gpsjam_api()
     
-    # Fall back to known hotspots if API unavailable
+    # Fall back to a fixed list of known hotspots, and say so
+    live = bool(zones)
     if not zones:
         logger.info("Using known hotspot data")
         zones = KNOWN_HOTSPOTS.copy()
-    
-    # Add realistic variations
-    zones = add_intensity_variation(zones)
     
     # Calculate statistics
     high_count = sum(1 for z in zones if z['level'] == 'high')
     medium_count = sum(1 for z in zones if z['level'] == 'medium')
     
     return {
-        "status": "ONLINE",
+        "status": "ONLINE" if live else "ESTIMATE",
         "lastUpdate": datetime.now(timezone.utc).isoformat(),
         "stats": {
             "total_zones": len(zones),

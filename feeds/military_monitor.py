@@ -4,6 +4,7 @@ Military Activity Monitor for Atlas Intel
 Aggregates military movements from multiple sources and produces intelligence summaries.
 """
 
+from pathlib import Path
 import json
 import os
 import time
@@ -15,9 +16,9 @@ import urllib.parse
 import urllib.error
 
 # Paths
-VESSEL_DATA_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/vessel_live.json"
-FLIGHT_DATA_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/flight_live.json"
-OUTPUT_PATH = "/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/military_live.json"
+VESSEL_DATA_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/vessel_live.json")
+FLIGHT_DATA_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/flight_live.json")
+OUTPUT_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/military_live.json")
 
 # Known hotspots
 HOTSPOTS = [

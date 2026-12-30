@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-DATA_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data")
+DATA_DIR = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data"))
 
 def validate_radiation():
     """Validate radiation_live.json"""

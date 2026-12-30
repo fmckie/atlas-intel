@@ -50,8 +50,8 @@ MARKET_SYMBOLS = {
 SIGNIFICANT_CHANGE_PCT = 1.5  # 1.5% change is significant
 
 # Logs and output
-LOG_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/logs")
-OUTPUT_DIR = Path("/home/ubuntu/clawd/projects/atlas-intel/dashboard/data")
+LOG_DIR = Path(str(Path(__file__).resolve().parent.parent / "logs"))
+OUTPUT_DIR = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data"))
 LOG_FILE = LOG_DIR / "market_impact.log"
 EVENTS_FILE = LOG_DIR / "market_events.jsonl"
 OUTPUT_FILE = OUTPUT_DIR / "market_status.json"

@@ -218,6 +218,7 @@ export class EnergyPanel extends Panel {
       icon: '⚡',
       description: 'Global energy markets: oil benchmarks, natural gas, coal, nuclear, and power',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.listEl = h('div', { class: 'energy-list' });

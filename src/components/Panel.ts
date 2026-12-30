@@ -52,6 +52,9 @@ export class Panel {
       { class: 'title' },
       h('span', { class: 'icon' }, this.config.icon),
       h('span', null, this.config.title),
+      this.config.sampleData
+        ? h('span', { class: 'sample-tag', title: 'Made-up figures, not a live feed' }, 'SAMPLE DATA')
+        : null,
       badge,
     );
 
@@ -251,7 +254,7 @@ export class Panel {
 
   /** Set footer text (e.g. last updated timestamp). */
   setFooter(text: string): void {
-    this.footer.textContent = text;
+    this.footer.textContent = this.config.sampleData ? `Sample data, not live · ${text}` : text;
   }
 
   // --------------------------------------------------------------------------

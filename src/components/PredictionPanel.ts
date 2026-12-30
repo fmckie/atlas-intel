@@ -159,6 +159,7 @@ export class PredictionPanel extends Panel {
       icon: '🎯',
       description: 'Geopolitical prediction contracts with probability and volume data',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.buildUI();

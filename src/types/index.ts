@@ -495,6 +495,8 @@ export interface PanelConfig {
   icon: string;
   description: string;
   defaultOpen: boolean;
+  /** True when the panel shows made-up figures rather than a live feed. */
+  sampleData?: boolean;
   position?: { x: number; y: number };
 }
 

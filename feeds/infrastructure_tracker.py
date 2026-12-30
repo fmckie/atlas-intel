@@ -4,6 +4,7 @@ Internet Infrastructure Monitor
 Tracks internet exchange points, cable landing stations, and network disruptions
 """
 
+from pathlib import Path
 import requests
 import json
 from datetime import datetime
@@ -87,13 +88,8 @@ def generate_infrastructure_data() -> List[Dict[str, Any]]:
     all_sites = MAJOR_IXPS + CABLE_LANDING_POINTS + DATA_CENTERS
     
     for site in all_sites:
-        # Most sites are operational by default
-        status = 'operational'
-        
-        # Simulate occasional degraded performance (5% chance)
-        import random
-        if random.random() < 0.05:
-            status = 'degraded'
+        # These sites aren't checked one by one, so don't claim a status
+        status = 'not_monitored'
         
         infrastructure = {
             'lat': site['lat'],
@@ -133,7 +129,7 @@ def main():
         'generated_at': datetime.now().isoformat()
     }
     
-    output_path = '/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/infrastructure_live.json'
+    output_path = str(Path(__file__).resolve().parent.parent / "dashboard/data/infrastructure_live.json")
     with open(output_path, 'w') as f:
         json.dump(output, f, indent=2)
     

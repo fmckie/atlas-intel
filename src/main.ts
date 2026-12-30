@@ -293,7 +293,9 @@ function convertToMarkers(source: string, raw: unknown): MapMarker[] {
     case 'unrest': {
       const events = (data.events ?? data) as Rec[];
       if (!Array.isArray(events)) return [];
-      return events.map((e, i) => ({
+      // Stories without a known location are listed, never mapped
+      const located = events.filter((e) => typeof e.lat === 'number' && typeof (e.lng ?? e.lon) === 'number');
+      return located.map((e, i) => ({
         id: `unrest-${i}-${e.lat}-${e.lon}`,
         lat: num(e.lat),
         lng: num(e.lng ?? e.lon),

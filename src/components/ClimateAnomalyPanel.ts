@@ -63,6 +63,7 @@ export class ClimateAnomalyPanel extends Panel {
       icon: '🌡️',
       description: 'Temperature and precipitation anomalies by global zone',
       defaultOpen: false,
+      sampleData: true,
     });
 
     this.data = getMockAnomalyData();

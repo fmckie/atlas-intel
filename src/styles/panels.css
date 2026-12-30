@@ -67,6 +67,15 @@
   color: var(--accent);
 }
 
+.panel-header .sample-tag {
+  padding: 2px 6px;
+  border: 1px solid #ffc043;
+  border-radius: 2px;
+  font-size: 0.55rem;
+  color: #ffc043;
+  white-space: nowrap;
+}
+
 .panel-header .controls {
   display: flex;
   gap: 4px;

@@ -406,7 +406,7 @@ def main():
     output = process_threats()
     
     # Write output
-    output_path = Path('/home/ubuntu/clawd/projects/atlas-intel/dashboard/data/cyber_threats_live.json')
+    output_path = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/cyber_threats_live.json"))
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     with open(output_path, 'w') as f:
