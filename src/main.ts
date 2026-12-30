@@ -67,7 +67,7 @@ const map = new MapContainer(stage, (text, x, y) => hud?.hover(text, x, y));
 map.init();
 
 // Pages, panels and files
-const brief = new BriefPanel(stage, (lat, lng) => void map.flyTo({ lat, lng, alt: 1.1 }));
+const brief = new BriefPanel(stage, (lat, lng) => void map.flyTo({ lat, lng, alt: 1.1 }), (id) => { const m = map.getMarkers().find((x) => x.id === id); if (m) void openFile(m); });
 const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage);
 const file = new TargetFile(stage, (path) => map.globe.drawPath(path), () => map.closeTarget(), () => map.globe.getSatellites().read());
 const closePages = () => { brief.close(); stocks.close(); economy.close(); };

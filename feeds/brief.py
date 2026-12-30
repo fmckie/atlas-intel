@@ -19,6 +19,7 @@ from typing import Any
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.connect import events, supplies, wording
 from feeds.news_tracker import LOCATION_MAP
 from feeds.press import words
 
@@ -171,7 +172,7 @@ def notable(world: dict[str, Any], routes: list[dict[str, Any]], now: datetime) 
     return out
 
 
-def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, Any]], last: dict[str, Any] | None, now: datetime, harbours: dict[str, Any] | None = None, facts: dict[str, Any] | None = None, spots: dict[str, Any] | None = None) -> dict[str, Any]:
+def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, Any]], last: dict[str, Any] | None, now: datetime, harbours: dict[str, Any] | None = None, facts: dict[str, Any] | None = None, spots: dict[str, Any] | None = None, exposure: dict[str, Any] | None = None, quakes: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     names = patterns([f["country"] for f in rows(world, "forecasts")])
     isos = {f["country"]: f["iso"] for f in rows(world, "forecasts")}
     stories: list[dict[str, Any]] = []
@@ -181,11 +182,15 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
         if not kind or any(similar(s, t) for t in stories):
             continue
         where = places(texts, names)
+        focus = [c for c in where if c != "United States"][:2] or where[:1]
         measured, ahead = context(where, s["terms"], world, routes, names, now)
         measured += newly_displaced([c for c in where if c != "United States"][:2] or where[:1], isos, spots or {}, now)
         measured += port_changes([c for c in where if c != "United States"][:2] or where[:1], isos, harbours or {})
         spot = next((LOCATION_MAP[c.lower()] for c in sorted(where, key=lambda c: c == "United States") if c.lower() in LOCATION_MAP), None)
         stories.append({**s, "topic": kind, "places": where, "files": [[c, isos[c]] for c in where[:3] if c in isos], "lat": spot and spot[0], "lon": spot and spot[1], "measured": measured, "ahead": ahead,
+                        "events": events(s["reports"], [isos[c] for c in where if c in isos], quakes or [], rows(spots or {}, "volcanoes"), harbours or {}, now),
+                        "wording": wording(s["reports"]) if kind == "Conflict" else [],
+                        "supplies": supplies([(c, isos[c]) for c in focus if c in isos], [r for r, near in ROUTES.items() if any(c in near for c in focus)], exposure or {}),
                         "new": not any(similar(s, t) for t in last["stories"]) if last else None})
         if len(stories) == STORIES:
             break
@@ -207,7 +212,7 @@ def main() -> None:
     older = sorted(p for p in HISTORY.glob("*.json") if p.stem < now.date().isoformat())
     last = json.loads(older[-1].read_text()) if older else None
     world = read("world_live.json")
-    brief = build(read("press_live.json"), world, read("chokepoints_live.json")["chokepoints"], last, now, maybe("ports_live.json").get("ports"), maybe("countries_live.json"), maybe("places_live.json"))
+    brief = build(read("press_live.json"), world, read("chokepoints_live.json")["chokepoints"], last, now, maybe("ports_live.json").get("ports"), maybe("countries_live.json"), maybe("places_live.json"), maybe("exposure_live.json"), maybe("earthquake_live.json").get("earthquakes"))
     text = json.dumps(brief, ensure_ascii=False)
     (DATA / "brief_live.json").write_text(text)
     # Kept every day, with every forecast shown, so each source can be scored later

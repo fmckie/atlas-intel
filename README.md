@@ -45,10 +45,15 @@ How close the photos get depends on the country. France, the Netherlands, Spain,
 **Open today's brief** gives you the five stories covered in the most countries, and for each one:
 
 - **How it's being told:** headlines side by side from 31 outlets in 23 places, each labelled as private, public, state or exile press.
+- **The words they chose:** where one outlet writes "strike" and another writes "aggression" or "attack", Atlas shows who used which.
+- **Real things it names:** if a headline names an earthquake, volcano or port that's on the globe, the story links to it.
 - **What was measured in the same countries:** ship traffic, internet outages and official travel advice. These sit next to a story, but aren't claimed to be connected to it.
+- **What it could affect:** goods those countries sell the world, such as oil or wheat, with today's price, the biggest buyers, and companies whose shares have moved with that price.
 - **What could come next:** betting odds from Polymarket and conflict forecasts from VIEWS, a university project. Atlas doesn't make its own predictions.
 
 Fixed rules in [one file](feeds/brief.py) choose everything, and no AI writes any of it. That doesn't make it free of bias. The outlets are all in English, and an event few of them report can be missed.
+
+There's no sentiment score, on purpose. I tried a standard tone scorer, and it rated a headline about a prisoner exchange as very negative because it contained "prisoners of war". It was scoring the subject, not the outlet's view.
 
 Atlas saves each day's brief, with every forecast it showed, so I can later check how often each source was right.
 

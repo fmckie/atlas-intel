@@ -217,3 +217,15 @@
 
 .camera video, .camera img { display: block; width: 100%; background: #000; }
 .figures b { font-size: 34px; letter-spacing: -0.02em; }
+
+/* ===== BRIEF LINKS ===== */
+.brief .words li { display: grid; grid-template-columns: 96px 1fr; gap: 14px; font-size: 14px; }
+.brief .words span { color: var(--dim); }
+.brief .words b { display: inline-block; min-width: 92px; color: var(--ice); }
+.brief .go { padding: 0; color: var(--cyan); text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.brief .supply { padding: 8px 0; border-top: 1px solid rgba(150, 208, 234, 0.12); font-size: 14px; }
+.brief .supply p { padding: 2px 0; }
+.brief .supply .price { display: flex; justify-content: space-between; gap: 14px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.brief .again { font-size: 14px; color: var(--dim); }
+.brief .caution { display: block; padding-top: 6px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+@media (max-width: 480px) { .brief .words li { grid-template-columns: 1fr; gap: 2px; } .brief .supply .price { flex-direction: column; gap: 0; } }

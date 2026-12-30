@@ -10,7 +10,10 @@ import { sanitizeURL } from '@/utils/sanitize';
 
 interface Report { title: string; url: string; outlet: string; country: string; control: string }
 interface Fact { text: string; source: string; date?: string; url?: string; lat?: number; lon?: number; chance?: number; week?: number }
-interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; files: [string, string][]; lat: number | null; lon: number | null; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[] }
+interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; files: [string, string][]; lat: number | null; lon: number | null; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[]; events?: (Fact & { id: string })[]; wording?: Wording[]; supplies?: Supply[] }
+interface Wording { subject: string; words: { word: string; outlets: string[] }[] }
+interface Company { symbol: string; name: string; effect: number }
+interface Supply { good: string; year: number; why: string[]; price: { price: number; week: number; unit: string }; buyers: { name: string; share: number }[]; rose: Company[]; fell: Company[] }
 interface Money { name: string; unit: string; kind: string; date: string; value: number; week: number }
 interface Brief {
   generated_at: string; date: string; compared_with: string | null; stories: Story[]; notable: Fact[]; money: Money[];
@@ -22,12 +25,14 @@ interface Brief {
 }
 
 const signed = (v: number, digits = 0) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(digits)}`;
+/** "$85.44 a barrel", not "85.44 $ a barrel". */
+const cost = (v: number, unit: string) => { const n = v.toLocaleString('en-GB', { maximumFractionDigits: 2 }), sign = /^[$€£] /.test(unit) ? unit[0] : ''; return `${sign}${n} ${sign ? unit.slice(2) : unit}`; };
 const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
 export class BriefPanel {
   readonly el = h('section', { class: 'brief', 'aria-label': 'Today’s brief' });
 
-  constructor(parent: HTMLElement, private fly: (lat: number, lng: number) => void) {
+  constructor(parent: HTMLElement, private fly: (lat: number, lng: number) => void, private show: (id: string) => void) {
     parent.appendChild(this.el);
     dataBridge.on('brief', () => { if (this.isOpen) this.render(); });
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); });
@@ -37,12 +42,15 @@ export class BriefPanel {
   close(): void { this.el.classList.remove('open'); }
   open(): void { this.render(); this.el.classList.add('open'); this.el.scrollTop = 0; }
 
+  private shown = new Map<string, string>(); // goods already explained under an earlier story
+
   private link(text: string, url?: string): HTMLElement {
     const safe = url ? sanitizeURL(url) : '';
     return safe ? h('a', { href: safe, target: '_blank', rel: 'noopener noreferrer' }, text) : h('span', null, text);
   }
 
   private render(): void {
+    this.shown.clear();
     const b = dataBridge.getCached<Brief>('brief');
     const close = h('button', { class: 'close', 'aria-label': 'Close brief', onClick: () => this.close() }, '×');
     if (!b) {
@@ -82,8 +90,36 @@ export class BriefPanel {
         ...s.files.map(([name, iso]) => h('button', { onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso, name } })); } }, `${name} file`))),
       h('h4', null, 'How it’s being told'), h('ul', { class: 'reports' }, ...reports.slice(0, 4)),
       more.length ? h('details', null, h('summary', null, `${more.length} more`), h('ul', { class: 'reports' }, ...more)) : null,
+      ...(s.wording?.length ? [h('h4', null, 'The words they chose', h('small', null, 'from the headlines, not scored')), h('ul', { class: 'words' }, ...s.wording.map((w) => h('li', null, h('span', null, w.subject), h('div', null, ...w.words.map((x) => h('p', null, h('b', null, x.word), ` ${x.outlets.join(', ')}`))))))] : []),
+      ...(s.events?.length ? [h('h4', null, 'Real things it names'), h('ul', null, ...s.events.map((e) => h('li', null, h('div', null, h('button', { class: 'go', onClick: () => this.show(e.id) }, e.text), h('small', null, `${e.source}${e.date ? `, ${day(e.date)}` : ''}`)))))] : []),
       ...(s.measured.length ? [h('h4', null, 'Measured in the same countries', h('small', null, 'not necessarily connected')), h('ul', null, ...s.measured.map((f) => this.fact(f)))] : []),
+      ...this.supplies(s.supplies ?? []),
       ...(s.ahead.length ? [h('h4', null, 'What could come next'), h('ul', null, ...s.ahead.map((f) => this.fact(f)))] : []));
+  }
+
+  /** Goods these countries sell the world, today's price, and who that touches. */
+  private supplies(all: Supply[]): HTMLElement[] {
+    if (!all.length) return [];
+    const why = (u: Supply) => `${u.why.join('. ')}.`, repeat: string[] = [], blocks: HTMLElement[] = [];
+    for (const u of all) {
+      const before = this.shown.get(u.good);
+      if (before === undefined) {
+        this.shown.set(u.good, why(u));
+        blocks.push(h('div', { class: 'supply' },
+          h('p', { class: 'price' }, h('b', null, u.good), h('span', null, `${cost(u.price.price, u.price.unit)}, ${signed(u.price.week, 1)}% this week`)),
+          h('p', null, why(u)),
+          h('p', null, `Biggest buyers in ${u.year}: ${u.buyers.map((b) => `${b.name} (${Math.round(b.share)}%)`).join(', ')}.`),
+          this.companies('Shares that have tended to rise with it', u.rose), this.companies('Shares that have tended to fall when it rises', u.fell)));
+      } else if (before === why(u)) repeat.push(u.good);
+      else blocks.push(h('div', { class: 'supply' }, h('p', { class: 'price' }, h('b', null, u.good)), h('p', null, `${why(u)} Its price and companies are under an earlier story.`)));
+    }
+    if (repeat.length) blocks.push(h('p', { class: 'again' }, `${repeat.join(' and ')}: the same as in an earlier story about these countries.`));
+    return [h('h4', null, 'What it could affect'), ...blocks, ...(all.some((u) => u.rose.length + u.fell.length) && !blocks.every((b) => b.className === 'again') ? [h('small', { class: 'caution' }, 'Based on two years of weekly prices, with the wider market’s own moves taken out. That isn’t proof of a cause, and it doesn’t mean this story moved them.')] : [])];
+  }
+
+  private companies(label: string, rows: Company[]): HTMLElement | null {
+    if (!rows.length) return null;
+    return h('p', null, `${label}: `, ...rows.flatMap((c, i) => [i ? ', ' : '', h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:stock-file', { detail: { symbol: c.symbol, name: c.name } })); } }, c.name)]), '.');
   }
 
   private list(title: string, items: HTMLElement[]): HTMLElement {
