@@ -110,3 +110,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   .stage:has(.target-file.open) .view-controls { right: 14px; bottom: 54%; } .stage:has(.target-file.open) .readings { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ground, .ground.open, .view-controls, .compass { transition: none; } }
+
+/* With a file open there is less room, so the readings stop short of the buttons */
+.stage:has(.target-file.open) .readings { right: 500px; overflow: hidden; flex-wrap: wrap; height: 38px; row-gap: 12px; }
+.stage:has(.target-file.open) .imagery-credit { right: 366px; }

@@ -482,6 +482,19 @@
       "track": 0.68
     },
     {
+      "lat": 30.63419,
+      "lon": -95.17231,
+      "lng": -95.17231,
+      "frp": 158.29,
+      "confidence": "low",
+      "satellite": "N20",
+      "name": "Fire at (30.63, -95.17)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 367.0,
+      "scan": 0.49,
+      "track": 0.4
+    },
+    {
       "lat": -3.68594,
       "lon": -53.81492,
       "lng": -53.81492,
@@ -1520,6 +1533,19 @@
       "brightness": 331.37,
       "scan": 0.39,
       "track": 0.36
+    },
+    {
+      "lat": 30.63325,
+      "lon": -95.17733,
+      "lng": -95.17733,
+      "frp": 113.51,
+      "confidence": "low",
+      "satellite": "N20",
+      "name": "Fire at (30.63, -95.18)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 309.17,
+      "scan": 0.49,
+      "track": 0.4
     },
     {
       "lat": 6.25776,
@@ -3251,6 +3277,32 @@
       "track": 0.45
     },
     {
+      "lat": 17.83819,
+      "lon": -93.11704,
+      "lng": -93.11704,
+      "frp": 74.69,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (17.84, -93.12)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 337.68,
+      "scan": 0.4,
+      "track": 0.44
+    },
+    {
+      "lat": 17.84288,
+      "lon": -93.11414,
+      "lng": -93.11414,
+      "frp": 74.69,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (17.84, -93.11)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 342.53,
+      "scan": 0.4,
+      "track": 0.44
+    },
+    {
       "lat": 6.66228,
       "lon": -67.57931,
       "lng": -67.57931,
@@ -3482,6 +3534,45 @@
       "detected": "2026-12-30T12:25:00Z",
       "brightness": 356.82,
       "scan": 0.37,
+      "track": 0.58
+    },
+    {
+      "lat": 21.96786,
+      "lon": -98.38654,
+      "lng": -98.38654,
+      "frp": 72.54,
+      "confidence": "high",
+      "satellite": "N20",
+      "name": "Fire at (21.97, -98.39)",
+      "detected": "2026-12-30T19:14:00Z",
+      "brightness": 367.0,
+      "scan": 0.36,
+      "track": 0.58
+    },
+    {
+      "lat": 21.97304,
+      "lon": -98.38781,
+      "lng": -98.38781,
+      "frp": 72.54,
+      "confidence": "high",
+      "satellite": "N20",
+      "name": "Fire at (21.97, -98.39)",
+      "detected": "2026-12-30T19:14:00Z",
+      "brightness": 367.0,
+      "scan": 0.36,
+      "track": 0.58
+    },
+    {
+      "lat": 21.97229,
+      "lon": -98.39122,
+      "lng": -98.39122,
+      "frp": 72.54,
+      "confidence": "low",
+      "satellite": "N20",
+      "name": "Fire at (21.97, -98.39)",
+      "detected": "2026-12-30T19:14:00Z",
+      "brightness": 207.93,
+      "scan": 0.36,
       "track": 0.58
     },
     {
@@ -7060,6 +7151,19 @@
       "track": 0.39
     },
     {
+      "lat": 26.2261,
+      "lon": -98.57076,
+      "lng": -98.57076,
+      "frp": 47.38,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (26.23, -98.57)",
+      "detected": "2026-12-30T19:14:00Z",
+      "brightness": 340.2,
+      "scan": 0.61,
+      "track": 0.53
+    },
+    {
       "lat": 8.2383,
       "lon": 5.43374,
       "lng": 5.43374,
@@ -8540,6 +8644,32 @@
       "brightness": 350.69,
       "scan": 0.4,
       "track": 0.37
+    },
+    {
+      "lat": 31.26358,
+      "lon": -85.56213,
+      "lng": -85.56213,
+      "frp": 43.53,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (31.26, -85.56)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 335.63,
+      "scan": 0.57,
+      "track": 0.43
+    },
+    {
+      "lat": 31.26755,
+      "lon": -85.56274,
+      "lng": -85.56274,
+      "frp": 43.53,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (31.27, -85.56)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 337.58,
+      "scan": 0.57,
+      "track": 0.43
     },
     {
       "lat": 6.25898,
@@ -10087,6 +10217,19 @@
       "brightness": 339.29,
       "scan": 0.57,
       "track": 0.69
+    },
+    {
+      "lat": 17.91052,
+      "lon": -93.52037,
+      "lng": -93.52037,
+      "frp": 40.25,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (17.91, -93.52)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 337.52,
+      "scan": 0.42,
+      "track": 0.46
     },
     {
       "lat": 14.01024,
@@ -11753,6 +11896,19 @@
       "track": 0.46
     },
     {
+      "lat": 36.2045,
+      "lon": -95.29621,
+      "lng": -95.29621,
+      "frp": 36.99,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (36.20, -95.30)",
+      "detected": "2026-12-30T19:19:00Z",
+      "brightness": 344.51,
+      "scan": 0.42,
+      "track": 0.38
+    },
+    {
       "lat": 7.93058,
       "lon": -65.83073,
       "lng": -65.83073,
@@ -13259,6 +13415,19 @@
       "brightness": 356.32,
       "scan": 0.59,
       "track": 0.53
+    },
+    {
+      "lat": 62.35553,
+      "lon": 113.70523,
+      "lng": 113.70523,
+      "frp": 34.54,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (62.36, 113.71)",
+      "detected": "2026-12-30T19:40:00Z",
+      "brightness": 325.7,
+      "scan": 0.49,
+      "track": 0.41
     },
     {
       "lat": 7.83871,
@@ -17759,6 +17928,19 @@
       "track": 0.66
     },
     {
+      "lat": 16.78027,
+      "lon": -95.65406,
+      "lng": -95.65406,
+      "frp": 29.24,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (16.78, -95.65)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 341.81,
+      "scan": 0.61,
+      "track": 0.53
+    },
+    {
       "lat": -29.33585,
       "lon": 26.91269,
       "lng": 26.91269,
@@ -19330,6 +19512,19 @@
       "brightness": 333.74,
       "scan": 0.43,
       "track": 0.46
+    },
+    {
+      "lat": 29.8353,
+      "lon": -90.87703,
+      "lng": -90.87703,
+      "frp": 27.66,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (29.84, -90.88)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 339.39,
+      "scan": 0.38,
+      "track": 0.36
     },
     {
       "lat": 5.0711,
@@ -21425,6 +21620,19 @@
       "track": 0.53
     },
     {
+      "lat": 31.64503,
+      "lon": -85.82951,
+      "lng": -85.82951,
+      "frp": 25.98,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (31.65, -85.83)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 347.99,
+      "scan": 0.56,
+      "track": 0.43
+    },
+    {
       "lat": 8.83578,
       "lon": -3.76174,
       "lng": -3.76174,
@@ -21943,6 +22151,32 @@
       "brightness": 336.92,
       "scan": 0.39,
       "track": 0.36
+    },
+    {
+      "lat": 30.63782,
+      "lon": -95.17324,
+      "lng": -95.17324,
+      "frp": 25.56,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (30.64, -95.17)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 350.44,
+      "scan": 0.49,
+      "track": 0.4
+    },
+    {
+      "lat": 30.64146,
+      "lon": -95.17416,
+      "lng": -95.17416,
+      "frp": 25.56,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (30.64, -95.17)",
+      "detected": "2026-12-30T19:17:00Z",
+      "brightness": 331.65,
+      "scan": 0.49,
+      "track": 0.4
     },
     {
       "lat": 4.27338,
@@ -23622,6 +23856,19 @@
       "track": 0.39
     },
     {
+      "lat": 18.50602,
+      "lon": -96.14246,
+      "lng": -96.14246,
+      "frp": 24.45,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (18.51, -96.14)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 353.93,
+      "scan": 0.61,
+      "track": 0.53
+    },
+    {
       "lat": 26.55099,
       "lon": 99.37868,
       "lng": 99.37868,
@@ -24467,6 +24714,19 @@
       "track": 0.59
     },
     {
+      "lat": 17.89303,
+      "lon": -93.18584,
+      "lng": -93.18584,
+      "frp": 23.93,
+      "confidence": "nominal",
+      "satellite": "N20",
+      "name": "Fire at (17.89, -93.19)",
+      "detected": "2026-12-30T19:12:00Z",
+      "brightness": 335.49,
+      "scan": 0.41,
+      "track": 0.45
+    },
+    {
       "lat": 8.06472,
       "lon": 12.41437,
       "lng": 12.41437,
@@ -24595,6 +24855,19 @@
       "brightness": 350.07,
       "scan": 0.38,
       "track": 0.36
+    },
+    {
+      "lat": 22.84751,
+      "lon": -102.40656,
+      "lng": -102.40656,
+      "frp": 23.83,
+      "confidence": "high",
+      "satellite": "N20",
+      "name": "Fire at (22.85, -102.41)",
+      "detected": "2026-12-30T19:14:00Z",
+      "brightness": 367.0,
+      "scan": 0.63,
+      "track": 0.72
     },
     {
       "lat": 8.61806,
@@ -25726,283 +25999,10 @@
       "brightness": 352.18,
       "scan": 0.41,
       "track": 0.37
-    },
-    {
-      "lat": -22.38171,
-      "lon": 35.30379,
-      "lng": 35.30379,
-      "frp": 23.12,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (-22.38, 35.30)",
-      "detected": "2026-12-30T12:14:00Z",
-      "brightness": 367.0,
-      "scan": 0.5,
-      "track": 0.66
-    },
-    {
-      "lat": 4.38723,
-      "lon": 18.96263,
-      "lng": 18.96263,
-      "frp": 23.12,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (4.39, 18.96)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 349.45,
-      "scan": 0.42,
-      "track": 0.37
-    },
-    {
-      "lat": 4.38668,
-      "lon": 18.95889,
-      "lng": 18.95889,
-      "frp": 23.12,
-      "confidence": "low",
-      "satellite": "N20",
-      "name": "Fire at (4.39, 18.96)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 330.94,
-      "scan": 0.42,
-      "track": 0.37
-    },
-    {
-      "lat": 10.27399,
-      "lon": 77.07935,
-      "lng": 77.07935,
-      "frp": 23.11,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (10.27, 77.08)",
-      "detected": "2026-12-30T09:00:00Z",
-      "brightness": 367.0,
-      "scan": 0.48,
-      "track": 0.64
-    },
-    {
-      "lat": 10.27991,
-      "lon": 77.07864,
-      "lng": 77.07864,
-      "frp": 23.11,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (10.28, 77.08)",
-      "detected": "2026-12-30T09:00:00Z",
-      "brightness": 367.0,
-      "scan": 0.48,
-      "track": 0.64
-    },
-    {
-      "lat": 10.27946,
-      "lon": 77.0749,
-      "lng": 77.0749,
-      "frp": 23.11,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (10.28, 77.07)",
-      "detected": "2026-12-30T09:00:00Z",
-      "brightness": 355.41,
-      "scan": 0.48,
-      "track": 0.64
-    },
-    {
-      "lat": -39.56744,
-      "lon": -65.02289,
-      "lng": -65.02289,
-      "frp": 23.11,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (-39.57, -65.02)",
-      "detected": "2026-12-30T17:13:00Z",
-      "brightness": 355.03,
-      "scan": 0.69,
-      "track": 0.74
-    },
-    {
-      "lat": -39.56754,
-      "lon": -65.03113,
-      "lng": -65.03113,
-      "frp": 23.11,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (-39.57, -65.03)",
-      "detected": "2026-12-30T17:13:00Z",
-      "brightness": 355.52,
-      "scan": 0.69,
-      "track": 0.74
-    },
-    {
-      "lat": -39.56047,
-      "lon": -65.02289,
-      "lng": -65.02289,
-      "frp": 23.11,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (-39.56, -65.02)",
-      "detected": "2026-12-30T17:13:00Z",
-      "brightness": 367.0,
-      "scan": 0.69,
-      "track": 0.74
-    },
-    {
-      "lat": -39.56057,
-      "lon": -65.03115,
-      "lng": -65.03115,
-      "frp": 23.11,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (-39.56, -65.03)",
-      "detected": "2026-12-30T17:13:00Z",
-      "brightness": 354.33,
-      "scan": 0.69,
-      "track": 0.74
-    },
-    {
-      "lat": 17.07937,
-      "lon": 98.66345,
-      "lng": 98.66345,
-      "frp": 23.1,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (17.08, 98.66)",
-      "detected": "2026-12-30T07:22:00Z",
-      "brightness": 367.0,
-      "scan": 0.32,
-      "track": 0.55
-    },
-    {
-      "lat": 11.44166,
-      "lon": 6.24298,
-      "lng": 6.24298,
-      "frp": 23.1,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (11.44, 6.24)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 367.0,
-      "scan": 0.36,
-      "track": 0.57
-    },
-    {
-      "lat": 11.44105,
-      "lon": 6.23973,
-      "lng": 6.23973,
-      "frp": 23.1,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (11.44, 6.24)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 345.65,
-      "scan": 0.36,
-      "track": 0.57
-    },
-    {
-      "lat": 10.07942,
-      "lon": 7.83096,
-      "lng": 7.83096,
-      "frp": 23.08,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (10.08, 7.83)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 350.34,
-      "scan": 0.59,
-      "track": 0.53
-    },
-    {
-      "lat": 10.77021,
-      "lon": 5.53154,
-      "lng": 5.53154,
-      "frp": 23.08,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (10.77, 5.53)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 353.95,
-      "scan": 0.41,
-      "track": 0.61
-    },
-    {
-      "lat": 10.7695,
-      "lon": 5.52783,
-      "lng": 5.52783,
-      "frp": 23.08,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (10.77, 5.53)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 355.58,
-      "scan": 0.41,
-      "track": 0.61
-    },
-    {
-      "lat": 12.78615,
-      "lon": -12.37792,
-      "lng": -12.37792,
-      "frp": 23.08,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (12.79, -12.38)",
-      "detected": "2026-12-30T14:05:00Z",
-      "brightness": 355.09,
-      "scan": 0.41,
-      "track": 0.37
-    },
-    {
-      "lat": 7.42527,
-      "lon": 23.57532,
-      "lng": 23.57532,
-      "frp": 23.06,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (7.43, 23.58)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 354.02,
-      "scan": 0.56,
-      "track": 0.51
-    },
-    {
-      "lat": 10.1287,
-      "lon": -8.65478,
-      "lng": -8.65478,
-      "frp": 23.04,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (10.13, -8.65)",
-      "detected": "2026-12-30T14:05:00Z",
-      "brightness": 345.35,
-      "scan": 0.39,
-      "track": 0.36
-    },
-    {
-      "lat": 9.811,
-      "lon": 29.25813,
-      "lng": 29.25813,
-      "frp": 23.02,
-      "confidence": "high",
-      "satellite": "N20",
-      "name": "Fire at (9.81, 29.26)",
-      "detected": "2026-12-30T10:45:00Z",
-      "brightness": 367.0,
-      "scan": 0.56,
-      "track": 0.69
-    },
-    {
-      "lat": 7.71789,
-      "lon": 19.88055,
-      "lng": 19.88055,
-      "frp": 22.99,
-      "confidence": "nominal",
-      "satellite": "N20",
-      "name": "Fire at (7.72, 19.88)",
-      "detected": "2026-12-30T12:23:00Z",
-      "brightness": 343.31,
-      "scan": 0.49,
-      "track": 0.41
     }
   ],
   "count": 2000,
-  "clusters": 551,
+  "clusters": 560,
   "max_frp": 463.37,
-  "generated_at": "2026-12-30T22:09:35.777557Z"
+  "generated_at": "2026-12-30T22:59:37.993253Z"
 }
