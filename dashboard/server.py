@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response, HTTPException, Form
-from fastapi.responses import Response, HTMLResponse, FileResponse, RedirectResponse, JSONResponse
+from fastapi.responses import Response, HTMLResponse, FileResponse, RedirectResponse, JSONResponse, StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from jose import jwt
@@ -149,7 +149,7 @@ async def auth_middleware(request: Request, call_next):
         return await call_next(request)
     
     # Data endpoints: allow from authenticated sessions OR local Vite dev server
-    if path.startswith(("/data/", "/api/data/", "/api/intel/", "/api/tiles/")):
+    if path == "/api/stream" or path.startswith(("/data/", "/api/data/", "/api/intel/", "/api/tiles/")):
         # Always allow if user has a valid JWT cookie
         token = request.cookies.get(COOKIE_NAME)
         if token and verify_token(token):
@@ -710,6 +710,33 @@ async def intel_places(q: str):
     return {"results": out}
 
 
+@app.get("/api/stream")
+async def stream(request: Request):
+    """Tells the open page what each feed is doing, the moment it changes."""
+    import asyncio
+    status = DATA_DIR / "feed_status.json"
+
+    async def events():
+        seen, quiet = -1, 0
+        yield "retry: 2000\n\n"
+        while not await request.is_disconnected():
+            try:
+                stamp = status.stat().st_mtime_ns
+                text = status.read_text(encoding="utf-8") if stamp != seen else ""
+            except OSError:
+                stamp, text = 0, "{}" if seen != 0 else ""
+            if text:
+                seen, quiet = stamp, 0
+                yield f"data: {text}\n\n"
+            elif quiet >= 60:
+                quiet = 0
+                yield ": still here\n\n"
+            quiet += 1
+            await asyncio.sleep(0.25)
+
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
 @app.get("/api/intel/satellite")
 async def intel_satellite(lat: float, lng: float):
     """The latest clear 10-metre satellite photo of a place, and one from a year earlier (Sentinel-2, via Microsoft Planetary Computer)."""
@@ -941,7 +968,7 @@ if __name__ == "__main__":
             sys.exit(1)
     elif len(sys.argv) > 1 and sys.argv[1] == "dev":
         # Local use: only this computer can connect, so no login is needed for the data
-        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning")
+        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning", timeout_graceful_shutdown=1)  # an open page holds a stream, so don't wait for it
     elif len(sys.argv) > 3 and sys.argv[1] == "adduser":
         setup_user(sys.argv[2], sys.argv[3])
     else:

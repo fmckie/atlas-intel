@@ -18,6 +18,7 @@ import type { Cable } from '@/globe/CableLayer';
 import { Hud } from '@/hud/Hud';
 import { Search } from '@/hud/Search';
 import { dataBridge } from '@/services/data-bridge';
+import { live } from '@/services/live-updates';
 import { Tour } from '@/tour';
 import type { MapMarker, MarkerKind } from '@/types/index';
 import { countryInfo } from '@/utils/places';
@@ -105,6 +106,7 @@ dataBridge.on('sky', (raw) => {
 dataBridge.on('cables', (raw) => map.globe.setCables(rows(raw as Rec, 'cables') as unknown as Cable[]));
 dataBridge.on('chokepoints', (raw) => app.setRouteAlerts(rows(raw as Rec, 'chokepoints').filter((r) => r.status !== 'normal').length));
 dataBridge.startAll();
+live.start();
 
 // Clicks, from the globe, the ground and the files
 const listen = <T>(name: string, run: (detail: T) => void) => window.addEventListener(name, ((e: CustomEvent<T>) => run(e.detail)) as EventListener);

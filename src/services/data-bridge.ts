@@ -71,6 +71,8 @@ class DataBridge {
   private timers = new Map<string, ReturnType<typeof setInterval>>();
   private listeners = new Map<string, Set<(data: unknown) => void>>();
   private statusMap = new Map<string, DataStatus>();
+  /** True while the server says when files change, so there is no need to keep asking. */
+  pushed = false;
 
   constructor() {
     // Pre-initialise a circuit breaker and status entry for every source
@@ -187,7 +189,7 @@ class DataBridge {
 
     // Fetch immediately, then at interval
     void this.fetch(source);
-    const timer = setInterval(() => void this.fetch(source), cfg.interval);
+    const timer = setInterval(() => { if (!this.pushed) void this.fetch(source); }, cfg.interval);
     this.timers.set(source, timer);
   }
 
@@ -197,6 +199,13 @@ class DataBridge {
     if (timer) {
       clearInterval(timer);
       this.timers.delete(source);
+    }
+  }
+
+  /** A file has just changed on the server: fetch it now, even if it was missing or failing before. */
+  refreshFile(file: string): void {
+    for (const [source, cfg] of Object.entries(DATA_SOURCES)) {
+      if (cfg.endpoint.endsWith(`/${file}`)) { this.breakers.get(source)!.reset(); void this.fetch(source); }
     }
   }
 

@@ -15,6 +15,10 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/data/, '/data'),
       },
+      '/api/stream': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
       '/api/tiles': {
         target: 'http://localhost:8000',
         changeOrigin: true,

@@ -2,7 +2,8 @@
 // Atlas Intel — Data feeds: what is available right now, and how fresh it is
 // ============================================================================
 
-import { dataBridge } from '@/services/data-bridge';
+import { DATA_SOURCES, dataBridge } from '@/services/data-bridge';
+import { live } from '@/services/live-updates';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 
 type Rec = Record<string, unknown>;
@@ -60,6 +61,7 @@ export class FeedsPanel {
     }
     replaceChildren(this.el, ...['Moving now', 'Military', 'Trade and industry', 'People and nature'].flatMap((g) => [h('h2', null, g), ...FEEDS.filter((x) => x.group === g).map((x) => this.rows.get(x.id)!)]), this.tourButton);
     parent.appendChild(this.el);
+    live.on(() => this.showLoading());
     setInterval(() => FEEDS.forEach((feed) => this.render(feed)), 30_000);
   }
 
@@ -68,6 +70,16 @@ export class FeedsPanel {
     const row = this.rows.get(feed.id)!, age = at ? timeAgo(new Date(String(at)).getTime()) : null;
     row.title = `${feed.source}${age ? `, updated ${age}` : ''}. Click to show or hide`;
     replaceChildren(row, h('span', { class: 'name' }, feed.name), h('b', null, data ? feedCount(feed).toLocaleString('en-GB') : '–'), h('small', null, age ? age.replace(' ago', '').replace('just now', 'now') : ''));
+  }
+
+  /** A moving line under each feed whose data is on its way, and a flash when it lands. */
+  private showLoading(): void {
+    const loading = new Set(live.link === 'live' ? live.jobs.filter((j) => j.state === 'loading').map((j) => j.file) : []);
+    for (const feed of FEEDS) {
+      const row = this.rows.get(feed.id)!, file = DATA_SOURCES[feed.data].endpoint.split('/').pop()!, on = loading.has(file), was = row.classList.contains('loading');
+      row.classList.toggle('loading', on);
+      if (was && !on) { row.classList.add('landed'); window.setTimeout(() => row.classList.remove('landed'), 1400); }
+    }
   }
 
   highlight(id: string | null): void {

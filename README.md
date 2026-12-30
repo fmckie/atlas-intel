@@ -120,9 +120,9 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Disasters, outages, outbreaks, travel advice | GDACS, IODA, WHO, US State Department | Hourly check |
 | Odds and conflict forecasts | Polymarket, VIEWS | Hourly and monthly |
 
-None of these need a key. While the app is running, each one updates by itself, from every five minutes for ships to once a day for radiation. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
+None of these need a key. While the app is running, each one updates by itself, from every five minutes for ships to once a week for undersea cables. The top bar shows what's loading, and each source appears on the page as soon as it arrives. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
-**There are no made-up figures left.** Panels that used to show samples now read real feeds or have been removed. The military base, pipeline and trade route lists are fixed reference data and can be out of date. Radiation readings come from Safecast volunteers and are mostly several years old.
+**There are no made-up figures left.** Panels that used to show samples now read real feeds or have been removed.
 
 ## What I learned
 
@@ -144,8 +144,7 @@ You'll need Python 3.12 or later and Node.js 20 or later.
 git clone https://github.com/fmckie/atlas-intel.git
 cd atlas-intel
 bash scripts/setup.sh      # install everything
-bash scripts/refresh.sh    # fetch the latest data, up to five minutes
-bash scripts/dev.sh        # then open http://localhost:5173
+bash scripts/dev.sh        # opens Atlas in your browser
 ```
 
 The main files are [the shipping check](feeds/chokepoint_tracker.py) and [its tests](tests/test_chokepoints.py), [the other sources](feeds) and [the globe](src/globe).

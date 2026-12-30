@@ -13,4 +13,4 @@ curl -sfL https://clouds.matteason.co.uk/images/4096x2048/clouds.jpg -o public/t
 curl -sfL https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k_print.jpg -o public/textures/milkyway.jpg
 curl -sfL https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg -o public/textures/moon.jpg || curl -sfL https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg -o public/textures/moon.jpg
 curl -sfL https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson -o public/countries.geojson
-echo "Ready. Next: bash scripts/refresh.sh"
+echo "Ready. Next: bash scripts/dev.sh"

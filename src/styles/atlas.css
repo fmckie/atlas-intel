@@ -48,7 +48,23 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .found button[aria-selected='true'], .found button:hover { background: rgba(95, 212, 255, 0.16); }
 .found p { padding: 14px 12px; font-size: 14px; color: var(--dim); }
 .state { display: flex; align-items: center; gap: 16px; font-size: 13px; white-space: nowrap; }
-.health { color: var(--dim); } .health.partial { color: var(--amber); }
+.updates { position: relative; }
+.health { height: var(--topbar-h); min-width: 104px; padding: 0 8px; font-size: 13px; text-align: right; color: var(--dim); background: none; border: 0; cursor: pointer; white-space: nowrap; }
+.health:hover, .updates.open .health { color: var(--ice); } .health.partial { color: var(--amber); }
+.updates-list { display: none; position: absolute; right: 0; top: 100%; width: 340px; max-height: calc(100vh - var(--topbar-h) - 20px); overflow-y: auto; padding: 6px 0; background: var(--ink); border: 1px solid var(--line); white-space: normal; }
+.updates.open .updates-list { display: block; }
+.update { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; padding: 6px 14px; font-size: 13.5px; }
+.update b { font-weight: 400; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.update.waiting span { color: var(--dim); } .update.loading b { color: var(--cyan); } .update.failed b { color: var(--amber); }
+.update i { position: absolute; left: 14px; right: 14px; bottom: 1px; height: 2px; background: var(--cyan); transform-origin: left; transition: transform 0.4s; }
+.update i:not(.part), .feed.loading::after { background: linear-gradient(90deg, transparent, var(--cyan), transparent) 0 0 / 40% 100% no-repeat; animation: arriving 1.3s linear infinite; }
+@keyframes arriving { from { background-position: -70% 0; } to { background-position: 170% 0; } }
+.updates-list p { padding: 10px 14px 6px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+.updates-list code { display: block; margin: 2px 14px 10px; padding: 8px 10px; font: 13px var(--mono); color: var(--ice); background: rgba(150, 208, 234, 0.1); user-select: all; }
+.load-line { position: absolute; inset: auto 0 -1px; height: 2px; opacity: 0; transition: opacity 0.6s 0.4s; pointer-events: none; }
+.load-line.on { opacity: 1; transition: opacity 0.2s; }
+.load-line i { display: block; height: 100%; background: var(--cyan); transform-origin: left; transition: transform 0.5s; }
+@media (prefers-reduced-motion: reduce) { .update i:not(.part), .feed.loading::after { animation: none; background: var(--cyan); opacity: 0.5; } .update i, .load-line i { transition: none; } }
 .clock { font-size: 14px; font-variant-numeric: tabular-nums; }
 .route-alerts { padding: 5px 10px; font-size: 13px; color: var(--ink); background: var(--amber); border: 0; cursor: pointer; }
 .route-alerts:hover { background: #ffc777; }
@@ -99,7 +115,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .panel-footer { padding: 8px 14px; font-size: 11.5px; line-height: 1.4; color: var(--dim); border-top: 1px solid var(--line); }
 .live-player { aspect-ratio: 16 / 9; background: #000; } .live-player iframe { width: 100%; height: 100%; border: 0; }
 
-@media (max-width: 1080px) { .health { display: none; } .top-bar { gap: 10px; } .readings { gap: 16px; } .dial-key { display: none; } }
+@media (max-width: 1080px) { .health { min-width: 0; } .top-bar { gap: 10px; } .readings { gap: 16px; } .dial-key { display: none; } }
 @media (max-width: 760px) {
   .top-bar h1, .clock { display: none; } .top-bar { padding: 0 6px; gap: 4px; } .top-bar nav button, .more > button { padding: 0 8px; } .more { margin-left: -4px; } .menu { position: fixed; left: 0; right: 0; top: var(--topbar-h); width: auto; }
   .search { flex: 1; min-width: 60px; } .search kbd { display: none; } .found { position: fixed; top: var(--topbar-h); }

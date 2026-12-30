@@ -1,47 +1,56 @@
 #!/usr/bin/env python3
-"""Keeps every feed up to date while the app is running. Started by scripts/dev.sh.
+"""Keeps every feed up to date while the app is running, and says what it is doing. Started by scripts/dev.sh.
 
 Each interval respects the service's limits: OpenSky, for example, allows about 100 full requests a day.
-A feed that fails keeps its last real data and is tried again at its next turn.
+A feed that fails keeps its last real data and is tried again at its next turn. Progress goes to
+feed_status.json, which the server streams to the open page.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "dashboard" / "data"
+STATUS = DATA / "feed_status.json"
 MIN = 60
-JOBS = {  # script: (file it writes, seconds between runs)
-    "ship_tracker": ("vessel_live.json", 5 * MIN),
-    "earthquake_tracker": ("earthquake_live.json", 5 * MIN),
-    "military": ("military_watch.json", 5 * MIN),
-    "flight_tracker": ("flight_live.json", 20 * MIN),
-    "press": ("press_live.json", 20 * MIN),
-    "news_tracker": ("news_live.json", 30 * MIN),
-    "world": ("world_live.json", 60 * MIN),
-    "places": ("places_live.json", 30 * MIN),
-    "shares": ("shares_live.json", 30 * MIN),
-    "sky": ("sky_live.json", 30 * MIN),
-    "cameras": ("cameras_live.json", 720 * MIN),
-    "economy": ("economy_live.json", 360 * MIN),
-    "exposure": ("exposure_live.json", 60 * MIN),
-    "index_parts": ("index_parts.json", 60 * MIN),
-    "countries": ("countries_live.json", 120 * MIN),
-    "cables": ("cables_live.json", 10080 * MIN),
-    "ports": ("ports_live.json", 1440 * MIN),
-    "wildfire_tracker": ("wildfire_live.json", 60 * MIN),
-    "cyber_tracker": ("cyber_threats_live.json", 360 * MIN),
-    "chokepoint_tracker": ("chokepoints_live.json", 720 * MIN),
-    "radiation_tracker": ("radiation_live.json", 1440 * MIN),
+JOBS = {  # script: (name on screen, file it writes, seconds between runs). Loaded in this order
+    "flight_tracker": ("Aircraft", "flight_live.json", 20 * MIN),
+    "ship_tracker": ("Ships", "vessel_live.json", 5 * MIN),
+    "earthquake_tracker": ("Earthquakes", "earthquake_live.json", 5 * MIN),
+    "press": ("Headlines", "press_live.json", 20 * MIN),
+    "sky": ("Satellites and aurora", "sky_live.json", 30 * MIN),
+    "military": ("Military activity", "military_watch.json", 5 * MIN),
+    "world": ("Prices, odds and alerts", "world_live.json", 60 * MIN),
+    "wildfire_tracker": ("Fires", "wildfire_live.json", 60 * MIN),
+    "places": ("Displacement, volcanoes and traffic", "places_live.json", 30 * MIN),
+    "shares": ("Share prices", "shares_live.json", 30 * MIN),
+    "index_parts": ("S&P 500", "index_parts.json", 60 * MIN),
+    "chokepoint_tracker": ("Shipping routes", "chokepoints_live.json", 720 * MIN),
+    "cameras": ("Street cameras", "cameras_live.json", 720 * MIN),
+    "countries": ("Country facts and elections", "countries_live.json", 120 * MIN),
+    "economy": ("Economy", "economy_live.json", 360 * MIN),
+    "exposure": ("Trade and linked companies", "exposure_live.json", 60 * MIN),
+    "ports": ("Ports", "ports_live.json", 1440 * MIN),
+    "cables": ("Undersea cables", "cables_live.json", 10080 * MIN),
+    "cyber_tracker": ("Botnet servers", "cyber_threats_live.json", 360 * MIN),
 }
+BRIEF = ("Today’s brief", "brief_live.json")
 BRIEF_NEEDS = {"exposure", "press", "world", "chokepoint_tracker", "ports", "places", "countries"}
+# Feeds that ask the same service never run at the same time
+LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
+AT_ONCE = 5
+TOO_LONG = 900
 
 
 def fetched_at(path: Path) -> float:
@@ -59,34 +68,113 @@ def due(age: float, every: float, since_try: float) -> bool:
     return age >= every and since_try >= every
 
 
-def run(script: str) -> bool:
-    try:
-        done = subprocess.run([sys.executable, str(ROOT / "feeds" / f"{script}.py")], capture_output=True, text=True, timeout=900, cwd=ROOT)
-    except subprocess.TimeoutExpired:
-        print(f"[feeds] {script}: took too long, keeping the last real data", flush=True)
-        return False
-    ok = done.returncode == 0
-    last = (done.stderr or done.stdout).strip().splitlines()[-1:] or [""]
-    print(f"[feeds] {script}: {'updated' if ok else 'failed, keeping the last real data. ' + last[0][:140]}", flush=True)
-    return ok
+def pick(waiting: list[str], running: set[str]) -> list[str]:
+    """Which waiting feeds can start now: a few at once, and only one for each service."""
+    busy, out = {LANES.get(r, r) for r in running}, []
+    for script in waiting:
+        lane = LANES.get(script, script)
+        if len(running) + len(out) < AT_ONCE and lane not in busy:
+            busy.add(lane)
+            out.append(script)
+    return out
+
+
+def progress(line: str) -> tuple[int, int] | None:
+    """Feeds with several sources print "@ 3 10" when three of the ten are done."""
+    m = re.fullmatch(r"@ (\d+) (\d+)", line.strip())
+    return (int(m[1]), int(m[2])) if m else None
+
+
+class Updater:
+    def __init__(self) -> None:
+        self.lock = threading.RLock()
+        self.running: dict[str, subprocess.Popen[str] | None] = {}
+        self.tried: dict[str, float] = {}
+        self.brief_due = not (DATA / BRIEF[1]).exists()
+        now = time.time()
+        self.jobs: dict[str, dict[str, Any]] = {}
+        for script, (name, file, every) in {**JOBS, "brief": (*BRIEF, 0)}.items():
+            at = fetched_at(DATA / file)
+            self.jobs[script] = {"id": script, "name": name, "file": file, "every": every, "state": "fresh" if at else "waiting", "at": at or None, "done": 0, "total": 0, "note": None}
+            if script != "brief" and now - at >= every:
+                self.jobs[script]["state"] = "waiting"
+
+    def tell(self, script: str | None = None, **change: Any) -> None:
+        with self.lock:
+            if script:
+                self.jobs[script].update(change)
+            part = STATUS.with_suffix(".part")
+            part.write_text(json.dumps({"beat": time.time(), "jobs": list(self.jobs.values())}, ensure_ascii=False), encoding="utf-8")
+            part.replace(STATUS)
+
+    def start(self, script: str) -> None:
+        with self.lock:
+            self.running[script] = None
+        self.tried[script] = time.time()
+        self.tell(script, state="loading", done=0, total=0, note=None)
+        threading.Thread(target=self.work, args=(script,), daemon=True).start()
+
+    def work(self, script: str) -> None:
+        last, ok = "", False
+        try:
+            task = subprocess.Popen([sys.executable, "-u", str(ROOT / "feeds" / f"{script}.py")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", cwd=ROOT)
+            with self.lock:
+                self.running[script] = task
+            alarm = threading.Timer(TOO_LONG, task.kill)
+            alarm.start()
+            for line in task.stdout or []:
+                step = progress(line)
+                if step:
+                    self.tell(script, done=step[0], total=step[1])
+                elif line.strip():
+                    last = line.strip()
+            ok = task.wait() == 0
+            alarm.cancel()
+        except OSError as exc:
+            last = str(exc)
+        name, file = self.jobs[script]["name"], self.jobs[script]["file"]
+        print(f"[feeds] {name}: {'updated' if ok else 'failed, keeping the last real data. ' + last[:140]}", flush=True)
+        with self.lock:
+            self.running.pop(script, None)
+            if ok and script in BRIEF_NEEDS:
+                self.brief_due = True
+        self.tell(script, state="fresh" if ok else "failed", at=fetched_at(DATA / file) or None, note=None if ok else last[:140])
+
+    def step(self) -> None:
+        now, waiting = time.time(), []
+        for script, (_, _, every) in JOBS.items():
+            job = self.jobs[script]
+            if script not in self.running and due(now - (job["at"] or 0), every, now - self.tried.get(script, 0)):
+                waiting.append(script)
+                if job["state"] != "waiting":
+                    self.tell(script, state="waiting")
+        for script in pick(waiting, set(self.running) - {"brief"}):
+            self.start(script)
+        ready = all((DATA / f).exists() for f in ("press_live.json", "world_live.json", "chokepoints_live.json"))
+        if self.brief_due and ready and "brief" not in self.running and now - self.tried.get("brief", 0) >= 5:
+            self.brief_due = False
+            self.start("brief")
+
+    def stop(self) -> None:
+        with self.lock:
+            for task in self.running.values():
+                if task:
+                    task.terminate()
+        STATUS.unlink(missing_ok=True)
 
 
 def main() -> None:
-    tried: dict[str, float] = {}
-    app = os.getppid()
-    while os.getppid() == app:  # stop when the app that started this has gone
-        changed = False
-        for script, (name, every) in sorted(JOBS.items(), key=lambda j: j[1][1]):
-            if os.getppid() != app:
-                return
-            path, now = DATA / name, time.time()
-            age = now - fetched_at(path)
-            if script not in tried and age >= every or script in tried and due(age, every, now - tried[script]):
-                tried[script] = now
-                changed |= run(script) and script in BRIEF_NEEDS
-        if changed or not (DATA / "brief_live.json").exists():
-            run("brief")
-        time.sleep(20)
+    updater, app, beat = Updater(), os.getppid(), 0.0
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    try:
+        while os.getppid() == app:  # stop when the app that started this has gone
+            updater.step()
+            if time.time() - beat >= 10:
+                beat = time.time()
+                updater.tell()
+            time.sleep(0.5)
+    finally:
+        updater.stop()
 
 
 if __name__ == "__main__":
