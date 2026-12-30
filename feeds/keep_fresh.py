@@ -8,9 +8,11 @@ A feed that fails keeps its last real data and is tried again at its next turn.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +31,16 @@ JOBS = {  # script: (file it writes, seconds between runs)
     "radiation_tracker": ("radiation_live.json", 1440 * MIN),
 }
 BRIEF_NEEDS = {"press", "world", "chokepoint_tracker"}
+
+
+def fetched_at(path: Path) -> float:
+    """When the data was really fetched. The file's own date can't be trusted: downloading Atlas resets it."""
+    try:
+        found = re.findall(r'"(?:generated_at|lastUpdate|last_updated|updated_at)":\s*"([^"]+)"', path.read_text(encoding="utf-8"))
+        when = datetime.fromisoformat(found[0].replace("Z", "+00:00"))
+        return (when if when.tzinfo else when.replace(tzinfo=timezone.utc)).timestamp()
+    except (OSError, IndexError, ValueError):
+        return 0.0
 
 
 def due(age: float, every: float, since_try: float) -> bool:
@@ -57,7 +69,7 @@ def main() -> None:
             if os.getppid() != app:
                 return
             path, now = DATA / name, time.time()
-            age = now - path.stat().st_mtime if path.exists() else float("inf")
+            age = now - fetched_at(path)
             if script not in tried and age >= every or script in tried and due(age, every, now - tried[script]):
                 tried[script] = now
                 changed |= run(script) and script in BRIEF_NEEDS

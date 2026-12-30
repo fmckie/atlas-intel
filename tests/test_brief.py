@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from feeds.brief import build, patterns, places, topic
-from feeds.keep_fresh import due
+from feeds.keep_fresh import due, fetched_at
 from feeds.press import group, parse, rank
 
 NOW = datetime(2026, 12, 30, 20, tzinfo=timezone.utc)
@@ -46,3 +46,10 @@ def test_figures_are_only_attached_to_a_storys_own_countries():
 
 def test_a_failing_feed_is_not_retried_too_fast():
     assert due(age=9999, every=300, since_try=301) and not due(age=9999, every=300, since_try=60)
+
+
+def test_data_age_comes_from_the_data_not_the_file(tmp_path):
+    old = tmp_path / "old.json"
+    old.write_text('{"generated_at": "2026-01-01T00:00:00Z"}')  # written just now, but fetched long ago
+    assert fetched_at(old) == datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()
+    assert fetched_at(tmp_path / "missing.json") == 0
