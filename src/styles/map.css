@@ -260,3 +260,13 @@
   padding: 2px 6px;
   border-radius: 2px;
 }
+
+.globe-marker.chokepoint {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 192, 67, 0.35);
+  border: 2px solid #ffc043;
+  box-shadow: 0 0 10px rgba(255, 192, 67, 0.8);
+  z-index: 5;
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Combined scheduler for geopolitical feed (every 15 min) and correlator (every 5 min)."""
+"""Combined scheduler for the geopolitical feed (every 15 min) and chokepoint tracker (every 6 hours)."""
 
 import logging
 import time
@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from feeds.geopolitical_feed import run as run_geopolitical
-from feeds.correlator import run as run_correlator
+from feeds.chokepoint_tracker import run as run_chokepoints
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,13 +17,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger("atlas_intel.convergence_runner")
 
-CORRELATOR_INTERVAL = 300   # 5 minutes
+CHOKEPOINT_INTERVAL = 21600  # 6 hours: the ship data is only published weekly
 GEO_INTERVAL = 900          # 15 minutes
 
 
 def main():
-    logger.info("Convergence runner starting (correlator=%ds, geopolitical=%ds)",
-                CORRELATOR_INTERVAL, GEO_INTERVAL)
+    logger.info("Convergence runner starting (chokepoints=%ds, geopolitical=%ds)",
+                CHOKEPOINT_INTERVAL, GEO_INTERVAL)
 
     last_geo = 0
     last_corr = 0
@@ -37,10 +37,10 @@ def main():
     last_geo = time.time()
 
     try:
-        logger.info("Initial correlation run")
-        run_correlator()
+        logger.info("Initial chokepoint run")
+        run_chokepoints()
     except Exception as e:
-        logger.error("Correlator error: %s", e, exc_info=True)
+        logger.error("Chokepoint error: %s", e, exc_info=True)
     last_corr = time.time()
 
     while True:
@@ -54,11 +54,11 @@ def main():
                 logger.error("Geopolitical feed error: %s", e, exc_info=True)
             last_geo = now
 
-        if now - last_corr >= CORRELATOR_INTERVAL:
+        if now - last_corr >= CHOKEPOINT_INTERVAL:
             try:
-                run_correlator()
+                run_chokepoints()
             except Exception as e:
-                logger.error("Correlator error: %s", e, exc_info=True)
+                logger.error("Chokepoint error: %s", e, exc_info=True)
             last_corr = now
 
 

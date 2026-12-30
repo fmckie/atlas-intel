@@ -90,10 +90,99 @@ def news_rise(articles: Series, start: str) -> dict[str, Any] | None:
               if (d := first - timedelta(days=n)) in counts]
     if len(before) < BASELINE_DAYS // 2:
         return None  # not enough history to know what normal is
-    normal, best = median(before), 0.0
+    normal, best = median(before), -1.0
     for end in range(-NEWS_BEFORE + WEEK - 1, NEWS_AFTER + 1):
         days = [counts[d] for n in range(WEEK) if (d := first + timedelta(days=end - n)) in counts]
         if len(days) == WEEK:
             best = max(best, mean(days))
+    if best < 0:
+        return None  # GDELT has gaps; an incomplete week proves nothing either way
     return {"articles_week": round(best, 1), "articles_normal": round(normal, 1),
             "rose": best >= MIN_ARTICLES and best >= NEWS_RISE * max(normal, 1)}
+
+
+def assess(ships: Series, articles: Series | None) -> dict[str, Any]:
+    """Where one chokepoint stands today: ships now, last year, and any current drop."""
+    today = date.fromisoformat(ships[-1][0])
+    counts = {date.fromisoformat(d): v for d, v in ships}
+    year = [counts[d] for n in range(WEEK) if (d := today - timedelta(days=365 + n)) in counts]
+    now, last_year = mean(v for _, v in ships[-WEEK:]), mean(year) if year else None
+    out: dict[str, Any] = {"as_of": ships[-1][0], "ships_week": round(now, 1),
+                           "ships_year_ago": round(last_year, 1) if last_year else None,
+                           "drop": None, "news": None}
+    drops = find_drops(ships)
+    if drops and (today - date.fromisoformat(drops[-1]["end"])).days <= JOIN_DAYS:
+        out["drop"] = drops[-1]
+        out["news"] = news_rise(articles, drops[-1]["start"]) if articles else None
+    if out["drop"] and out["news"] and out["news"]["rose"]:
+        out["status"] = "match"
+    elif out["drop"]:
+        out["status"] = "drop_only" if out["news"] else "drop_news_unknown"
+    elif last_year and last_year >= MIN_SHIPS and now < DROP * last_year:
+        out["status"] = "still_low"
+    else:
+        out["status"] = "normal"
+    return out
+
+
+def _get(url: str, params: dict[str, Any], tries: int = 6, wait: int = 40) -> dict[str, Any]:
+    """Both services limit request rates, so wait and retry rather than give up."""
+    for attempt in range(tries):
+        try:
+            data = requests.get(url, params=params, timeout=60).json()
+            if "error" not in data:
+                return data
+            reason = data["error"].get("code")
+        except (requests.RequestException, ValueError) as exc:
+            reason = type(exc).__name__
+        logger.info("Waiting to retry (%s, attempt %d)", reason, attempt + 1)
+        if attempt < tries - 1:
+            time.sleep(wait)
+    raise RuntimeError(f"No usable answer from {url.split('/')[2]}")
+
+
+def fetch_ships(port: str, days: int = 500) -> Series:
+    since = (datetime.now(timezone.utc).date() - timedelta(days=days)).isoformat()
+    data = _get(PORTWATCH, {"where": f"portid='{port}' AND date >= DATE '{since}'", "f": "json",
+                            "outFields": "date,n_total", "orderByFields": "date ASC", "resultRecordCount": 2000})
+    return [(f["attributes"]["date"], f["attributes"]["n_total"]) for f in data["features"]]
+
+
+def fetch_news(query: str, start: str) -> Series:
+    first = date.fromisoformat(start) - timedelta(days=NEWS_BEFORE + BASELINE_DAYS + 2)
+    last = min(date.fromisoformat(start) + timedelta(days=NEWS_AFTER + 1), datetime.now(timezone.utc).date())
+    data = _get(GDELT, {"query": f"{query} {DISRUPTION} sourcelang:english", "mode": "timelinevolraw", "format": "json",
+                        "startdatetime": f"{first:%Y%m%d}000000", "enddatetime": f"{last:%Y%m%d}235959"}, wait=20)
+    rows = data["timeline"][0]["data"] if data.get("timeline") else []
+    return [(f"{r['date'][:4]}-{r['date'][4:6]}-{r['date'][6:8]}", r["value"]) for r in rows]
+
+
+def run() -> bool:
+    """Refresh dashboard/data/chokepoints_live.json. Keeps the last real file if ship data fails."""
+    results = []
+    for port, info in CHOKEPOINTS.items():
+        try:
+            ships = fetch_ships(port)
+            if len(ships) < BASELINE_DAYS + WEEK:
+                raise RuntimeError("not enough ship history")
+        except RuntimeError as exc:
+            logger.error("%s: %s. Keeping the last real data", info["name"], exc)
+            return False
+        row = assess(ships, None)
+        if row["drop"]:
+            try:
+                row = assess(ships, fetch_news(info["query"], row["drop"]["start"]))
+            except RuntimeError as exc:
+                logger.warning("%s: news check unavailable (%s)", info["name"], exc)
+        results.append({"name": info["name"], "lat": info["lat"], "lon": info["lon"], **row})
+        logger.info("%s: %s, %.0f ships a day", info["name"], row["status"], row["ships_week"])
+        time.sleep(5)
+    out = {"generated_at": datetime.now(timezone.utc).isoformat(), "chokepoints": results,
+           "sources": {"ships": "IMF PortWatch", "news": "GDELT"}}
+    (DATA_DIR / "chokepoints_live.json").write_text(json.dumps(out, indent=2))
+    return True
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    raise SystemExit(0 if run() else 1)

@@ -1,0 +1,5 @@
+# Optional: embeddings and semantic search (needs Gemini and Supabase keys)
+google-genai
+google-generativeai>=0.8
+numpy>=1.26
+supabase>=2.0

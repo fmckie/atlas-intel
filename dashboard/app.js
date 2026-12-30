@@ -2106,4 +2106,4 @@ function displayConvergenceSignals(signals) {
 // Update economic indicators (static for now)
 document.getElementById('balticDry').textContent = '--';
 document.getElementById('economicLast').textContent = '--';
-document.getElementById('nlpSignals').textContent = '42';
+document.getElementById('nlpSignals').textContent = '--';

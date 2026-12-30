@@ -22,7 +22,8 @@ logger = logging.getLogger(__name__)
 
 # Data sources (in order of preference)
 DATA_SOURCES = [
-    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv",
+    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv",
+    "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv",
     "https://firms.modaps.eosdis.nasa.gov/api/area/csv/VIIRS_SNPP_NRT/world/1",
     "https://firms.modaps.eosdis.nasa.gov/api/country/csv/VIIRS_SNPP_NRT/world/1"
 ]
@@ -42,11 +43,11 @@ def fetch_firms_data() -> str:
             response.raise_for_status()
             
             # Check if we got actual CSV data (not an error page)
-            if response.text and ('latitude' in response.text.lower() or 'lat' in response.text.lower()):
+            if 'latitude' in response.text[:200].lower() and response.text.count('\n') > 1:
                 logger.info(f"Successfully fetched data from: {url}")
                 return response.text
             else:
-                logger.warning(f"Response doesn't look like CSV data from: {url}")
+                logger.warning(f"No fire readings in the response from: {url}")
                 
         except requests.RequestException as e:
             logger.warning(f"Failed to fetch from {url}: {e}")
@@ -79,7 +80,8 @@ def parse_csv_to_fires(csv_data: str) -> List[Dict[str, Any]]:
             # Parse acquisition time
             acq_date = row.get('acq_date') or row.get('Date') or ''
             acq_time = row.get('acq_time') or row.get('Time') or ''
-            detected = f"{acq_date} {acq_time}".strip() if acq_date else datetime.utcnow().isoformat()
+            hhmm = acq_time.zfill(4)
+            detected = f"{acq_date}T{hhmm[:2]}:{hhmm[2:]}:00Z" if acq_date else None
             
             # Parse scan and track
             scan = float(row.get('scan') or row.get('Scan') or 0)

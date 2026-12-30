@@ -116,7 +116,9 @@ def fetch_earthquakes() -> Dict[str, Any]:
     
     # Fetch all earthquakes from past 24 hours
     all_day_data = fetch_json(USGS_ALL_DAY)
-    all_day_quakes = parse_usgs_geojson(all_day_data) if all_day_data else []
+    if all_day_data is None:
+        raise RuntimeError("USGS unavailable: keeping the last real data")
+    all_day_quakes = parse_usgs_geojson(all_day_data)
     logger.info(f"Fetched {len(all_day_quakes)} earthquakes (all magnitudes, past 24h)")
     
     # Fetch significant earthquakes from past month

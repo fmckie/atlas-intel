@@ -115,7 +115,7 @@ def process_cable_data(cable_geo_data: Dict) -> List[Dict]:
             cable = {
                 "id": str(cable_id).lower().replace(' ', '-'),
                 "name": props.get('name', f"Cable {cable_id}"),
-                "status": "ok",  # Default status, will be updated if we have outage data
+                "status": "not_monitored",
                 "landing_points": landing_points,
                 "length_km": props.get('length', 0),
                 "owners": props.get('owners', []) if isinstance(props.get('owners'), list) else [],
@@ -129,35 +129,6 @@ def process_cable_data(cable_geo_data: Dict) -> List[Dict]:
             continue
     
     return cables
-
-
-def check_regional_outages() -> List[Dict]:
-    """
-    Check for internet outages that might indicate cable issues
-    For now, returns empty list - IODA API requires more complex queries
-    """
-    alerts = []
-    
-    # Known problematic regions (could expand this with actual IODA data)
-    # This is a simplified approach - real implementation would query IODA
-    problematic_regions = {
-        "red-sea": {
-            "region": "Red Sea",
-            "description": "Increased regional risks",
-            "cables_affected": ["sea-me-we-5", "sea-me-we-4", "imewe"]
-        }
-    }
-    
-    for region_id, info in problematic_regions.items():
-        for cable_id in info.get("cables_affected", []):
-            alerts.append({
-                "cable_id": cable_id,
-                "type": "watch",
-                "description": info["description"],
-                "region": info["region"]
-            })
-    
-    return alerts
 
 
 def generate_output(output_path: str) -> bool:
@@ -176,7 +147,7 @@ def generate_output(output_path: str) -> bool:
                 cables.append({
                     "id": cable_info["id"],
                     "name": cable_info["name"],
-                    "status": "ok",
+                    "status": "not_monitored",
                     "landing_points": cable_info["landing_points"],
                     "length_km": cable_info["length_km"],
                     "owners": cable_info["owners"],
@@ -184,21 +155,8 @@ def generate_output(output_path: str) -> bool:
                 })
             logger.info(f"Using {len(cables)} curated submarine cables")
         
-        # Check for regional outages/alerts
-        alerts = check_regional_outages()
-        logger.info(f"Generated {len(alerts)} cable health alerts")
-        
-        # Update cable statuses based on alerts
-        alert_map = {}
-        for alert in alerts:
-            cable_id = alert["cable_id"]
-            if cable_id not in alert_map:
-                alert_map[cable_id] = []
-            alert_map[cable_id].append(alert)
-        
-        for cable in cables:
-            if cable["id"] in alert_map:
-                cable["status"] = "watch"
+        # There is no live outage source yet, so no cable is reported as healthy or at risk
+        alerts: List[Dict] = []
         
         now = datetime.now(timezone.utc).isoformat()
         

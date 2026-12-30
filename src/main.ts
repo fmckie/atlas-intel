@@ -9,6 +9,7 @@ import '@/styles/map.css';
 import { App } from '@/App';
 
 // Import all panels
+import { ChokepointPanel } from '@/components/ChokepointPanel';
 import { CIIPanel } from '@/components/CIIPanel';
 import { NewsPanel } from '@/components/NewsPanel';
 import { LiveNewsPanel } from '@/components/LiveNewsPanel';
@@ -58,6 +59,7 @@ const mapContainer = new MapContainer(mapEl);
 
 // Register all panels with staggered positions
 const panels: Panel[] = [
+  new ChokepointPanel(),
   new CIIPanel(),
   new NewsPanel(),
   new LiveNewsPanel(),
@@ -122,7 +124,8 @@ function num(v: unknown): number {
 /** Helper: safe ISO / epoch → ms timestamp. */
 function toTs(v: unknown): number {
   if (typeof v === 'number') return v > 1e12 ? v : v * 1000;
-  if (typeof v === 'string') return new Date(v).getTime() || Date.now();
+  // A date we can't read is treated as old, never as happening now
+  if (typeof v === 'string') return new Date(v).getTime() || 0;
   return Date.now();
 }
 
@@ -226,6 +229,20 @@ function convertToMarkers(source: string, raw: unknown): MapMarker[] {
         label: `M${q.magnitude} — ${q.place ?? 'Unknown'}`,
         timestamp: toTs(q.time),
         data: q,
+      }));
+    }
+
+    // — Shipping chokepoints --------------------------------------------------
+    case 'chokepoints': {
+      const points = (data.chokepoints ?? []) as Rec[];
+      return points.map((c) => ({
+        id: `choke-${c.name}`,
+        lat: num(c.lat),
+        lng: num(c.lon),
+        kind: 'chokepoint' as MarkerKind,
+        label: `${c.name}: ${Math.round(num(c.ships_week))} ships a day`,
+        timestamp: Date.now(), // always the latest published count; the panel shows its date
+        data: c,
       }));
     }
 
@@ -380,7 +397,7 @@ async function init(): Promise<void> {
   const MAP_SOURCES = [
     'vessels', 'flights', 'military', 'earthquakes', 'cyber',
     'webcams', 'wildfires', 'radiation', 'unrest',
-    'infrastructure', 'gps_jamming', 'satellites',
+    'infrastructure', 'gps_jamming', 'satellites', 'chokepoints',
   ] as const;
 
   for (const source of MAP_SOURCES) {
@@ -434,6 +451,11 @@ async function init(): Promise<void> {
   // -------------------------------------------------------------------------
   // DOM event listeners
   // -------------------------------------------------------------------------
+
+  // Fly to a place picked in a panel
+  window.addEventListener('atlas:fly-to', ((e: CustomEvent) => {
+    mapContainer.flyTo(e.detail);
+  }) as EventListener);
 
   // Listen for country clicks on the map
   window.addEventListener('atlas:country-click', ((e: CustomEvent) => {

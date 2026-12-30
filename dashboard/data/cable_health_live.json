@@ -1,12 +1,12 @@
 {
   "status": "ONLINE",
-  "lastUpdate": "2026-03-23T23:15:31.893687+00:00",
+  "lastUpdate": "2026-12-30T17:01:07.010170+00:00",
   "total_cables": 22,
   "cables": [
     {
       "id": "sea-me-we-3",
       "name": "SEA-ME-WE 3",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -30,7 +30,7 @@
     {
       "id": "sea-me-we-4",
       "name": "SEA-ME-WE 4",
-      "status": "watch",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -53,7 +53,7 @@
     {
       "id": "sea-me-we-5",
       "name": "SEA-ME-WE 5",
-      "status": "watch",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -77,7 +77,7 @@
     {
       "id": "sea-me-we-6",
       "name": "SEA-ME-WE 6",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -100,7 +100,7 @@
     {
       "id": "tata-tgn-pacific",
       "name": "Tata TGN-Pacific",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -122,7 +122,7 @@
     {
       "id": "asia-america-gateway",
       "name": "Asia America Gateway (AAG)",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -146,7 +146,7 @@
     {
       "id": "flag-europe-asia",
       "name": "FLAG Europe-Asia",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 51.5,
@@ -168,7 +168,7 @@
     {
       "id": "tat-14",
       "name": "TAT-14",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 51.5,
@@ -192,7 +192,7 @@
     {
       "id": "apollo",
       "name": "Apollo",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 51.5,
@@ -214,7 +214,7 @@
     {
       "id": "2africa",
       "name": "2Africa",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 51.5,
@@ -238,7 +238,7 @@
     {
       "id": "asia-pacific-gateway",
       "name": "Asia Pacific Gateway",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 1.29,
@@ -261,7 +261,7 @@
     {
       "id": "brasil-usa",
       "name": "BRASIL USA",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": -22.91,
@@ -284,7 +284,7 @@
     {
       "id": "pacific-light",
       "name": "Pacific Light Cable Network",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 22.28,
@@ -307,7 +307,7 @@
     {
       "id": "curie",
       "name": "Curie",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 34.05,
@@ -329,7 +329,7 @@
     {
       "id": "faster",
       "name": "FASTER",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 35.68,
@@ -353,7 +353,7 @@
     {
       "id": "grace-hopper",
       "name": "Grace Hopper",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 40.71,
@@ -375,7 +375,7 @@
     {
       "id": "dunant",
       "name": "Dunant",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 40.71,
@@ -397,7 +397,7 @@
     {
       "id": "equiano",
       "name": "Equiano",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 38.71,
@@ -419,7 +419,7 @@
     {
       "id": "marea",
       "name": "Marea",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 39.47,
@@ -442,7 +442,7 @@
     {
       "id": "havfrue",
       "name": "Havfrue",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 40.71,
@@ -465,7 +465,7 @@
     {
       "id": "imewe",
       "name": "IMEWE",
-      "status": "watch",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 13.1,
@@ -489,7 +489,7 @@
     {
       "id": "japan-us",
       "name": "Japan-US Cable Network",
-      "status": "ok",
+      "status": "not_monitored",
       "landing_points": [
         {
           "lat": 35.68,
@@ -512,24 +512,5 @@
       "rfs_year": 2020
     }
   ],
-  "alerts": [
-    {
-      "cable_id": "sea-me-we-5",
-      "type": "watch",
-      "description": "Increased regional risks",
-      "region": "Red Sea"
-    },
-    {
-      "cable_id": "sea-me-we-4",
-      "type": "watch",
-      "description": "Increased regional risks",
-      "region": "Red Sea"
-    },
-    {
-      "cable_id": "imewe",
-      "type": "watch",
-      "description": "Increased regional risks",
-      "region": "Red Sea"
-    }
-  ]
+  "alerts": []
 }
