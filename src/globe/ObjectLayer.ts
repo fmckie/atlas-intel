@@ -9,12 +9,12 @@ import type { MapMarker } from '@/types/index';
 import { headingVector, toVector } from './geo';
 
 type Shaped = 'flight' | 'vessel';
-type Dots = 'fire' | 'earthquake' | 'port' | 'site' | 'conflict' | 'gps-jam' | 'power' | 'displaced' | 'volcano' | 'launch' | 'airspace';
+export type Dots = 'navy' | 'chokepoint' | 'camera' | 'cyber' | 'fire' | 'earthquake' | 'port' | 'site' | 'conflict' | 'gps-jam' | 'power' | 'displaced' | 'volcano' | 'launch' | 'airspace';
 export type DrawnKind = Shaped | Dots;
-export const DRAWN_KINDS: readonly string[] = ['flight', 'vessel', 'fire', 'earthquake', 'conflict', 'port', 'site', 'gps-jam', 'power', 'displaced', 'volcano', 'launch', 'airspace'];
+export const DRAWN_KINDS: readonly string[] = ['flight', 'vessel', 'fire', 'earthquake', 'conflict', 'port', 'site', 'gps-jam', 'power', 'displaced', 'volcano', 'launch', 'airspace', 'navy', 'chokepoint', 'camera', 'cyber'];
 const perKind = <T>(make: () => T) => Object.fromEntries(DRAWN_KINDS.map((k) => [k, make()])) as Record<DrawnKind, T>;
 
-const HALF: Record<Shaped, [number, number][]> = {
+export const HALF: Record<Shaped, [number, number][]> = {
   flight: [[0, .5], [.03, .46], [.045, .38], [.045, .15], [.47, -.11], [.47, -.17], [.045, -.05], [.036, -.31], [.18, -.42], [.18, -.47], [.02, -.44], [0, -.5]],
   vessel: [[0, .5], [.06, .38], [.105, .22], [.11, 0], [.11, -.42], [.085, -.5], [0, -.5]],
 };
@@ -67,11 +67,12 @@ const QUAKE_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(mix(vec3(1.0, 0.45, 0.2), vec3(1.0, 0.85, 0.7), dot_), max(ring, dot_) * vA);
   }`;
 
-// Flat symbols: 0 circle, 1 diamond, 2 square, 3 soft patch
+// Flat symbols: 0 circle, 1 diamond, 2 square, 3 soft patch, 4 ring
 const SYMBOL_FRAGMENT = /* glsl */ `
   uniform float shape; varying float vA; varying vec3 vC;
   void main() {
     vec2 p = (gl_PointCoord - 0.5) * 2.0;
+    if (shape > 3.5) { float o = length(p); float band = smoothstep(0.62, 0.7, o) * (1.0 - smoothstep(0.86, 0.96, o)) + (1.0 - smoothstep(0.2, 0.28, o)); gl_FragColor = vec4(vC, band * vA); return; }
     float r = shape < 0.5 || shape > 2.5 ? length(p) : shape < 1.5 ? abs(p.x) + abs(p.y) : max(abs(p.x), abs(p.y)) * 1.15;
     if (r > 1.0) discard;
     if (shape > 2.5) { gl_FragColor = vec4(vC, 0.42 * (1.0 - r * r) * vA); return; }
@@ -82,7 +83,7 @@ const FUEL_COLORS: Record<string, string> = { Nuclear: '#c4ff4d', Coal: '#9a8f86
 const SITE_COLORS: Record<string, string> = { Refinery: '#ff9a3d', Mine: '#c79bff', 'Power station': '#ffe45c', Factory: '#7de0b0' };
 
 /** Size and colour of one symbol. */
-function look(kind: Dots, d: Record<string, unknown>): [number, string] {
+export function look(kind: Dots, d: Record<string, unknown>): [number, string] {
   switch (kind) {
     case 'fire': return [0.8 + Math.min(num(d.frp), 300) / 220, '#ffffff'];
     case 'earthquake': return [0.35 + Math.pow(Math.max(num(d.magnitude), 0) / 6, 2) * 1.5, '#ffffff'];
@@ -93,6 +94,10 @@ function look(kind: Dots, d: Record<string, unknown>): [number, string] {
     }
     case 'power': return [0.6 + Math.min(num(d.mw), 8000) / 6500, FUEL_COLORS[String(d.fuel)] ?? '#c9d1d9'];
     case 'displaced': return [0.6 + Math.min(Math.sqrt(num(d.people)), 450) / 170, d.cause === 'Conflict' ? '#ff9ec2' : '#9fd6ff'];
+    case 'navy': return [1.5, '#ffffff'];
+    case 'chokepoint': return [1.6, d.status === 'normal' ? '#5fd4ff' : '#ffb347'];
+    case 'camera': return [0.75, '#7dffb0'];
+    case 'cyber': return [0.8, '#ff8ad8'];
     case 'volcano': return [1.25, '#ff5a1f'];
     case 'launch': return [1.1, '#ffffff'];
     case 'airspace': return [1, d.kind === 'US flight restriction' ? '#ff7ad9' : '#ffd166'];
@@ -188,7 +193,7 @@ export class ObjectLayer {
     const points = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: DOT_VERTEX, fragmentShader: kind === 'fire' ? FIRE_FRAGMENT : kind === 'earthquake' ? QUAKE_FRAGMENT : SYMBOL_FRAGMENT,
       transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, shape: { value: { port: 2, site: 1, 'gps-jam': 3, power: 2, volcano: 1, launch: 1 }[kind as string] ?? 0 } },
+      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, shape: { value: { port: 2, site: 1, 'gps-jam': 3, power: 2, volcano: 1, launch: 1, navy: 1, chokepoint: 4, camera: 2 }[kind as string] ?? 0 } },
     }));
     points.frustumCulled = false;
     points.renderOrder = kind === 'gps-jam' ? 4 : kind === 'port' || kind === 'site' || kind === 'power' ? 4.5 : 5;
@@ -199,9 +204,9 @@ export class ObjectLayer {
     const above = Math.max(camera.position.length() / 100 - 1, 0.001);
     const close = 1 - THREE.MathUtils.smoothstep(Math.log10(above), -2, 0.3);
     const perPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / height;
-    const px: Record<DrawnKind, number> = { flight: 7 + 23 * close, vessel: 8 + 26 * close, fire: 11 + 30 * close, earthquake: 40 + 60 * close,
-      conflict: 6 + 14 * close, port: 5 + 13 * close, site: 6 + 14 * close, 'gps-jam': 16 + 60 * close,
-      power: 5 + 13 * close, displaced: 6 + 14 * close, volcano: 8 + 14 * close, launch: 8 + 14 * close, airspace: 8 + 14 * close };
+    const px: Record<DrawnKind, number> = { flight: 4.6 + 25 * close, vessel: 5 + 28 * close, fire: 6.5 + 32 * close, earthquake: 34 + 60 * close,
+      conflict: 3.6 + 15 * close, port: 3.2 + 14 * close, site: 3.6 + 15 * close, 'gps-jam': 16 + 60 * close,
+      power: 5 + 13 * close, displaced: 3.8 + 15 * close, volcano: 8 + 14 * close, launch: 8 + 14 * close, airspace: 8 + 14 * close, navy: 9 + 14 * close, chokepoint: 11 + 16 * close, camera: 3.5 + 11 * close, cyber: 5 + 12 * close };
     for (const kind of Object.keys(this.meshes) as DrawnKind[]) {
       for (const mesh of this.meshes[kind]) {
         const u = (mesh.material as THREE.ShaderMaterial).uniforms;

@@ -28,6 +28,7 @@ export type MarkerKind =
   | 'satellite'
   | 'chokepoint'
   | 'navy'
+  | 'camera'
   | 'power'
   | 'displaced'
   | 'volcano'

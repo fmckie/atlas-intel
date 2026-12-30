@@ -28,7 +28,17 @@ Every object on the globe opens a file with what the public sources say about it
 
 Ports, company sites, conflict events and shipping routes also show the latest clear satellite photo of the place, next to one from about a year earlier.
 
-**Start walkthrough** visits one real example of each. The globe shows day and night as they are right now, with recent cloud cover, and switches to satellite imagery as you get closer.
+**Start walkthrough** visits one real example of each.
+
+## Zoom from orbit to street level
+
+Scroll, double-click or search for any place, and the view goes from space down to the street without stopping.
+
+- **From orbit:** day and night as they are now, recent clouds, city lights, the forecast aurora, and about 14,000 satellites placed where they are this second. The stars, Sun and Moon are in their real positions.
+- **On the ground:** real terrain, satellite and aerial photos, and 3D buildings from OpenStreetMap. **Hologram** draws the same map data as light.
+- **The ring around the globe** is the last 24 hours in UTC: each earthquake, plus headlines and fires counted every ten minutes.
+
+How close the photos get depends on the country. France, the Netherlands, Spain, Switzerland, Austria, Japan, Taiwan, northern Belgium and the US publish free aerial photos, some as fine as 8 cm a pixel. Everywhere else, including the UK, the best free photo is 10 metres a pixel from 2016, so close-ups rely on buildings and roads from the map. At night, the ground is brightened so you can see it, and **Show light now** turns that off.
 
 ## Today's brief
 
@@ -90,6 +100,9 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Trade between countries | UN Comtrade | Yearly |
 | Power stations, 3,234 | Global Power Plant Database | Fixed list, last updated in 2021 |
 | Undersea cables | TeleGeography | Weekly check |
+| Satellites | CelesTrak | Position worked out every second, orbits checked twice a day |
+| Aurora | NOAA | Every 30 minutes |
+| Street cameras, about 1,600 | Transport for London, Fintraffic | Latest clip or picture |
 | People displaced, refugees, food crises | IDMC, UNHCR, FEWS NET | Daily, yearly and every few months |
 | Volcanoes, airspace hazards, rocket launches | Smithsonian, US Aviation Weather Center and FAA, Launch Library | Weekly to every 30 minutes |
 | Traffic delays | US airports, US land borders and London roads only | Every 30 to 60 minutes |
@@ -104,7 +117,7 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 
 None of these need a key. While the app is running, each one updates by itself, from every five minutes for ships to once a day for radiation. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
-**There are no made-up figures left.** Panels that used to show samples now read real feeds or have been removed. The military base, pipeline and trade route lists are fixed reference data and can be out of date. The country instability scores mostly start from preset values, so treat them as a placeholder. Radiation readings come from Safecast volunteers and are mostly several years old.
+**There are no made-up figures left.** Panels that used to show samples now read real feeds or have been removed. The military base, pipeline and trade route lists are fixed reference data and can be out of date. Radiation readings come from Safecast volunteers and are mostly several years old.
 
 ## What I learned
 
@@ -136,4 +149,4 @@ The main files are [the shipping check](feeds/chokepoint_tracker.py) and [its te
 
 The web app is modelled on [WorldMonitor](https://github.com/koala73/worldmonitor) by Elie Habib, and reuses some of its code and reference data. [CREDITS.md](CREDITS.md) lists what came from there. Atlas Intel has the same licence, [AGPL-3.0](LICENSE).
 
-<sub>Python, FastAPI, TypeScript, Three.js, deck.gl.</sub>
+<sub>Python, FastAPI, TypeScript, Three.js, MapLibre.</sub>

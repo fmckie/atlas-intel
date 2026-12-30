@@ -22,29 +22,29 @@ const country = (iso2: string) => { try { return names.of(iso2) ?? iso2; } catch
 const HOME: Record<string, string> = { USA: 'US', GBR: 'GB', DEU: 'DE', FRA: 'FR', ESP: 'ES', ITA: 'IT', POL: 'PL', JPN: 'JP', HKG: 'HK', CHN: 'CN', IND: 'IN', KOR: 'KR', TWN: 'TW', IDN: 'ID', AUS: 'AU', BRA: 'BR', MEX: 'MX', CAN: 'CA', ISR: 'IL', SAU: 'SA', TUR: 'TR', ZAF: 'ZA', EGY: 'EG' };
 
 const SPECS: Spec[] = [
-  { id: 'markets', title: 'STOCK MARKETS', icon: '📈', description: 'Share indexes by country', feed: 'shares', parts: ['indexes'], source: 'Yahoo Finance, change over a week', empty: 'No share prices yet',
+  { id: 'markets', title: 'Stock markets', icon: '📈', description: 'Share indexes by country', feed: 'shares', parts: ['indexes'], source: 'Yahoo Finance, change over a week', empty: 'No share prices yet',
     build: (rows) => [{ lines: rows('indexes').sort((a, b) => n(a.week) - n(b.week)).map((r) => ({ name: country(HOME[String(r.iso)] ?? ''), note: String(r.name), value: price(r.price), change: n(r.week) })) }] },
-  { id: 'commodities', title: 'COMMODITIES', icon: '🛢️', description: 'Energy, metals and food prices', feed: 'shares', parts: ['goods'], source: 'Yahoo Finance futures, change over a week. A price can jump when one contract ends and the next begins', empty: 'No prices yet',
+  { id: 'commodities', title: 'Commodities', icon: '🛢️', description: 'Energy, metals and food prices', feed: 'shares', parts: ['goods'], source: 'Yahoo Finance futures, change over a week. A price can jump when one contract ends and the next begins', empty: 'No prices yet',
     build: (rows) => ['Energy', 'Metals', 'Food'].map((g) => ({ title: g, lines: rows('goods').filter((r) => r.group === g).map((r) => ({ name: String(r.name), note: String(r.unit), value: price(r.price), change: n(r.week) })) })) },
-  { id: 'currencies', title: 'CURRENCIES', icon: '💱', description: 'Currencies that moved most against the US dollar', feed: 'shares', parts: ['currencies'], source: 'Yahoo Finance, per US dollar, change in value over a month', empty: 'No exchange rates yet',
+  { id: 'currencies', title: 'Currencies', icon: '💱', description: 'Currencies that moved most against the US dollar', feed: 'shares', parts: ['currencies'], source: 'Yahoo Finance, per US dollar, change in value over a month', empty: 'No exchange rates yet',
     build: (rows) => {
       // The feed counts currency per dollar, so a rise there is a fall in the currency's value
       const all = rows('currencies').map((r) => ({ name: String(r.code), value: price(r.price), change: (100 / (100 + n(r.month)) - 1) * 100 })).sort((a, b) => a.change - b.change);
       return [{ title: 'Weakened most', lines: all.slice(0, 7) }, { title: 'Strengthened most', lines: all.slice(-7).reverse() }];
     } },
-  { id: 'predictions', title: 'BETTING ODDS', icon: '🎲', description: 'What people are betting will happen', feed: 'world', parts: ['odds', 'betting'], source: 'Polymarket and Kalshi. These show what people are betting, not what will happen', empty: 'No odds yet',
+  { id: 'predictions', title: 'Betting odds', icon: '🎲', description: 'What people are betting will happen', feed: 'world', parts: ['odds', 'betting'], source: 'Polymarket and Kalshi. These show what people are betting, not what will happen', empty: 'No odds yet',
     build: (rows) => [
       { title: 'Economy', lines: rows('betting').map((r) => ({ name: String(r.question), value: `${Math.round(n(r.chance))}%`, url: String(r.url) })) },
       { title: 'World', lines: rows('odds').sort((a, b) => n(b.traded) - n(a.traded)).slice(0, 14).map((r) => ({ name: String(r.question), note: r.week ? `${n(r.week) > 0 ? '+' : '−'}${Math.abs(n(r.week))} points this week` : null, value: `${Math.round(n(r.chance))}%`, url: String(r.url) })) }] },
-  { id: 'displacement', title: 'PEOPLE DISPLACED', icon: '🧳', description: 'People forced from their homes in the last 90 days', feed: 'places', parts: ['displaced'], source: 'IDMC, last 90 days. The same person can be counted more than once', empty: 'No figures yet',
+  { id: 'displacement', title: 'People displaced', icon: '🧳', description: 'People forced from their homes in the last 90 days', feed: 'places', parts: ['displaced'], source: 'IDMC, last 90 days. The same person can be counted more than once', empty: 'No figures yet',
     build: (rows) => ['Conflict', 'Disaster'].map((cause) => {
       const total = new Map<string, number>();
       rows('displaced').filter((r) => r.cause === cause).forEach((r) => total.set(String(r.country), (total.get(String(r.country)) ?? 0) + n(r.people)));
       return { title: cause === 'Conflict' ? 'By conflict' : 'By disasters', lines: [...total].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, people]) => ({ name, value: f(people) })) };
     }) },
-  { id: 'elections', title: 'ELECTIONS AHEAD', icon: '🗳️', description: 'National elections in the next eight months', feed: 'countries', parts: ['elections'], source: 'Wikipedia. Dates can change', empty: 'No dates yet',
+  { id: 'elections', title: 'Elections ahead', icon: '🗳️', description: 'National elections in the next eight months', feed: 'countries', parts: ['elections'], source: 'Wikipedia. Dates can change', empty: 'No dates yet',
     build: (rows) => [{ lines: rows('elections').map((r) => ({ name: String(r.country), note: String(r.what), value: day(r.date) })) }] },
-  { id: 'traffic', title: 'TRAFFIC', icon: '🚦', description: 'Delays now at US airports, US borders and on London roads', feed: 'places', parts: ['airports', 'borders', 'roads'], source: 'FAA, US Customs and Border Protection, Transport for London', empty: 'No delays reported',
+  { id: 'traffic', title: 'Traffic', icon: '🚦', description: 'Delays now at US airports, US borders and on London roads', feed: 'places', parts: ['airports', 'borders', 'roads'], source: 'FAA, US Customs and Border Protection, Transport for London', empty: 'No delays reported',
     build: (rows) => [
       { title: 'US airport delays', lines: rows('airports').filter((r) => !/closure/i.test(String(r.kind))).map((r) => ({ name: String(r.airport), note: `${r.kind}: ${String(r.reason).replace(/^\w+:/, '').toLowerCase()}`, value: String(r.wait ?? '') })) },
       { title: 'Longest US border waits, cars', lines: rows('borders').filter((r) => n(r.cars) > 0).sort((a, b) => n(b.cars) - n(a.cars)).slice(0, 8).map((r) => ({ name: [r.port, r.crossing].filter(Boolean).join(', '), note: r.border === 'MEX' ? 'From Mexico' : 'From Canada', value: `${f(r.cars)} min` })) },

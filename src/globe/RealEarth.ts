@@ -22,7 +22,7 @@ const VERTEX = /* glsl */ `
   }`;
 
 const EARTH = /* glsl */ `
-  uniform sampler2D dayMap; uniform sampler2D nightMap; uniform vec3 sun; uniform float rim;
+  uniform sampler2D dayMap; uniform sampler2D nightMap; uniform sampler2D cloudMap; uniform vec3 sun; uniform float rim;
   varying vec2 vUv; varying vec3 vN; varying vec3 vP;
   void main() {
     vec3 n = normalize(vN); vec3 v = normalize(cameraPosition - vP);
@@ -32,6 +32,9 @@ const EARTH = /* glsl */ `
     vec3 lights = texture2D(nightMap, vUv).rgb;
     float water = smoothstep(0.02, 0.12, land.b - land.r);
     vec3 lit = pow(land, vec3(0.92)) * (0.18 + 1.05 * pow(max(s, 0.0), 0.65));
+    vec3 e = normalize(cross(vec3(0.0, 1.0, 0.0), n)); vec3 nn = cross(n, e);
+    float cloud = smoothstep(0.36, 0.95, texture2D(cloudMap, vUv + vec2(dot(sun, e), dot(sun, nn)) * 0.0016).r) * (1.0 - smoothstep(0.62, 0.86, abs(vUv.y - 0.5) * 2.0));
+    lit *= 1.0 - 0.42 * cloud * rim;
     lit += vec3(0.30, 0.13, 0.04) * exp(-pow((s - 0.03) / 0.09, 2.0)) * 0.35;
     lit += vec3(1.0, 0.93, 0.8) * pow(max(dot(reflect(-sun, n), v), 0.0), 28.0) * 0.30 * water;
     vec3 dark = lights * lights * vec3(2.1, 1.75, 1.25) + land * vec3(0.035, 0.05, 0.09);
@@ -64,7 +67,7 @@ const TILE = /* glsl */ `
   }
   void main() {
     vec3 c = texture2D(map, vUv).rgb;
-    if (lights > 0.5) { gl_FragColor = vec4(pow(c, vec3(1.7)) * vec3(0.95, 0.80, 0.58) * opacity, 1.0); return; }
+    if (lights > 0.5) { gl_FragColor = vec4(pow(c, vec3(1.7)) * vec3(0.62, 0.50, 0.34) * opacity, 1.0); return; }
     float light = dot(c, vec3(0.3, 0.6, 0.1));
     float deep = smoothstep(1.3, 1.6, c.b / (c.g + 0.01)) * smoothstep(0.03, 0.08, c.b - c.r);
     float water = smoothstep(0.0, 0.03, c.b - c.r) * max(1.0 - smoothstep(0.10, 0.2, light), deep);
@@ -117,7 +120,7 @@ export class RealEarth {
     };
     this.material = new THREE.ShaderMaterial({
       vertexShader: VERTEX, fragmentShader: EARTH,
-      uniforms: { dayMap: { value: load('earth-day.jpg') }, nightMap: { value: load('earth-night.jpg') }, sun: { value: this.sun }, rim: { value: 1 } },
+      uniforms: { dayMap: { value: load('earth-day.jpg') }, nightMap: { value: load('earth-night.jpg') }, cloudMap: { value: load('clouds.jpg') }, sun: { value: this.sun }, rim: { value: 1 } },
     });
 
     this.clouds = new THREE.Mesh(new THREE.SphereGeometry(RADIUS * 1.004, 96, 64), new THREE.ShaderMaterial({

@@ -46,6 +46,16 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | UK inflation, jobs and growth | Office for National Statistics | Open Government Licence v3.0 |
 | Conflict risk | Geopolitical Risk Index, Caldara and Iacoviello | Credited, not republished here |
 | Policy uncertainty | Economic Policy Uncertainty, Baker, Bloom and Davis | Credited, not republished here |
+| Aerial photos | IGN France, PDOK and Beeldmateriaal Nederland (CC BY 4.0), PNOA by IGN Spain (CC BY 4.0), swisstopo, basemap.at (CC BY 4.0), Digitaal Vlaanderen, Geospatial Information Authority of Japan, NLSC Taiwan, US Geological Survey | Shown with credit on screen |
+| Buildings, roads and place names | © OpenStreetMap contributors, served by OpenFreeMap with the OpenMapTiles schema | ODbL |
+| Place search | [Photon](https://photon.komoot.io) by komoot, from OpenStreetMap | Free public service |
+| Ground heights | Mapzen Terrain Tiles on AWS | Open data, several sources |
+| Satellite orbits | [CelesTrak](https://celestrak.org) | Fetched on your own computer, not republished here |
+| Aurora | NOAA Space Weather Prediction Center | US public data |
+| Stars | Yale Bright Star Catalogue, via [brettonw](https://github.com/brettonw/YaleBrightStarCatalog) | Free data |
+| Milky Way and Moon | NASA Scientific Visualization Studio | Open data |
+| Street cameras | Powered by TfL Open Data, and Fintraffic / digitraffic.fi (CC BY 4.0) | Linked, not stored |
+| B612 typeface | The B612 Project Authors | SIL Open Font License |
 | Blocked websites | [OONI](https://ooni.org) | Open data |
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

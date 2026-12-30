@@ -69,3 +69,5 @@ dashboard/data/cables_live.json
 # Many sources with their own terms: also fetched on your own computer
 dashboard/data/places_live.json
 dashboard/data/countries_live.json
+dashboard/data/sky_live.json
+dashboard/data/cameras_live.json

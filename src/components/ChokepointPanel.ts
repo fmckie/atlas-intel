@@ -31,7 +31,7 @@ export class ChokepointPanel extends Panel {
   constructor() {
     super({
       id: 'chokepoints',
-      title: 'SHIPPING ROUTES',
+      title: 'Shipping routes',
       icon: '🚢',
       description: 'Ships a day through six key routes, compared with last year',
       defaultOpen: false,

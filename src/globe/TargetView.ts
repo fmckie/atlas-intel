@@ -114,6 +114,8 @@ export class TargetView {
         if (mesh.isMesh && !(mesh.material as THREE.ShaderMaterial).isShaderMaterial) {
           mesh.material.transparent = true; // drawn after the ground, which ignores depth
           mesh.renderOrder = 8;
+          // Everything else is drawn in screen colours, so convert these to match
+          mesh.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <colorspace_fragment>', 'gl_FragColor.rgb = pow(max(gl_FragColor.rgb, 0.0), vec3(0.4545));'); };
         }
       });
       this.scene.add(this.model);
@@ -136,6 +138,7 @@ export class TargetView {
     const g = new LineGeometry();
     g.setPositions(points.flatMap((p) => p.toArray()));
     const line = new Line2(g, new LineMaterial({ color: new THREE.Color(color).getHex(), linewidth: width, transparent: true, opacity, depthWrite: false }));
+    line.material.color.convertLinearToSRGB();
     line.renderOrder = 7;
     line.frustumCulled = false;
     this.scene.add(line);

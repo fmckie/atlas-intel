@@ -27,7 +27,7 @@ export class CableLayer {
       const steps = Math.max(1, Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 2));
       for (let s = 0; s < steps; s++) for (const t of [s / steps, (s + 1) / steps]) points.push(toVector(a[1] + (b[1] - a[1]) * t, a[0] + (b[0] - a[0]) * t, 4));
     }
-    this.mesh = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: '#39d0ff', transparent: true, opacity: 0.55, depthWrite: false }));
+    this.mesh = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: new THREE.Color('#39d0ff').convertLinearToSRGB(), transparent: true, opacity: 0.55, depthWrite: false }));
     this.mesh.renderOrder = 4;
     this.mesh.visible = this.shown;
     this.scene.add(this.mesh);

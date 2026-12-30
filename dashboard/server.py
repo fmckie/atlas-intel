@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response, HTTPException, Form
-from fastapi.responses import HTMLResponse, FileResponse, RedirectResponse, JSONResponse
+from fastapi.responses import Response, HTMLResponse, FileResponse, RedirectResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from jose import jwt
@@ -683,6 +683,33 @@ async def intel_flight(icao24: str, callsign: str = ""):
     return out
 
 
+@app.get("/api/intel/imagery")
+def intel_imagery(lat: float, lng: float):
+    """Which photo is on screen at this place, and how fine its detail is."""
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise HTTPException(400)
+    return _feeds("imagery").describe(lat, lng)
+
+
+@app.get("/api/intel/places")
+async def intel_places(q: str):
+    """Find a place by name (Photon, from OpenStreetMap)."""
+    import httpx
+    q = q.strip()[:80]
+    if len(q) < 2:
+        return {"results": []}
+    async with httpx.AsyncClient(timeout=12, headers={"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}) as client:
+        data = await _lookup(client, "https://photon.komoot.io/api/", {"q": q, "limit": 6, "lang": "en"})
+    if data is None:
+        raise HTTPException(502)
+    out = []
+    for f in data.get("features", []):
+        p, (lon, lat) = f["properties"], f["geometry"]["coordinates"]
+        where = [p.get(k) for k in ("street", "city", "state", "country") if p.get(k) and p.get(k) != p.get("name")]
+        out.append({"name": p.get("name") or p.get("street") or q, "where": ", ".join(dict.fromkeys(where)), "kind": (p.get("osm_value") or "").replace("_", " "), "lat": lat, "lng": lon, "extent": p.get("extent")})
+    return {"results": out}
+
+
 @app.get("/api/intel/satellite")
 async def intel_satellite(lat: float, lng: float):
     """The latest clear 10-metre satellite photo of a place, and one from a year earlier (Sentinel-2, via Microsoft Planetary Computer)."""
@@ -794,6 +821,19 @@ _TILES = {
                "GoogleMapsCompatible_Level8/{z}/{y}/{x}.png", 8, "image/png"),
 }
 _TILE_DIR = DASHBOARD_DIR / ".tile_cache"
+# One see-through pixel, sent where there is no aerial photo so the satellite image shows instead
+_CLEAR = bytes.fromhex("89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000000000200015e27d4a60000000049454e44ae426082")
+
+
+def _feeds(name: str):
+    """A module from the feeds folder, loaded the first time it is needed."""
+    import importlib
+    import sys
+    if str(DASHBOARD_DIR.parent) not in sys.path:
+        sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    return importlib.import_module(f"feeds.{name}")
+
+
 _tile_client = None
 _tile_queue = None  # a few requests at a time: the imagery is a free public service
 
@@ -803,10 +843,22 @@ async def map_tile(layer: str, z: int, x: int, y: int):
     global _tile_client, _tile_queue
     import asyncio
     import httpx
-    if layer not in _TILES or not 0 <= z <= _TILES[layer][1] or not (0 <= x < 2 ** z and 0 <= y < 2 ** z):
+    if not 0 <= z <= 22 or not (0 <= x < 2 ** z and 0 <= y < 2 ** z):
         raise HTTPException(404)
-    url, _, media = _TILES[layer]
-    path = _TILE_DIR / layer / f"{z}-{x}-{y}"
+    if layer == "aerial":
+        imagery = _feeds("imagery")
+        iso = imagery.aerial_at(*imagery.tile_centre(z, x, y)) if z >= imagery.FIRST_ZOOM else None
+        if not iso:
+            return Response(_CLEAR, media_type="image/png", headers={"Cache-Control": "max-age=604800"})
+        url, top, media = imagery.AERIAL[iso][:3]
+        path = _TILE_DIR / layer / iso / f"{z}-{x}-{y}"
+    elif layer in _TILES:
+        url, top, media = _TILES[layer]
+        path = _TILE_DIR / layer / f"{z}-{x}-{y}"
+    else:
+        raise HTTPException(404)
+    if z > top:
+        raise HTTPException(404)
     if not path.exists():
         _tile_client = _tile_client or httpx.AsyncClient(
             timeout=20, headers={"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"})
@@ -819,8 +871,11 @@ async def map_tile(layer: str, z: int, x: int, y: int):
                     resp = await _tile_client.get(url.format(z=z, x=x, y=y))
                     if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image/"):
                         path.parent.mkdir(parents=True, exist_ok=True)
-                        path.write_bytes(resp.content)
+                        blank = layer == "aerial" and len(resp.content) < _feeds("imagery").EMPTY
+                        path.write_bytes(_CLEAR if blank else resp.content)
                         break
+                    if resp.status_code in (400, 404):
+                        raise HTTPException(404)
                 except httpx.HTTPError:
                     pass
                 await asyncio.sleep(0.6 * 2 ** attempt)

@@ -42,3 +42,13 @@ export async function countryInfo(lat: number, lng: number): Promise<{ name: str
     return null;
   }
 }
+
+/** Every country, for search. */
+export async function countryList(): Promise<{ name: string; iso: string }[]> {
+  try {
+    return (await (countries ??= load())).filter((c) => c.iso).map((c) => ({ name: c.name, iso: c.iso }));
+  } catch {
+    countries = null;
+    return [];
+  }
+}

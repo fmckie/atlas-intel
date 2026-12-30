@@ -29,19 +29,20 @@ export default defineConfig({
       },
     },
   },
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     rollupOptions: {
       output: {
         manualChunks: {
           'globe': ['globe.gl', 'three'],
-          'map2d': ['deck.gl', 'maplibre-gl'],
-          'd3': ['d3'],
+          'ground': ['maplibre-gl'],
         },
       },
     },
   },
   optimizeDeps: {
-    include: ['globe.gl', 'three', 'd3', 'dompurify', 'marked'],
+    include: ['globe.gl', 'three', 'maplibre-gl'],
+    esbuildOptions: { target: 'es2022' }, // satellite.js needs it
   },
 });

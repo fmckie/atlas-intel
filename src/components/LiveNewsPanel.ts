@@ -37,7 +37,7 @@ export class LiveNewsPanel extends Panel {
   constructor() {
     super({
       id: 'live-news',
-      title: 'LIVE NEWS',
+      title: 'Live news',
       icon: '📡',
       description: 'Live broadcast news channels via YouTube',
       defaultOpen: false,

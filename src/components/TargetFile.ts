@@ -9,6 +9,7 @@ import { dataBridge } from '@/services/data-bridge';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 import { sanitizeURL } from '@/utils/sanitize';
 import { countryAt } from '@/utils/places';
+import type { SatelliteReading } from '@/globe/SatelliteLayer';
 
 type Data = Record<string, unknown>;
 type Row = [string, string | null | undefined];
@@ -89,7 +90,7 @@ export class TargetFile {
   readonly el = h('aside', { class: 'target-file', 'aria-live': 'polite' });
   private open_: string | null = null;
 
-  constructor(parent: HTMLElement, private onPath: (path: FlightIntel['path']) => void, private onClose: () => void) {
+  constructor(parent: HTMLElement, private onPath: (path: FlightIntel['path']) => void, private onClose: () => void, private track: () => SatelliteReading | null) {
     parent.appendChild(this.el);
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); });
   }
@@ -107,6 +108,7 @@ export class TargetFile {
     this.open_ = m.id;
     const d = (m.data ?? {}) as Data, still = () => this.open_ === m.id;
     this.el.classList.add('open');
+    this.el.scrollTop = 0;
     switch (m.kind) {
       case 'flight': {
         this.flight(m, d, null, null, true);
@@ -134,6 +136,11 @@ export class TargetFile {
       }
       case 'chokepoint': this.route(m, d); void this.satellite(m); break;
       case 'navy': this.navy(d); break;
+      case 'satellite': this.orbiting(m, d); break;
+      case 'camera': this.camera(m, d); break;
+      case 'cyber':
+        this.show('Botnet server', String(d.ip ?? 'Unknown address'), 'A computer reported for controlling hacked machines. The position is where the address is registered, so it’s approximate.', [['Malware', s(d.malware) ?? s(d.type)], ['Country', s(d.country)], ['First seen', d.first_seen ? when(d.first_seen) : null]], null, 'abuse.ch Feodo Tracker');
+        break;
       case 'port': this.port(m, d); void this.satellite(m); break;
       case 'site': this.site(m, d); void this.satellite(m); break;
       case 'conflict': this.event(m, d); void this.satellite(m); break;
@@ -299,6 +306,42 @@ export class TargetFile {
   private interference(m: MapMarker, d: Data): void {
     this.show('GPS interference', `${d.affected} of ${d.aircraft} aircraft affected`, 'Aircraft here reported poor GPS accuracy. That’s often a sign of jamming, but it doesn’t show who is doing it.', [
       ['Date', when(`${d.date}T00:00Z`)?.split(',')[0]], ['Position', position(m)]], null, 'gpsjam.org');
+  }
+
+  /** A satellite, with its height, speed and position worked out every second. */
+  private orbiting(m: MapMarker, d: Data): void {
+    const turns = n(d.MEAN_MOTION) ?? 0, live = { height: h('b', null, '–'), speed: h('b', null, '–'), over: h('dd', null, '–'), at: h('dd', null, '–') };
+    this.show(`${d.KIND} satellite`, String(d.OBJECT_NAME), h('div', { class: 'figures' }, h('div', null, live.height, h('span', null, 'km above the ground')), h('div', null, live.speed, h('span', null, 'km/h'))), [
+      ['Once around takes', turns ? (turns < 1.1 ? 'One day, so it stays over the same area' : `${f(1440 / turns)} minutes`) : null],
+      ['Launched', /^\d{4}/.exec(String(d.OBJECT_ID))?.[0]],
+      ['Tilt to the equator', `${f(n(d.INCLINATION) ?? 0, 1)}°`],
+      ['Catalogue number', String(d.NORAD_CAT_ID)],
+      ['Orbit measured', when(`${d.EPOCH}Z`)],
+    ], null, 'CelesTrak, from US Space Force tracking. The position is calculated from the last measured orbit, so it can be a few km out');
+    this.el.querySelector('dl')!.prepend(h('div', null, h('dt', null, 'Over'), live.over), h('div', null, h('dt', null, 'Position'), live.at));
+    let asked = 0;
+    const tick = () => {
+      if (this.open_ !== m.id) return window.clearInterval(timer);
+      const r = this.track();
+      if (!r) return;
+      live.height.textContent = f(r.km);
+      live.speed.textContent = f(r.kmh);
+      live.at.textContent = position({ ...m, lat: r.lat, lng: r.lng });
+      if (Date.now() - asked > 5000) { asked = Date.now(); void countryAt(r.lat, r.lng).then((c) => { live.over.textContent = c ?? 'Open water'; }); }
+    };
+    const timer = window.setInterval(tick, 1000);
+    window.setTimeout(tick, 60);
+  }
+
+  /** A street camera: its own latest picture or clip, straight from the operator. */
+  private camera(m: MapMarker, d: Data): void {
+    const fresh = () => `${sanitizeURL(String(d.image))}?t=${Date.now()}`;
+    const view = d.video ? h('video', { src: `${sanitizeURL(String(d.video))}?t=${Date.now()}`, poster: fresh(), autoplay: '', muted: '', loop: '', playsinline: '', controls: '' }) as HTMLVideoElement : h('img', { src: fresh(), alt: `View from ${d.name}` }) as HTMLImageElement;
+    if (view instanceof HTMLVideoElement) view.muted = true;
+    const figure = h('figure', { class: 'camera' }, view, h('figcaption', null, d.video ? 'Latest clip, a few minutes old' : 'Latest picture, up to 15 minutes old'));
+    view.addEventListener('error', () => { replaceChildren(figure, h('figcaption', null, 'This camera isn’t sending a picture right now.')); });
+    this.show('Street camera', String(d.name), null, [['Looking', s(d.view)], ['Position', position(m)]], figure, String(d.source));
+    const timer = window.setInterval(() => { if (this.open_ !== m.id) window.clearInterval(timer); else if (view instanceof HTMLImageElement) view.src = fresh(); }, 60_000);
   }
 
   /** Put something between the headline and the table. */

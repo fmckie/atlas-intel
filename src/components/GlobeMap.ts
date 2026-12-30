@@ -1,453 +1,254 @@
 // ============================================================================
-// Atlas Intel — 3D Globe Component (globe.gl + Three.js)
+// Atlas Intel — The globe: orbit down to about 380 km
 // ============================================================================
 
-import Globe from 'globe.gl';
-import type { GlobeInstance } from 'globe.gl';
+import Globe, { type GlobeInstance } from 'globe.gl';
 import * as THREE from 'three';
-import type { MapMarker, Coordinates, RenderQuality } from '@/types/index';
-import { debounce } from '@/utils/dom-utils';
-import { RealEarth } from '@/globe/RealEarth';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import type { Coordinates, MapMarker } from '@/types/index';
 import { CableLayer, type Cable } from '@/globe/CableLayer';
-import { DRAWN_KINDS, ObjectLayer } from '@/globe/ObjectLayer';
+import { RADIUS } from '@/globe/geo';
+import { ObjectLayer } from '@/globe/ObjectLayer';
+import { RealEarth } from '@/globe/RealEarth';
+import { SatelliteLayer } from '@/globe/SatelliteLayer';
+import { Sky } from '@/globe/Sky';
 import { TargetView } from '@/globe/TargetView';
 
-/** The file on the right is wider than the feeds on the left, so the target sits between them. */
-const FILE_WIDTH = 350 - 262;
-
-// ---------------------------------------------------------------------------
-// GlobeMap — wraps globe.gl with markers, atmosphere, rotation, quality
-// ---------------------------------------------------------------------------
+export const HANDOFF = 0.06; // height, in Earth radii, where the ground view takes over
+const HIGHEST = 6.5;
+const FILE_WIDTH = 350 - 262; // the open file is wider than the feeds, so the target sits between them
+const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 export class GlobeMap {
-  private container: HTMLElement;
-  private globe: GlobeInstance | null = null;
-  private markers: MapMarker[] = [];
-  private autoRotateTimer: ReturnType<typeof setTimeout> | null = null;
-  private isInteracting = false;
-  private quality: RenderQuality = 'auto';
-  private flushTimer: ReturnType<typeof setTimeout> | null = null;
-  private pendingMarkers: MapMarker[] | null = null;
-  private visibilityHandler: (() => void) | null = null;
-  private resizeHandler: (() => void) | null = null;
-  private earth: RealEarth | null = null;
-  private objects: ObjectLayer | null = null;
-  private cables: CableLayer | null = null;
-  private target: TargetView | null = null;
-  private reticle = document.createElement('div');
-  private hoverLabel = document.createElement('div');
-  private frame = 0;
+  private globe!: GlobeInstance;
+  private earth!: RealEarth;
+  private objects!: ObjectLayer;
+  private cables!: CableLayer;
+  private target!: TargetView;
+  private sky!: Sky;
+  private satellites!: SatelliteLayer;
+  private bloom!: UnrealBloomPass;
+  private running = true;
   private lastFrame = 0;
+  private wanted = 0; // height being zoomed to; 0 when not zooming
+  private toward: { lat: number; lng: number } | null = null;
+  private idle = 0;
+  private pending: MapMarker[] | null = null;
+  private clickTimer = 0;
+  private flight = 0;
 
-  constructor(container: HTMLElement) {
-    this.container = container;
-  }
+  constructor(private container: HTMLElement, private on: { low: () => void; hover: (text: string | null, x: number, y: number) => void; dive: (lat: number, lng: number) => void }) {}
 
-  // -------------------------------------------------------------------------
-  // Initialization
-  // -------------------------------------------------------------------------
-
-  /** Initialize the globe and attach it to the container */
-  async init(quality?: RenderQuality): Promise<void> {
-    if (quality) this.quality = quality;
-
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
-
-    // globe.gl uses Kapsule — typed as `new Globe(el, config)` but the
-    // fluent API lets us chain configuration before/after mounting.
-    const instance = new Globe(this.container, { animateIn: false });
-
-    this.globe = instance
-      .backgroundImageUrl('/textures/night-sky.png')
-      .width(width)
-      .height(height)
-      .showAtmosphere(true)
-      .atmosphereColor('#6aa5ff')
-      .atmosphereAltitude(0.17)
-      // HTML marker layer
-      .htmlElementsData([])
-      .htmlElement((d: object) => this.createMarkerElement(d as MapMarker))
-      .htmlLat((d: object) => (d as MapMarker).lat)
-      .htmlLng((d: object) => (d as MapMarker).lng)
-      .htmlAltitude(0.01);
-
-    // Post-mount setup
-    this.setupScene();
-    this.setupAutoRotation();
-    this.setupInteractionHandlers();
-    this.setupResizeHandler();
-    this.setupVisibilityHandler();
-    this.applyQuality();
-  }
-
-  // -------------------------------------------------------------------------
-  // Scene: realistic Earth, objects, target view
-  // -------------------------------------------------------------------------
-
-  private setupScene(): void {
-    if (!this.globe) return;
-    const scene = this.globe.scene();
-    this.earth = new RealEarth(scene, this.globe.renderer().capabilities.getMaxAnisotropy());
+  init(): void {
+    this.globe = new Globe(this.container, { animateIn: false }).backgroundColor('#010206').width(this.container.clientWidth).height(this.container.clientHeight).showAtmosphere(false);
+    const scene = this.globe.scene(), renderer = this.globe.renderer(), camera = this.camera();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // every shader here already works in screen colours
+    camera.far = 40_000;
+    camera.updateProjectionMatrix();
+    this.sky = new Sky(scene);
+    this.earth = new RealEarth(scene, renderer.capabilities.getMaxAnisotropy());
     this.objects = new ObjectLayer(scene);
     this.cables = new CableLayer(scene);
-    this.target = new TargetView(scene, this.camera());
+    this.satellites = new SatelliteLayer(scene);
+    this.target = new TargetView(scene, camera);
     this.globe.globeMaterial(this.earth.material).lights([]);
-    this.reticle.className = 'reticle';
-    this.hoverLabel.className = 'hover-label';
-    this.container.append(this.reticle, this.hoverLabel);
-    this.setupPicking();
+
+    // Bright things bloom: the Sun, city lights, fires and satellites
+    const composer = this.globe.postProcessingComposer();
+    composer.renderTarget1.samples = composer.renderTarget2.samples = 4;
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(this.container.clientWidth, this.container.clientHeight), 0.34, 0.45, 0.86);
+    composer.addPass(this.bloom);
+
+    const controls = this.globe.controls();
+    controls.enableZoom = false; // replaced below, so it can zoom towards the pointer
+    controls.enablePan = false;
+    controls.autoRotate = !still.matches;
+    controls.autoRotateSpeed = 0.22;
+    controls.addEventListener('start', () => this.touched());
+    this.setupPointer();
+    window.addEventListener('resize', () => { this.globe.width(this.container.clientWidth).height(this.container.clientHeight); });
     this.lastFrame = performance.now();
     this.tick();
   }
 
-  private camera(): THREE.PerspectiveCamera {
-    return this.globe!.camera() as THREE.PerspectiveCamera;
+  private camera(): THREE.PerspectiveCamera { return this.globe.camera() as THREE.PerspectiveCamera; }
+  private touched(): void { this.idle = performance.now(); this.globe.controls().autoRotate = false; }
+
+  /** Stop drawing while the ground view covers the globe. */
+  setRunning(on: boolean): void {
+    if (on === this.running) return;
+    this.running = on;
+    this.lastFrame = performance.now();
+    if (on) { this.globe.resumeAnimation(); this.tick(); } else this.globe.pauseAnimation();
   }
 
   private tick = (): void => {
-    this.frame = requestAnimationFrame(this.tick);
-    if (!this.globe || !this.earth || !this.objects || !this.target) return;
-    const now = performance.now(), camera = this.camera();
-    const w = this.container.clientWidth, h = this.container.clientHeight;
-    const wasActive = this.target.active;
-    const flying = this.target.update((now - this.lastFrame) / 1000, w, h, FILE_WIDTH);
+    if (!this.running) return;
+    requestAnimationFrame(this.tick);
+    const now = performance.now(), camera = this.camera(), w = this.container.clientWidth, h = this.container.clientHeight, dpr = this.globe.renderer().getPixelRatio();
+    const wasActive = this.target.active, holding = this.target.update((now - this.lastFrame) / 1000, w, h, FILE_WIDTH);
+    if (wasActive && !holding) { this.globe.controls().enabled = true; this.wanted = 0; }
+    if (!holding && this.wanted) this.zoomStep(Math.min((now - this.lastFrame) / 1000, 0.05));
+    if (this.idle && now - this.idle > 60_000 && !still.matches && !holding) { this.idle = 0; this.globe.controls().autoRotate = true; }
     this.lastFrame = now;
-    if (wasActive && !flying) this.globe.controls().enabled = true;
     const m = this.target.marker;
+    this.bloom.strength = 0.34 * THREE.MathUtils.smoothstep(camera.position.length() / RADIUS - 1, 0.03, 0.5); // close up, city lights would flood the view
     this.earth.update(camera, m ? this.target.spot : camera.position, m ? { lat: m.lat, lng: m.lng, distance: this.target.distance } : null);
-    this.objects.update(camera, h, this.globe.renderer().getPixelRatio());
-
-    const settled = this.target.marker ? this.target.settled : 0;
-    this.reticle.style.opacity = String(THREE.MathUtils.smoothstep(settled, 0.55, 0.8));
-    if (settled > 0.5) {
-      const p = this.target.spot.clone().project(camera);
-      this.reticle.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%) scale(${1.5 - 0.5 * THREE.MathUtils.smoothstep(settled, 0.55, 1)})`;
-    }
+    this.objects.update(camera, h, dpr);
+    this.sky.update(camera, dpr);
+    this.satellites.update(dpr);
   };
 
-  /** Click or tap an object to open its file; drag and scroll still move the view. */
-  private setupPicking(): void {
-    const canvas = this.globe!.renderer().domElement;
+  // --- Zoom ------------------------------------------------------------------
+
+  private setupPointer(): void {
+    const canvas = this.globe.renderer().domElement;
     let down: { x: number; y: number } | null = null, moved = false, checked = 0;
-    const at = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect();
-      return this.objects!.pick(e.clientX - r.left, e.clientY - r.top, this.camera(), r.width, r.height);
+    const local = (e: MouseEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height }; };
+    const at = (e: MouseEvent) => {
+      const p = local(e), thing = this.objects.pick(p.x, p.y, this.camera(), p.w, p.h);
+      return thing ?? this.satellites.pick(p.x, p.y, this.camera(), p.w, p.h)?.marker ?? null;
     };
     canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; moved = false; });
     window.addEventListener('pointerup', (e) => {
       if (down && !moved && e.target === canvas) {
-        const hit = at(e);
+        const hit = at(e), p = local(e);
         if (hit) window.dispatchEvent(new CustomEvent('atlas:marker-click', { detail: hit }));
-        else if (!this.target!.marker) {
-          const r = canvas.getBoundingClientRect(), ground = this.globe!.toGlobeCoords(e.clientX - r.left, e.clientY - r.top);
-          if (ground) window.dispatchEvent(new CustomEvent('atlas:ground-click', { detail: ground }));
+        else if (!this.target.marker) {
+          // Wait a moment, in case this is the first half of a double click
+          const ground = this.globe.toGlobeCoords(p.x, p.y);
+          window.clearTimeout(this.clickTimer);
+          if (ground) this.clickTimer = window.setTimeout(() => window.dispatchEvent(new CustomEvent('atlas:ground-click', { detail: ground })), 280);
         }
       }
       down = null;
     });
+    canvas.addEventListener('dblclick', (e) => {
+      window.clearTimeout(this.clickTimer);
+      const p = local(e), ground = this.globe.toGlobeCoords(p.x, p.y);
+      if (ground && !this.target.active) this.on.dive(ground.lat, ground.lng);
+    });
     canvas.addEventListener('pointermove', (e) => {
       if (down) {
         if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) moved = true;
-        if (this.target!.marker) this.target!.turn((e.movementX || 0) * -0.35);
+        if (this.target.marker) this.target.turn((e.movementX || 0) * -0.35);
         return;
       }
       if (performance.now() - checked < 60) return;
       checked = performance.now();
-      const hit = at(e);
+      const hit = at(e), p = local(e);
       canvas.style.cursor = hit ? 'pointer' : '';
-      this.hoverLabel.style.opacity = hit ? '1' : '0';
-      if (hit) {
-        const r = canvas.getBoundingClientRect();
-        this.hoverLabel.textContent = hit.label ?? '';
-        this.hoverLabel.style.transform = `translate(${e.clientX - r.left + 16}px, ${e.clientY - r.top + 12}px)`;
-      }
+      this.on.hover(hit?.label ?? null, p.x, p.y);
     });
+    canvas.addEventListener('pointerleave', () => this.on.hover(null, 0, 0));
     canvas.addEventListener('wheel', (e) => {
-      if (this.target!.marker) this.target!.zoom(e.deltaY > 0 ? 1.08 : 0.92);
-    }, { passive: true });
+      e.preventDefault();
+      const amount = e.deltaY * (e.deltaMode === 1 ? 16 : 1) * (e.ctrlKey ? 5 : 1);
+      if (this.target.marker) { this.target.zoom(Math.exp(amount * 0.0012)); return; }
+      const p = local(e), ground = this.globe.toGlobeCoords(p.x, p.y);
+      this.zoomTo(Math.exp(amount * 0.0017), amount < 0 && ground ? ground : null);
+    }, { passive: false });
   }
 
-  /** Fly down to one object and hold it in view. */
+  private zoomTo(factor: number, toward: { lat: number; lng: number } | null): void {
+    this.touched();
+    this.flight++;
+    this.toward = toward;
+    this.wanted = THREE.MathUtils.clamp((this.wanted || this.globe.pointOfView().altitude) * factor, HANDOFF * 0.8, HIGHEST);
+  }
+
+  zoomBy(levels: number): void { if (this.target.marker) this.target.zoom(2 ** -levels); else this.zoomTo(2 ** -levels, null); }
+
+  private zoomStep(dt: number): void {
+    const pov = this.globe.pointOfView(), next = Math.exp(THREE.MathUtils.lerp(Math.log(pov.altitude), Math.log(this.wanted), 1 - Math.exp(-dt * 7))), share = next < pov.altitude ? 1 - next / pov.altitude : 0;
+    let { lat, lng } = pov;
+    if (this.toward && share) { // keep the place under the pointer where it is
+      lat += (this.toward.lat - lat) * share;
+      lng += ((((this.toward.lng - lng) % 360) + 540) % 360 - 180) * share;
+    }
+    this.globe.pointOfView({ lat, lng, altitude: next }, 0);
+    if (next < HANDOFF) { this.wanted = 0; this.on.low(); } else if (Math.abs(next / this.wanted - 1) < 0.002) this.wanted = 0;
+  }
+
+  /** Glide to a height above a place. Resolves false if something else took over. */
+  async glide(to: { lat: number; lng: number; altitude: number }, ms: number): Promise<boolean> {
+    const me = ++this.flight, from = this.globe.pointOfView(), start = performance.now(), turn = (((to.lng - from.lng) % 360) + 540) % 360 - 180;
+    this.wanted = 0;
+    this.touched();
+    const far = Math.min(Math.hypot(to.lat - from.lat, turn) / 90, 1), length = still.matches ? 1 : ms;
+    return new Promise((done) => {
+      const step = () => {
+        if (me !== this.flight) return done(false);
+        const t = Math.min((performance.now() - start) / length, 1), e = t * t * t * (t * (t * 6 - 15) + 10), swing = Math.min(e * 1.12, 1);
+        const altitude = Math.exp(THREE.MathUtils.lerp(Math.log(from.altitude), Math.log(to.altitude), e)) + Math.sin(Math.PI * e) * far * 0.7 * Math.max(0, 1 - from.altitude);
+        this.globe.pointOfView({ lat: from.lat + (to.lat - from.lat) * swing, lng: from.lng + turn * swing, altitude }, 0);
+        if (t < 1) requestAnimationFrame(step); else done(true);
+      };
+      step();
+    });
+  }
+
+  jump(lat: number, lng: number, altitude: number): void { this.flight++; this.wanted = 0; this.globe.pointOfView({ lat, lng, altitude }, 0); }
+  flyTo(c: Coordinates, ms = 1700): void { if (!this.target.active) void this.glide({ lat: c.lat, lng: c.lng, altitude: c.alt ?? 1.6 }, ms); }
+  getPointOfView(): Coordinates { const p = this.globe.pointOfView(); return { lat: p.lat, lng: p.lng, alt: p.altitude }; }
+
+  // --- Targets ---------------------------------------------------------------
+
   openTarget(marker: MapMarker): void {
-    if (!this.globe || !this.target) return;
+    this.flight++;
+    this.satellites.select(null);
+    if (marker.kind === 'satellite') {
+      if (this.target.active) this.closeTarget();
+      this.satellites.select(Number(marker.data?.index));
+      const s = this.satellites.read();
+      if (s) void this.glide({ lat: s.lat, lng: s.lng, altitude: Math.min(Math.max((s.km / 6371) * 1.5 + 0.9, 1.3), HIGHEST) }, 1900);
+      return;
+    }
     this.globe.controls().enabled = false;
-    this.hoverLabel.style.opacity = '0';
-    this.objects!.select(marker.id);
+    this.objects.select(marker.id);
     this.target.open(marker);
   }
 
-  closeTarget(): void {
-    this.objects?.select(null);
-    this.target?.close();
+  closeTarget(): void { this.objects.select(null); this.satellites.select(null); this.target.close(); }
+  drawPath(path: [number, number, number][]): void { this.target.drawPath(path); }
+  getTargetKind(): string | null { return this.target.marker?.kind ?? null; }
+  isHolding(): boolean { return this.target.active; }
+
+  private screen(v: THREE.Vector3): { x: number; y: number } | null {
+    const p = v.clone().project(this.camera());
+    return p.z > 1 ? null : { x: ((p.x + 1) / 2) * this.container.clientWidth, y: ((1 - p.y) / 2) * this.container.clientHeight };
   }
 
-  drawPath(path: [number, number, number][]): void {
-    this.target?.drawPath(path);
+  /** Where the held object is on screen, once the camera has nearly arrived. */
+  spot(): { x: number; y: number; arrived: number } | null {
+    if (this.target.marker) { const p = this.screen(this.target.spot); return p && { ...p, arrived: THREE.MathUtils.smoothstep(this.target.settled, 0.55, 0.85) }; }
+    const s = this.satellites.chosenSpot(), p = s && this.screen(s);
+    return p ? { ...p, arrived: 1 } : null;
   }
 
-  setCables(cables: Cable[]): void {
-    this.cables?.set(cables);
+  /** The planet's circle on screen. */
+  disc(): { x: number; y: number; r: number } | null {
+    const camera = this.camera(), d = camera.position.length(), centre = this.screen(new THREE.Vector3());
+    if (!centre || this.target.active) return null;
+    return { ...centre, r: (Math.tan(Math.asin(RADIUS / d)) / Math.tan((camera.fov * Math.PI) / 360)) * (this.container.clientHeight / 2) };
   }
 
-  showCables(on: boolean): void {
-    this.cables?.show(on);
+  // --- Layers ----------------------------------------------------------------
+
+  setMarkers(markers: MapMarker[]): void {
+    if (!this.pending) window.setTimeout(() => { this.objects.setMarkers(this.pending ?? []); this.pending = null; }, 100);
+    this.pending = markers;
   }
 
-  getTargetKind(): string | null {
-    return this.target?.marker?.kind ?? null;
-  }
-
-  getEarth(): RealEarth | null {
-    return this.earth;
-  }
-
-  getObjects(): ObjectLayer | null {
-    return this.objects;
-  }
+  setCables(cables: Cable[]): void { this.cables.set(cables); }
+  showCables(on: boolean): void { this.cables.show(on); }
+  getEarth(): RealEarth { return this.earth; }
+  getObjects(): ObjectLayer { return this.objects; }
+  getSky(): Sky { return this.sky; }
+  getSatellites(): SatelliteLayer { return this.satellites; }
+  getGlobeInstance(): GlobeInstance { return this.globe; }
 
   /** 0 for night, 1 for day, at a place right now. */
-  daylight(marker: MapMarker): number {
-    return this.earth && this.globe ? this.earth.daylight(new THREE.Vector3().copy(this.globe.getCoords(marker.lat, marker.lng, 0) as THREE.Vector3)) : 1;
-  }
-
-  // -------------------------------------------------------------------------
-  // Auto-rotation
-  // -------------------------------------------------------------------------
-
-  private setupAutoRotation(): void {
-    if (!this.globe) return;
-
-    const controls = this.globe.controls();
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 0.3;
-  }
-
-  // -------------------------------------------------------------------------
-  // Interaction — pause rotation while user interacts, resume after 60s
-  // -------------------------------------------------------------------------
-
-  private setupInteractionHandlers(): void {
-    if (!this.globe) return;
-
-    const controls = this.globe.controls();
-
-    controls.addEventListener('start', () => {
-      this.isInteracting = true;
-      controls.autoRotate = false;
-
-      if (this.autoRotateTimer) {
-        clearTimeout(this.autoRotateTimer);
-        this.autoRotateTimer = null;
-      }
-    });
-
-    controls.addEventListener('end', () => {
-      this.isInteracting = false;
-
-      // Resume auto-rotation after 60 s of inactivity
-      this.autoRotateTimer = setTimeout(() => {
-        if (!this.isInteracting) {
-          controls.autoRotate = true;
-        }
-        this.autoRotateTimer = null;
-      }, 60_000);
-    });
-  }
-
-  // -------------------------------------------------------------------------
-  // Resize
-  // -------------------------------------------------------------------------
-
-  private setupResizeHandler(): void {
-    this.resizeHandler = debounce(() => {
-      if (!this.globe) return;
-      const w = this.container.clientWidth;
-      const h = this.container.clientHeight;
-      if (w > 0 && h > 0) {
-        this.globe.width(w);
-        this.globe.height(h);
-      }
-    }, 200);
-
-    window.addEventListener('resize', this.resizeHandler);
-  }
-
-  // -------------------------------------------------------------------------
-  // Visibility — pause rendering when tab is hidden
-  // -------------------------------------------------------------------------
-
-  private setupVisibilityHandler(): void {
-    this.visibilityHandler = () => {
-      if (!this.globe) return;
-
-      if (document.hidden) {
-        this.globe.pauseAnimation();
-      } else {
-        this.globe.resumeAnimation();
-      }
-    };
-
-    document.addEventListener('visibilitychange', this.visibilityHandler);
-  }
-
-  // -------------------------------------------------------------------------
-  // Quality
-  // -------------------------------------------------------------------------
-
-  private applyQuality(): void {
-    if (!this.globe) return;
-
-    const renderer = this.globe.renderer();
-    const dpr = window.devicePixelRatio || 1;
-
-    switch (this.quality) {
-      case 'eco':
-        renderer.setPixelRatio(Math.min(dpr, 1));
-        break;
-      case 'sharp':
-        renderer.setPixelRatio(Math.min(dpr, 2));
-        break;
-      case '4k':
-        renderer.setPixelRatio(dpr);
-        break;
-      default: // 'auto'
-        renderer.setPixelRatio(Math.min(dpr, 1.5));
-        break;
-    }
-  }
-
-  // -------------------------------------------------------------------------
-  // Markers
-  // -------------------------------------------------------------------------
-
-  /** Build the DOM element for a single marker */
-  private createMarkerElement(marker: MapMarker): HTMLElement {
-    const el = document.createElement('div');
-    el.className = `globe-marker ${marker.kind}`;
-    el.dataset.id = marker.id;
-    el.title = marker.label || marker.kind;
-
-    el.addEventListener('click', () => {
-      window.dispatchEvent(
-        new CustomEvent('atlas:marker-click', { detail: marker }),
-      );
-    });
-
-    return el;
-  }
-
-  /**
-   * Set markers with debounced flush.
-   *
-   * Callers may invoke this rapidly (e.g. on every WebSocket message);
-   * the actual DOM/Three.js update is coalesced into ≤ 1 update per 100 ms.
-   */
-  setMarkers(markers: MapMarker[]): void {
-    this.pendingMarkers = markers;
-
-    if (!this.flushTimer) {
-      this.flushTimer = setTimeout(() => {
-        this.flushMarkers();
-        this.flushTimer = null;
-      }, 100);
-    }
-  }
-
-  private flushMarkers(): void {
-    if (!this.globe || !this.pendingMarkers) return;
-
-    this.markers = this.pendingMarkers;
-    this.objects?.setMarkers(this.markers);
-    this.globe.htmlElementsData(this.markers.filter((m) => !DRAWN_KINDS.includes(m.kind)) as object[]);
-    this.pendingMarkers = null;
-  }
-
-  // -------------------------------------------------------------------------
-  // Camera / Navigation
-  // -------------------------------------------------------------------------
-
-  /** Fly the camera to coordinates over `duration` ms (default 1 500) */
-  flyTo(coords: Coordinates, duration?: number): void {
-    if (!this.globe || this.target?.active) return;
-
-    this.globe.pointOfView(
-      { lat: coords.lat, lng: coords.lng, altitude: coords.alt ?? 2.0 },
-      duration ?? 1500,
-    );
-  }
-
-  /** Get the current camera point-of-view as Coordinates */
-  getPointOfView(): Coordinates {
-    if (!this.globe) return { lat: 0, lng: 0, alt: 2 };
-
-    const pov = this.globe.pointOfView();
-    return { lat: pov.lat, lng: pov.lng, alt: pov.altitude };
-  }
-
-  // -------------------------------------------------------------------------
-  // Public controls
-  // -------------------------------------------------------------------------
-
-  /** Update the rendering quality preset */
-  setQuality(quality: RenderQuality): void {
-    this.quality = quality;
-    this.applyQuality();
-  }
-
-  /** Pause auto-rotation */
-  pauseRotation(): void {
-    if (!this.globe) return;
-    this.globe.controls().autoRotate = false;
-  }
-
-  /** Resume auto-rotation */
-  resumeRotation(): void {
-    if (!this.globe) return;
-    this.globe.controls().autoRotate = true;
-  }
-
-  /** Access the underlying GlobeInstance (escape hatch for advanced usage) */
-  getGlobeInstance(): GlobeInstance | null {
-    return this.globe;
-  }
-
-  // -------------------------------------------------------------------------
-  // Cleanup
-  // -------------------------------------------------------------------------
-
-  /** Tear down everything: timers, listeners, Three.js resources */
-  destroy(): void {
-    cancelAnimationFrame(this.frame);
-    // Clear pending timers
-    if (this.autoRotateTimer) {
-      clearTimeout(this.autoRotateTimer);
-      this.autoRotateTimer = null;
-    }
-
-    if (this.flushTimer) {
-      clearTimeout(this.flushTimer);
-      this.flushTimer = null;
-    }
-
-    // Remove global listeners
-    if (this.visibilityHandler) {
-      document.removeEventListener('visibilitychange', this.visibilityHandler);
-      this.visibilityHandler = null;
-    }
-
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
-      this.resizeHandler = null;
-    }
-
-    // Destroy globe.gl internals (disposes Three.js objects)
-    if (this.globe) {
-      this.globe._destructor();
-      this.globe = null;
-    }
-
-    // Clear container DOM
-    this.container.innerHTML = '';
-  }
+  daylight(marker: MapMarker): number { return this.earth.daylight(new THREE.Vector3().copy(this.globe.getCoords(marker.lat, marker.lng, 0) as THREE.Vector3)); }
 }

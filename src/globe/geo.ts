@@ -36,3 +36,32 @@ export function sunDirection(when: Date): THREE.Vector3 {
   const sidereal = (18.697374558 + 24.06570982441908 * d) * 15;
   return toVector(lat, (((ra - sidereal) % 360) + 540) % 360 - 180).normalize();
 }
+
+const daysSince2000 = (when: Date) => when.getTime() / 86_400_000 - 10_957.5;
+
+/** How far the Earth has turned against the stars, in radians. */
+export function siderealAngle(when: Date): number {
+  return (((18.697374558 + 24.06570982441908 * daysSince2000(when)) * 15) % 360) * RAD;
+}
+
+/** Where the Moon is, at its real distance. Good to about a degree. */
+export function moonPosition(when: Date): THREE.Vector3 {
+  const d = daysSince2000(when), tilt = 23.4393 * RAD;
+  const m = (134.963 + 13.064993 * d) * RAD, lon = (218.316 + 13.176396 * d) * RAD + 6.289 * RAD * Math.sin(m), lat = 5.128 * RAD * Math.sin((93.272 + 13.22935 * d) * RAD);
+  const ra = Math.atan2(Math.sin(lon) * Math.cos(tilt) - Math.tan(lat) * Math.sin(tilt), Math.cos(lon));
+  const dec = Math.asin(Math.sin(lat) * Math.cos(tilt) + Math.cos(lat) * Math.sin(tilt) * Math.sin(lon));
+  return toVector(dec / RAD, (ra - siderealAngle(when)) / RAD, 385_001 - 20_905 * Math.cos(m) - 6371);
+}
+
+/** The Sun's height above the horizon and compass direction at a place, in degrees. */
+export function sunAt(lat: number, lng: number, when = new Date()): { height: number; bearing: number } {
+  const sun = sunDirection(when), up = toVector(lat, lng).normalize(), north = headingVector(lat, lng, 0), east = headingVector(lat, lng, 90);
+  return { height: Math.asin(sun.dot(up)) / RAD, bearing: ((Math.atan2(sun.dot(east), sun.dot(north)) / RAD) + 360) % 360 };
+}
+
+/** The place `km` away from another along a compass bearing. Returns [lng, lat]. */
+export function travel(lat: number, lng: number, bearing: number, km: number): [number, number] {
+  const a = km / 6371, f = lat * RAD, b = bearing * RAD;
+  const f2 = Math.asin(Math.sin(f) * Math.cos(a) + Math.cos(f) * Math.sin(a) * Math.cos(b));
+  return [lng + Math.atan2(Math.sin(b) * Math.sin(a) * Math.cos(f), Math.cos(a) - Math.sin(f) * Math.sin(f2)) / RAD, f2 / RAD];
+}

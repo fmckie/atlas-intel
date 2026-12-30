@@ -28,17 +28,9 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   // — Live / high-frequency feeds —
   vessels:            { endpoint: '/api/data/vessel_live.json',          interval: 60_000,   critical: true  },
   flights:            { endpoint: '/api/data/flight_live.json',          interval: 30_000,   critical: true  },
-  military:           { endpoint: '/api/data/military_live.json',        interval: 30_000,   critical: true  },
   earthquakes:        { endpoint: '/api/data/earthquake_live.json',      interval: 60_000,   critical: true  },
   cyber:              { endpoint: '/api/data/cyber_threats_live.json',   interval: 60_000,   critical: true  },
-  news:               { endpoint: '/api/data/news_live.json',            interval: 30_000,   critical: true  },
-  webcams:            { endpoint: '/api/data/webcam_live.json',          interval: 120_000,  critical: false },
   wildfires:          { endpoint: '/api/data/wildfire_live.json',        interval: 120_000,  critical: false },
-  radiation:          { endpoint: '/api/data/radiation_live.json',       interval: 120_000,  critical: true  },
-  satellites:         { endpoint: '/api/data/satellite_live.json',       interval: 60_000,   critical: false },
-  unrest:             { endpoint: '/api/data/unrest_live.json',          interval: 60_000,   critical: true  },
-  infrastructure:     { endpoint: '/api/data/infrastructure_live.json',  interval: 120_000,  critical: false },
-  gps_jamming:        { endpoint: '/api/data/gps_jamming_live.json',     interval: 60_000,   critical: true  },
 
   chokepoints:        { endpoint: '/api/data/chokepoints_live.json',     interval: 600_000,  critical: false },
 
@@ -60,18 +52,13 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
 
   economy:            { endpoint: '/api/data/economy_live.json',         interval: 600_000,  critical: false },
 
+  sky:                { endpoint: '/api/data/sky_live.json',             interval: 900_000,  critical: false },
+  cameras:            { endpoint: '/api/data/cameras_live.json',         interval: 3_600_000, critical: false },
+  press:              { endpoint: '/api/data/press_live.json',           interval: 300_000,  critical: false },
+
   // — Alerts / analytical —
-  alerts:             { endpoint: '/api/data/alerts.json',               interval: 30_000,   critical: true  },
-  geopolitical:       { endpoint: '/api/data/geopolitical.json',         interval: 300_000,  critical: false },
 
   // — Reference / static data (poll infrequently) —
-  military_bases:     { endpoint: '/api/data/military_bases.json',       interval: 600_000,  critical: false },
-  nuclear_sites:      { endpoint: '/api/data/nuclear_sites.json',        interval: 600_000,  critical: false },
-  pipelines:          { endpoint: '/api/data/pipelines.json',            interval: 600_000,  critical: false },
-  trade_routes:       { endpoint: '/api/data/trade_routes.json',         interval: 600_000,  critical: false },
-  commodities:        { endpoint: '/api/data/commodities_data.json',     interval: 300_000,  critical: false },
-  airports:           { endpoint: '/api/data/airports.json',             interval: 600_000,  critical: false },
-  military_callsigns: { endpoint: '/api/data/military_callsigns.json',  interval: 600_000,  critical: false },
 };
 
 // ---------------------------------------------------------------------------

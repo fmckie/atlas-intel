@@ -171,7 +171,7 @@ def main() -> None:
     if not items:
         raise SystemExit("No outlet answered: keeping the last real data")
     stories = rank(group(items))
-    OUT.write_text(json.dumps({"generated_at": now.isoformat(), "headlines": len(items), "stories": stories[:60],
+    OUT.write_text(json.dumps({"generated_at": now.isoformat(), "headlines": len(items), "times": [i["published"] for i in items], "stories": stories[:60],
                                "outlets": {n: (len(r) if r is not None else None) for n, r in results.items()}}, ensure_ascii=False))
     print(f"{len(items)} headlines, {len(stories)} stories covered in two or more countries")
     print("no usable headlines from:", [n for n, r in results.items() if not r])
