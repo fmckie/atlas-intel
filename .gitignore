@@ -47,3 +47,7 @@ public/countries.geojson
 
 # Dashboard login (never commit)
 dashboard/.auth_config.json
+
+# Downloaded map imagery
+dashboard/.tile_cache/
+public/textures/*.jpg

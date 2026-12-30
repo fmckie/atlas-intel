@@ -151,21 +151,6 @@
       "id": "us7000u9an"
     },
     {
-      "lat": -10.6589,
-      "lon": 164.8563,
-      "lng": 164.8563,
-      "magnitude": 5.0,
-      "depth": 77.242,
-      "place": "103 km W of Lata, Solomon Islands",
-      "time": "2026-12-29T17:01:53.715000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u983",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 385,
-      "category": "strong",
-      "id": "us7000u983"
-    },
-    {
       "lat": -60.7182,
       "lon": -25.9346,
       "lng": -25.9346,
@@ -226,34 +211,19 @@
       "id": "us7000u9d9"
     },
     {
-      "lat": 27.3816,
-      "lon": 142.8073,
-      "lng": 142.8073,
-      "magnitude": 4.5,
-      "depth": 20.068,
-      "place": "Bonin Islands, Japan region",
-      "time": "2026-12-29T16:59:05.709000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u984",
+      "lat": -22.6002,
+      "lon": -67.6064,
+      "lng": -67.6064,
+      "magnitude": 4.4,
+      "depth": 163.865,
+      "place": "70 km ENE of San Pedro de Atacama, Chile",
+      "time": "2026-12-30T17:17:56.266000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9dy",
       "tsunami": false,
       "felt": 0,
-      "significance": 312,
+      "significance": 298,
       "category": "moderate",
-      "id": "us7000u984"
-    },
-    {
-      "lat": 39.2964,
-      "lon": -119.07,
-      "lng": -119.07,
-      "magnitude": 4.44,
-      "depth": 6.0,
-      "place": "18 km SE of Silver Springs, Nevada",
-      "time": "2026-11-30T18:01:30.621000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00927657",
-      "tsunami": false,
-      "felt": 787,
-      "significance": 673,
-      "category": "moderate",
-      "id": "nn00927657"
+      "id": "us7000u9dy"
     },
     {
       "lat": 3.3405,
@@ -361,21 +331,6 @@
       "id": "ci41584824"
     },
     {
-      "lat": 53.381,
-      "lon": -165.146,
-      "lng": -165.146,
-      "magnitude": 3.9,
-      "depth": 3.5,
-      "place": "93 km SSE of Akutan, Alaska",
-      "time": "2026-12-30T15:57:01.970000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvrwct",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 234,
-      "category": "light",
-      "id": "aka2026zvrwct"
-    },
-    {
       "lat": 52.209,
       "lon": -169.356,
       "lng": -169.356,
@@ -421,19 +376,19 @@
       "id": "aka2026zvszyh"
     },
     {
-      "lat": 51.365,
-      "lon": 177.297,
-      "lng": 177.297,
+      "lat": 53.3881,
+      "lon": -165.1412,
+      "lng": -165.1412,
       "magnitude": 3.7,
-      "depth": 5.0,
-      "place": "Rat Islands, Aleutian Islands, Alaska",
-      "time": "2026-12-30T15:41:52.991000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvriym",
+      "depth": 17.806,
+      "place": "92 km SSE of Akutan, Alaska",
+      "time": "2026-12-30T15:57:01.985000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9du",
       "tsunami": false,
       "felt": 0,
       "significance": 211,
       "category": "light",
-      "id": "aka2026zvriym"
+      "id": "us7000u9du"
     },
     {
       "lat": 33.84033,
@@ -451,19 +406,34 @@
       "id": "ci41586944"
     },
     {
-      "lat": 51.839,
-      "lon": 177.31,
-      "lng": 177.31,
+      "lat": 51.958,
+      "lon": 177.11,
+      "lng": 177.11,
+      "magnitude": 3.6,
+      "depth": 4.2,
+      "place": "284 km ESE of Attu Station, Alaska",
+      "time": "2026-12-30T09:45:55.472000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvfmjl",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 199,
+      "category": "light",
+      "id": "aka2026zvfmjl"
+    },
+    {
+      "lat": 51.3787,
+      "lon": 177.2486,
+      "lng": 177.2486,
       "magnitude": 3.5,
-      "depth": 7.3,
+      "depth": 10.0,
       "place": "Rat Islands, Aleutian Islands, Alaska",
-      "time": "2026-12-30T13:51:40.870000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvnrkb",
+      "time": "2026-12-30T15:41:52.496000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9dt",
       "tsunami": false,
       "felt": 0,
       "significance": 188,
       "category": "light",
-      "id": "aka2026zvnrkb"
+      "id": "us7000u9dt"
     },
     {
       "lat": 52.057,
@@ -494,6 +464,21 @@
       "significance": 168,
       "category": "light",
       "id": "aka2026zusrpj"
+    },
+    {
+      "lat": 51.7825,
+      "lon": 177.3524,
+      "lng": 177.3524,
+      "magnitude": 3.2,
+      "depth": 9.217,
+      "place": "Rat Islands, Aleutian Islands, Alaska",
+      "time": "2026-12-30T13:51:41.092000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9dr",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 158,
+      "category": "light",
+      "id": "us7000u9dr"
     },
     {
       "lat": 57.635,
@@ -541,6 +526,21 @@
       "id": "pr71542528"
     },
     {
+      "lat": 36.3075,
+      "lon": -89.4775,
+      "lng": -89.4775,
+      "magnitude": 3.14,
+      "depth": 7.29,
+      "place": "4 km N of Ridgely, Tennessee",
+      "time": "2026-12-30T18:00:56.710000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629806",
+      "tsunami": false,
+      "felt": 20,
+      "significance": 160,
+      "category": "light",
+      "id": "nm60629806"
+    },
+    {
       "lat": 55.6434,
       "lon": -162.1171,
       "lng": -162.1171,
@@ -569,21 +569,6 @@
       "significance": 141,
       "category": "light",
       "id": "pr71542503"
-    },
-    {
-      "lat": 51.517,
-      "lon": -175.029,
-      "lng": -175.029,
-      "magnitude": 3.0,
-      "depth": 22.9,
-      "place": "94 km SW of Atka, Alaska",
-      "time": "2026-12-30T14:59:34.057000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvpygd",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 138,
-      "category": "light",
-      "id": "aka2026zvpygd"
     },
     {
       "lat": 58.301,
@@ -631,6 +616,21 @@
       "id": "aka2026zvsefo"
     },
     {
+      "lat": 51.5417,
+      "lon": -175.0631,
+      "lng": -175.0631,
+      "magnitude": 2.9,
+      "depth": 32.498,
+      "place": "93 km SW of Atka, Alaska",
+      "time": "2026-12-30T14:59:34.631000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9ds",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 129,
+      "category": "minor",
+      "id": "us7000u9ds"
+    },
+    {
       "lat": 37.7946662902832,
       "lon": -121.949165344238,
       "lng": -121.949165344238,
@@ -676,6 +676,21 @@
       "id": "aka2026zvqqyr"
     },
     {
+      "lat": 60.689,
+      "lon": -149.403,
+      "lng": -149.403,
+      "magnitude": 2.8,
+      "depth": 23.5,
+      "place": "21 km S of Sunrise, Alaska",
+      "time": "2026-12-30T09:31:21.478000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvezsb",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 121,
+      "category": "minor",
+      "id": "aka2026zvezsb"
+    },
+    {
       "lat": 37.7971649169922,
       "lon": -121.950164794922,
       "lng": -121.950164794922,
@@ -691,21 +706,6 @@
       "id": "nc75485641"
     },
     {
-      "lat": 60.694,
-      "lon": -149.399,
-      "lng": -149.399,
-      "magnitude": 2.7,
-      "depth": 23.3,
-      "place": "21 km S of Sunrise, Alaska",
-      "time": "2026-12-30T09:31:21.393000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvezsb",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 112,
-      "category": "minor",
-      "id": "aka2026zvezsb"
-    },
-    {
       "lat": 51.336,
       "lon": -176.494,
       "lng": -176.494,
@@ -719,6 +719,21 @@
       "significance": 104,
       "category": "minor",
       "id": "aka2026zvftxi"
+    },
+    {
+      "lat": 51.167,
+      "lon": -175.088,
+      "lng": -175.088,
+      "magnitude": 2.6,
+      "depth": 6.7,
+      "place": "129 km SSW of Atka, Alaska",
+      "time": "2026-12-30T09:32:40.556000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvfawj",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 104,
+      "category": "minor",
+      "id": "aka2026zvfawj"
     },
     {
       "lat": 60.34,
@@ -766,6 +781,21 @@
       "id": "aka2026zvidtr"
     },
     {
+      "lat": 55.95,
+      "lon": -159.775,
+      "lng": -159.775,
+      "magnitude": 2.5,
+      "depth": 11.3,
+      "place": "19 km WNW of Ivanof Bay, Alaska",
+      "time": "2026-12-30T09:06:45.184000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zveekk",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 96,
+      "category": "minor",
+      "id": "aka2026zveekk"
+    },
+    {
       "lat": 17.9563333333333,
       "lon": -66.797,
       "lng": -66.797,
@@ -809,6 +839,21 @@
       "significance": 89,
       "category": "minor",
       "id": "aka2026zvlrde"
+    },
+    {
+      "lat": 63.142,
+      "lon": -149.468,
+      "lng": -149.468,
+      "magnitude": 2.4,
+      "depth": 79.6,
+      "place": "38 km SW of Cantwell, Alaska",
+      "time": "2026-12-30T09:13:45.054000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvekli",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 89,
+      "category": "minor",
+      "id": "aka2026zvekli"
     },
     {
       "lat": 36.8434982299805,
@@ -901,6 +946,36 @@
       "id": "aka2026zvrmux"
     },
     {
+      "lat": 57.477,
+      "lon": -154.637,
+      "lng": -154.637,
+      "magnitude": 2.3,
+      "depth": 51.3,
+      "place": "14 km SW of Karluk, Alaska",
+      "time": "2026-12-30T06:25:50.316000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuyusp",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 81,
+      "category": "minor",
+      "id": "aka2026zuyusp"
+    },
+    {
+      "lat": 51.399,
+      "lon": -175.97,
+      "lng": -175.97,
+      "magnitude": 2.3,
+      "depth": 28.9,
+      "place": "70 km SE of Adak, Alaska",
+      "time": "2026-12-30T05:33:25.480000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuxbkk",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 81,
+      "category": "minor",
+      "id": "aka2026zuxbkk"
+    },
+    {
       "lat": 60.583,
       "lon": -150.538,
       "lng": -150.538,
@@ -959,21 +1034,6 @@
       "significance": 81,
       "category": "minor",
       "id": "nc75485816"
-    },
-    {
-      "lat": 36.167,
-      "lon": -118.08567,
-      "lng": -118.08567,
-      "magnitude": 2.27,
-      "depth": 2.44,
-      "place": "15 km SSW of Olancha, CA",
-      "time": "2026-12-29T17:50:32.260000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41381951",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 79,
-      "category": "minor",
-      "id": "ci41381951"
     },
     {
       "lat": 17.952,
@@ -1051,36 +1111,6 @@
       "id": "aka2026zvmxqp"
     },
     {
-      "lat": 63.138,
-      "lon": -149.472,
-      "lng": -149.472,
-      "magnitude": 2.2,
-      "depth": 80.8,
-      "place": "38 km SW of Cantwell, Alaska",
-      "time": "2026-12-30T09:13:45.043000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvekli",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 74,
-      "category": "minor",
-      "id": "aka2026zvekli"
-    },
-    {
-      "lat": 55.928,
-      "lon": -159.786,
-      "lng": -159.786,
-      "magnitude": 2.2,
-      "depth": 12.0,
-      "place": "19 km W of Ivanof Bay, Alaska",
-      "time": "2026-12-30T09:06:44.884000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zveekk",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 74,
-      "category": "minor",
-      "id": "aka2026zveekk"
-    },
-    {
       "lat": 61.601,
       "lon": -146.381,
       "lng": -146.381,
@@ -1094,21 +1124,6 @@
       "significance": 74,
       "category": "minor",
       "id": "aka2026zvbvbf"
-    },
-    {
-      "lat": 61.479,
-      "lon": -149.9,
-      "lng": -149.9,
-      "magnitude": 2.2,
-      "depth": 62.3,
-      "place": "5 km SSE of Big Lake, Alaska",
-      "time": "2026-12-30T05:37:19.772000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuxetj",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 74,
-      "category": "minor",
-      "id": "aka2026zuxetj"
     },
     {
       "lat": 62.959,
@@ -1246,6 +1261,21 @@
       "id": "nc75485706"
     },
     {
+      "lat": 61.401,
+      "lon": -150.943,
+      "lng": -150.943,
+      "magnitude": 2.1,
+      "depth": 69.9,
+      "place": "27 km SW of Susitna, Alaska",
+      "time": "2026-12-30T18:09:13.546000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvwgsv",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 68,
+      "category": "minor",
+      "id": "aka2026zvwgsv"
+    },
+    {
       "lat": 60.386,
       "lon": -147.809,
       "lng": -147.809,
@@ -1291,13 +1321,13 @@
       "id": "aka2026zvbdyl"
     },
     {
-      "lat": 60.416,
-      "lon": -150.557,
-      "lng": -150.557,
+      "lat": 60.378,
+      "lon": -150.512,
+      "lng": -150.512,
       "magnitude": 2.1,
-      "depth": 7.8,
-      "place": "14 km SE of Funny River, Alaska",
-      "time": "2026-12-30T07:31:17.256000+00:00",
+      "depth": 19.9,
+      "place": "19 km SE of Funny River, Alaska",
+      "time": "2026-12-30T07:31:17.900000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvazmk",
       "tsunami": false,
       "felt": 0,
@@ -1321,13 +1351,28 @@
       "id": "aka2026zvasfl"
     },
     {
-      "lat": 60.572,
-      "lon": -151.105,
-      "lng": -151.105,
+      "lat": 61.301,
+      "lon": -149.79,
+      "lng": -149.79,
       "magnitude": 2.1,
-      "depth": 70.2,
+      "depth": 29.7,
+      "place": "9 km WNW of Elmendorf Air Force Base, Alaska",
+      "time": "2026-12-30T07:02:57.854000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvabab",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 68,
+      "category": "minor",
+      "id": "aka2026zvabab"
+    },
+    {
+      "lat": 60.572,
+      "lon": -151.104,
+      "lng": -151.104,
+      "magnitude": 2.1,
+      "depth": 71.0,
       "place": "4 km NNW of Ridgeway, Alaska",
-      "time": "2026-12-30T06:23:06.582000+00:00",
+      "time": "2026-12-30T06:23:06.500000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuysmv",
       "tsunami": false,
       "felt": 0,
@@ -1349,6 +1394,21 @@
       "significance": 68,
       "category": "minor",
       "id": "aka2026zuyrmc"
+    },
+    {
+      "lat": 61.473,
+      "lon": -149.9,
+      "lng": -149.9,
+      "magnitude": 2.1,
+      "depth": 59.3,
+      "place": "6 km SSE of Big Lake, Alaska",
+      "time": "2026-12-30T05:37:19.885000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuxetj",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 68,
+      "category": "minor",
+      "id": "aka2026zuxetj"
     },
     {
       "lat": 61.723,
@@ -1396,6 +1456,21 @@
       "id": "pr71542463"
     },
     {
+      "lat": 62.949,
+      "lon": -150.462,
+      "lng": -150.462,
+      "magnitude": 2.0,
+      "depth": 102.8,
+      "place": "52 km NNE of Petersville, Alaska",
+      "time": "2026-12-30T17:25:13.499000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvuuoq",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 62,
+      "category": "minor",
+      "id": "aka2026zvuuoq"
+    },
+    {
       "lat": 59.859,
       "lon": -140.907,
       "lng": -140.907,
@@ -1409,6 +1484,36 @@
       "significance": 62,
       "category": "minor",
       "id": "aka2026zvihap"
+    },
+    {
+      "lat": 58.119,
+      "lon": -156.354,
+      "lng": -156.354,
+      "magnitude": 2.0,
+      "depth": 18.6,
+      "place": "61 km E of Egegik, Alaska",
+      "time": "2026-12-30T08:11:33.827000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvcikp",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 62,
+      "category": "minor",
+      "id": "aka2026zvcikp"
+    },
+    {
+      "lat": 60.528,
+      "lon": -141.237,
+      "lng": -141.237,
+      "magnitude": 2.0,
+      "depth": 12.2,
+      "place": "135 km SE of McCarthy, Alaska",
+      "time": "2026-12-30T06:33:06.724000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzbdt",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 62,
+      "category": "minor",
+      "id": "aka2026zuzbdt"
     },
     {
       "lat": 62.019,
@@ -1576,6 +1681,21 @@
       "id": "nm60629791"
     },
     {
+      "lat": 61.876,
+      "lon": -150.306,
+      "lng": -150.306,
+      "magnitude": 1.9,
+      "depth": 12.5,
+      "place": "20 km NW of Willow, Alaska",
+      "time": "2026-12-30T17:38:13.988000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvvfvy",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "aka2026zvvfvy"
+    },
+    {
       "lat": 57.421,
       "lon": -155.874,
       "lng": -155.874,
@@ -1589,6 +1709,21 @@
       "significance": 56,
       "category": "minor",
       "id": "aka2026zvlial"
+    },
+    {
+      "lat": 62.202,
+      "lon": -150.014,
+      "lng": -150.014,
+      "magnitude": 1.9,
+      "depth": 21.7,
+      "place": "9 km WNW of Susitna North, Alaska",
+      "time": "2026-12-30T08:27:07.930000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvcvzd",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "aka2026zvcvzd"
     },
     {
       "lat": 61.275,
@@ -1621,6 +1756,21 @@
       "id": "aka2026zuzclz"
     },
     {
+      "lat": 60.934,
+      "lon": -150.606,
+      "lng": -150.606,
+      "magnitude": 1.9,
+      "depth": 56.0,
+      "place": "4 km ENE of Point Possession, Alaska",
+      "time": "2026-12-30T05:48:46.742000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuxosi",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "aka2026zuxosi"
+    },
+    {
       "lat": 62.881,
       "lon": -151.634,
       "lng": -151.634,
@@ -1649,21 +1799,6 @@
       "significance": 56,
       "category": "minor",
       "id": "aka2026zuhkeu"
-    },
-    {
-      "lat": 62.548,
-      "lon": -150.811,
-      "lng": -150.811,
-      "magnitude": 1.9,
-      "depth": 79.1,
-      "place": "6 km NNW of Petersville, Alaska",
-      "time": "2026-12-29T17:31:53.486000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztyzui",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 56,
-      "category": "minor",
-      "id": "aka2026ztyzui"
     },
     {
       "lat": 33.98467,
@@ -1709,6 +1844,21 @@
       "significance": 54,
       "category": "minor",
       "id": "hv75091722"
+    },
+    {
+      "lat": 37.4698333740234,
+      "lon": -118.842163085938,
+      "lng": -118.842163085938,
+      "magnitude": 1.87,
+      "depth": 14.0200004577637,
+      "place": "18 km SW of Toms Place, CA",
+      "time": "2026-12-30T17:49:30.090000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485881",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 54,
+      "category": "minor",
+      "id": "nc75485881"
     },
     {
       "lat": 18.9178333282471,
@@ -1844,36 +1994,6 @@
       "significance": 50,
       "category": "minor",
       "id": "aka2026zvoorz"
-    },
-    {
-      "lat": 61.302,
-      "lon": -149.785,
-      "lng": -149.785,
-      "magnitude": 1.8,
-      "depth": 27.1,
-      "place": "9 km WNW of Elmendorf Air Force Base, Alaska",
-      "time": "2026-12-30T07:02:57.491000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvabab",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 50,
-      "category": "minor",
-      "id": "aka2026zvabab"
-    },
-    {
-      "lat": 60.502,
-      "lon": -141.257,
-      "lng": -141.257,
-      "magnitude": 1.8,
-      "depth": 12.2,
-      "place": "136 km NW of Yakutat, Alaska",
-      "time": "2026-12-30T06:33:06.433000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuzbdt",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 50,
-      "category": "minor",
-      "id": "aka2026zuzbdt"
     },
     {
       "lat": 61.575,
@@ -2026,19 +2146,34 @@
       "id": "hv75091377"
     },
     {
-      "lat": 56.899,
-      "lon": -157.684,
-      "lng": -157.684,
-      "magnitude": 1.7,
-      "depth": 5.0,
-      "place": "70 km SSW of Ugashik, Alaska",
-      "time": "2026-12-29T17:35:03.926000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztzcnl",
+      "lat": 36.2108333333333,
+      "lon": -89.499,
+      "lng": -89.499,
+      "magnitude": 1.65,
+      "depth": 4.95,
+      "place": "5 km S of Ridgely, Tennessee",
+      "time": "2026-12-29T20:21:01.530000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629781",
       "tsunami": false,
       "felt": 0,
-      "significance": 44,
+      "significance": 42,
       "category": "minor",
-      "id": "aka2026ztzcnl"
+      "id": "nm60629781"
+    },
+    {
+      "lat": 39.7503,
+      "lon": -120.1679,
+      "lng": -120.1679,
+      "magnitude": 1.63,
+      "depth": 7.3386,
+      "place": "6 km SSW of Chilcoot-Vinton, California",
+      "time": "2026-12-30T03:09:15.348000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nn00928703",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 41,
+      "category": "minor",
+      "id": "nn00928703"
     },
     {
       "lat": 33.53117,
@@ -2101,21 +2236,6 @@
       "id": "nc75485536"
     },
     {
-      "lat": 63.544,
-      "lon": -147.343,
-      "lng": -147.343,
-      "magnitude": 1.6,
-      "depth": 6.8,
-      "place": "80 km ESE of Denali Park, Alaska",
-      "time": "2026-12-29T17:08:50.751000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztyfuz",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 39,
-      "category": "minor",
-      "id": "aka2026ztyfuz"
-    },
-    {
       "lat": 41.5783333333333,
       "lon": -112.408166666667,
       "lng": -112.408166666667,
@@ -2146,6 +2266,21 @@
       "id": "ok2026zogj"
     },
     {
+      "lat": 36.2001666666667,
+      "lon": -89.4631666666667,
+      "lng": -89.4631666666667,
+      "magnitude": 1.55,
+      "depth": 9.53,
+      "place": "7 km SSE of Ridgely, Tennessee",
+      "time": "2026-12-30T14:20:05.700000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629801",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 37,
+      "category": "minor",
+      "id": "nm60629801"
+    },
+    {
       "lat": 38.8273315429688,
       "lon": -122.853332519531,
       "lng": -122.853332519531,
@@ -2159,6 +2294,36 @@
       "significance": 36,
       "category": "minor",
       "id": "nc75485606"
+    },
+    {
+      "lat": 64.677,
+      "lon": -147.629,
+      "lng": -147.629,
+      "magnitude": 1.5,
+      "depth": 11.3,
+      "place": "14 km SSW of Badger, Alaska",
+      "time": "2026-12-30T08:38:47.142000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvdgcy",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 35,
+      "category": "minor",
+      "id": "aka2026zvdgcy"
+    },
+    {
+      "lat": 60.014,
+      "lon": -152.703,
+      "lng": -152.703,
+      "magnitude": 1.5,
+      "depth": 102.2,
+      "place": "54 km W of Happy Valley, Alaska",
+      "time": "2026-12-30T08:29:29.157000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvcybe",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 35,
+      "category": "minor",
+      "id": "aka2026zvcybe"
     },
     {
       "lat": 34.1685,
@@ -2191,13 +2356,13 @@
       "id": "aka2026zvjnnz"
     },
     {
-      "lat": 65.358,
-      "lon": -148.061,
-      "lng": -148.061,
+      "lat": 65.391,
+      "lon": -148.097,
+      "lng": -148.097,
       "magnitude": 1.4,
-      "depth": 5.0,
-      "place": "29 km SE of Livengood, Alaska",
-      "time": "2026-12-30T04:50:54.046000+00:00",
+      "depth": 3.3,
+      "place": "25 km SE of Livengood, Alaska",
+      "time": "2026-12-30T04:50:53.346000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuvqnk",
       "tsunami": false,
       "felt": 0,
@@ -2234,6 +2399,21 @@
       "significance": 29,
       "category": "minor",
       "id": "nc75485681"
+    },
+    {
+      "lat": 36.2043333333333,
+      "lon": -89.461,
+      "lng": -89.461,
+      "magnitude": 1.34,
+      "depth": 9.46,
+      "place": "6 km SSE of Ridgely, Tennessee",
+      "time": "2026-12-30T14:21:55.180000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60506793",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 28,
+      "category": "minor",
+      "id": "nm60506793"
     },
     {
       "lat": 34.14533,
@@ -2311,6 +2491,21 @@
       "id": "nc75485566"
     },
     {
+      "lat": 38.8338317871094,
+      "lon": -122.818000793457,
+      "lng": -122.818000793457,
+      "magnitude": 1.29,
+      "depth": 1.58000004291534,
+      "place": "8 km NW of The Geysers, CA",
+      "time": "2026-12-30T18:03:54.560000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485886",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 26,
+      "category": "minor",
+      "id": "nc75485886"
+    },
+    {
       "lat": 38.8484992980957,
       "lon": -122.815170288086,
       "lng": -122.815170288086,
@@ -2341,6 +2536,21 @@
       "id": "nc75485646"
     },
     {
+      "lat": 33.95033,
+      "lon": -117.18483,
+      "lng": -117.18483,
+      "magnitude": 1.22,
+      "depth": 15.14,
+      "place": "5 km ENE of Moreno Valley, CA",
+      "time": "2026-12-30T17:21:32.780000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382255",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 23,
+      "category": "minor",
+      "id": "ci41382255"
+    },
+    {
       "lat": 38.7776679992676,
       "lon": -122.748336791992,
       "lng": -122.748336791992,
@@ -2354,21 +2564,6 @@
       "significance": 23,
       "category": "minor",
       "id": "nc75485626"
-    },
-    {
-      "lat": 46.3275,
-      "lon": -111.621,
-      "lng": -111.621,
-      "magnitude": 1.22,
-      "depth": -2.0,
-      "place": "7 km SSW of The Silos, Montana",
-      "time": "2026-12-29T18:03:39.820000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/mb90222578",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 23,
-      "category": "minor",
-      "id": "mb90222578"
     },
     {
       "lat": 38.8484992980957,
@@ -2431,6 +2626,21 @@
       "id": "ci41382071"
     },
     {
+      "lat": 61.346,
+      "lon": -151.925,
+      "lng": -151.925,
+      "magnitude": 1.1,
+      "depth": 17.9,
+      "place": "50 km WNW of Beluga, Alaska",
+      "time": "2026-12-30T08:00:40.882000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvbzce",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 19,
+      "category": "minor",
+      "id": "aka2026zvbzce"
+    },
+    {
       "lat": 38.8349990844727,
       "lon": -122.793830871582,
       "lng": -122.793830871582,
@@ -2446,28 +2656,13 @@
       "id": "nc75485711"
     },
     {
-      "lat": 38.8196678161621,
-      "lon": -122.822830200195,
-      "lng": -122.822830200195,
-      "magnitude": 1.1,
-      "depth": 1.95000004768372,
-      "place": "7 km NW of The Geysers, CA",
-      "time": "2026-12-29T17:01:24.160000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485501",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 19,
-      "category": "minor",
-      "id": "nc75485501"
-    },
-    {
-      "lat": 33.71167,
-      "lon": -116.75183,
-      "lng": -116.75183,
+      "lat": 33.71483,
+      "lon": -116.74867,
+      "lng": -116.74867,
       "magnitude": 1.08,
-      "depth": 15.14,
+      "depth": 16.02,
       "place": "4 km SW of Idyllwild, CA",
-      "time": "2026-12-30T15:38:56.740000+00:00",
+      "time": "2026-12-30T15:38:56.620000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382239",
       "tsunami": false,
       "felt": 0,
@@ -2564,51 +2759,6 @@
       "significance": 15,
       "category": "minor",
       "id": "nc75485801"
-    },
-    {
-      "lat": 64.68,
-      "lon": -147.631,
-      "lng": -147.631,
-      "magnitude": 1.0,
-      "depth": 12.8,
-      "place": "14 km SSW of Badger, Alaska",
-      "time": "2026-12-30T08:38:47.125000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvdgcy",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 15,
-      "category": "minor",
-      "id": "aka2026zvdgcy"
-    },
-    {
-      "lat": 61.353,
-      "lon": -151.892,
-      "lng": -151.892,
-      "magnitude": 1.0,
-      "depth": 20.2,
-      "place": "49 km WNW of Beluga, Alaska",
-      "time": "2026-12-30T08:00:40.596000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvbzce",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 15,
-      "category": "minor",
-      "id": "aka2026zvbzce"
-    },
-    {
-      "lat": 58.242,
-      "lon": -155.135,
-      "lng": -155.135,
-      "magnitude": 1.0,
-      "depth": 5.0,
-      "place": "85 km NNW of Karluk, Alaska",
-      "time": "2026-12-29T17:28:40.144000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztywzf",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 15,
-      "category": "minor",
-      "id": "aka2026ztywzf"
     },
     {
       "lat": 34.00283,
@@ -2731,6 +2881,21 @@
       "id": "ci41382007"
     },
     {
+      "lat": 61.325,
+      "lon": -152.222,
+      "lng": -152.222,
+      "magnitude": 0.8,
+      "depth": 4.6,
+      "place": "64 km WNW of Beluga, Alaska",
+      "time": "2026-12-30T17:01:40.435000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zvuadw",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 10,
+      "category": "minor",
+      "id": "aka2026zvuadw"
+    },
+    {
       "lat": 38.8494987487793,
       "lon": -122.845169067383,
       "lng": -122.845169067383,
@@ -2804,36 +2969,6 @@
       "significance": 8,
       "category": "minor",
       "id": "nc75485676"
-    },
-    {
-      "lat": 60.472,
-      "lon": -152.783,
-      "lng": -152.783,
-      "magnitude": 0.7,
-      "depth": 9.4,
-      "place": "77 km NW of Ninilchik, Alaska",
-      "time": "2026-12-30T05:33:54.740000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zuxbvp",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 8,
-      "category": "minor",
-      "id": "aka2026zuxbvp"
-    },
-    {
-      "lat": 58.277,
-      "lon": -155.062,
-      "lng": -155.062,
-      "magnitude": 0.7,
-      "depth": 5.0,
-      "place": "86 km NNW of Karluk, Alaska",
-      "time": "2026-12-29T16:58:47.507000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026ztxwzz",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 8,
-      "category": "minor",
-      "id": "aka2026ztxwzz"
     },
     {
       "lat": 33.4545,
@@ -2911,21 +3046,6 @@
       "id": "nc75485741"
     },
     {
-      "lat": 44.7716666666667,
-      "lon": -111.2255,
-      "lng": -111.2255,
-      "magnitude": 0.13,
-      "depth": 5.44,
-      "place": "2 km W of Hebgen Lake Estates, Montana",
-      "time": "2026-12-29T17:00:53.460000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/mb90222563",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 0,
-      "category": "minor",
-      "id": "mb90222563"
-    },
-    {
       "lat": 44.6051666666667,
       "lon": -111.133666666667,
       "lng": -111.133666666667,
@@ -2956,8 +3076,8 @@
       "id": "mb90222658"
     }
   ],
-  "count": 197,
+  "count": 205,
   "max_magnitude": 7.1,
-  "significant_count": 19,
-  "generated_at": "2026-12-30T16:56:53.127583+00:00"
+  "significant_count": 16,
+  "generated_at": "2026-12-30T18:21:23.239437+00:00"
 }

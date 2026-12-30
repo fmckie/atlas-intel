@@ -15,7 +15,7 @@ echo "✓ Build successful"
 
 echo "=== 3. Check all required files exist ==="
 # Check public assets
-for f in public/textures/earth-topo.jpg public/textures/earth-water.png public/textures/night-sky.png public/countries.geojson; do
+for f in public/textures/earth-day.jpg public/textures/earth-night.jpg public/textures/clouds.jpg public/textures/night-sky.png public/countries.geojson; do
   if [ -f "$f" ]; then echo "  ✓ $f"; else echo "  ✗ MISSING: $f"; fi
 done
 

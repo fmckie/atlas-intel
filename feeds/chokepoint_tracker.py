@@ -109,6 +109,8 @@ def assess(ships: Series, articles: Series | None) -> dict[str, Any]:
     now, last_year = mean(v for _, v in ships[-WEEK:]), mean(year) if year else None
     out: dict[str, Any] = {"as_of": ships[-1][0], "ships_week": round(now, 1),
                            "ships_year_ago": round(last_year, 1) if last_year else None,
+                           "weekly": [[ships[i][0], round(mean(v for _, v in ships[i - WEEK + 1 : i + 1]), 1)]
+                                      for i in range(len(ships) - 1, WEEK - 2, -WEEK)][::-1],
                            "drop": None, "news": None}
     drops = find_drops(ships)
     if drops and (today - date.fromisoformat(drops[-1]["end"])).days <= JOIN_DAYS:

@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
@@ -148,7 +149,7 @@ async def auth_middleware(request: Request, call_next):
         return await call_next(request)
     
     # Data endpoints: allow from authenticated sessions OR local Vite dev server
-    if path.startswith("/data/") or path.startswith("/api/data/"):
+    if path.startswith(("/data/", "/api/data/", "/api/intel/", "/api/tiles/")):
         # Always allow if user has a valid JWT cookie
         token = request.cookies.get(COOKIE_NAME)
         if token and verify_token(token):
@@ -620,6 +621,128 @@ _WORLDMONITOR_FILES = {
     "trade_routes": {"status": "NO DATA", "routes": []},
     "nuclear_sites": {"status": "NO DATA", "sites": []},
 }
+
+# ---------------------------------------------------------------------------
+# Target files: look up one object in its public source when it is clicked
+# ---------------------------------------------------------------------------
+
+_INTEL_CACHE: dict[str, tuple[float, dict]] = {}
+
+
+async def _lookup(client, url: str, params: dict | None = None) -> dict | None:
+    try:
+        resp = await client.get(url, params=params)
+        return resp.json() if resp.status_code == 200 else None
+    except Exception:
+        return None  # a missing detail is shown as missing, never filled in
+
+
+def _km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    from math import asin, cos, radians, sin, sqrt
+    la1, lo1, la2, lo2 = map(radians, (*a, *b))
+    return 12742 * asin(sqrt(sin((la2 - la1) / 2) ** 2 + cos(la1) * cos(la2) * sin((lo2 - lo1) / 2) ** 2))
+
+
+def route_fits(route: dict | None, path: list) -> bool:
+    """A flight number's usual route can be wrong on the day, so check it against where the aircraft has been."""
+    try:
+        start, end = ((route[k]["latitude"], route[k]["longitude"]) for k in ("origin", "destination"))
+    except (KeyError, TypeError):
+        return False
+    direct = _km(start, end)
+    if not path or direct < 50:
+        return False
+    first, now = tuple(path[0][:2]), tuple(path[-1][:2])
+    detour = _km(start, now) + _km(now, end) - direct
+    left_from_origin = _km(start, first) < 120 or path[0][2] > 3000  # tracking can begin mid-flight
+    return left_from_origin and detour < max(150, 0.15 * direct)
+
+
+@app.get("/api/intel/flight/{icao24}")
+async def intel_flight(icao24: str, callsign: str = ""):
+    """Path flown so far (OpenSky), and the airline, route and aircraft type (adsbdb)."""
+    import asyncio
+    import httpx
+    if not re.fullmatch(r"[0-9a-f]{6}", icao24) or not re.fullmatch(r"[A-Z0-9]{0,8}", callsign):
+        raise HTTPException(400)
+    key = f"flight:{icao24}:{callsign}"
+    if key in _INTEL_CACHE and time.time() - _INTEL_CACHE[key][0] < 300:
+        return _INTEL_CACHE[key][1]
+    async with httpx.AsyncClient(timeout=12) as client:
+        track, plane, route = await asyncio.gather(
+            _lookup(client, "https://opensky-network.org/api/tracks/all", {"icao24": icao24, "time": 0}),
+            _lookup(client, f"https://api.adsbdb.com/v0/aircraft/{icao24}"),
+            _lookup(client, f"https://api.adsbdb.com/v0/callsign/{callsign}") if callsign else asyncio.sleep(0))
+    unwrap = lambda d, k: d["response"].get(k) if d and isinstance(d.get("response"), dict) else None
+    out = {"path": [[p[1], p[2], p[3] or 0] for p in (track or {}).get("path") or [] if p[1] is not None],
+           "started": (track or {}).get("startTime"),
+           "aircraft": unwrap(plane, "aircraft"), "route": unwrap(route, "flightroute")}
+    if not route_fits(out["route"], out["path"]):
+        out["route"] = None
+    _INTEL_CACHE[key] = (time.time(), out)
+    return out
+
+
+@app.get("/api/intel/quake/{event_id}")
+async def intel_quake(event_id: str):
+    """Shaking map, alert level and public reports for one earthquake (USGS)."""
+    import httpx
+    if not re.fullmatch(r"[a-z0-9]{4,24}", event_id):
+        raise HTTPException(400)
+    key = f"quake:{event_id}"
+    if key in _INTEL_CACHE and time.time() - _INTEL_CACHE[key][0] < 300:
+        return _INTEL_CACHE[key][1]
+    async with httpx.AsyncClient(timeout=15) as client:
+        data = await _lookup(client, "https://earthquake.usgs.gov/fdsnws/event/1/query", {"eventid": event_id, "format": "geojson"})
+    props = (data or {}).get("properties", {})
+    shake = (props.get("products", {}).get("shakemap") or [{}])[0].get("contents", {})
+    out = {"shakemap": shake.get("download/intensity.jpg", {}).get("url"), "alert": props.get("alert"),
+           "felt": props.get("felt"), "mmi": props.get("mmi"), "status": props.get("status"), "url": props.get("url")}
+    _INTEL_CACHE[key] = (time.time(), out)
+    return out
+
+
+# Close-up imagery, fetched once and kept on disk
+_TILES = {
+    "satellite": ("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg", 14, "image/jpeg"),
+    "lights": ("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/"
+               "GoogleMapsCompatible_Level8/{z}/{y}/{x}.png", 8, "image/png"),
+}
+_TILE_DIR = DASHBOARD_DIR / ".tile_cache"
+_tile_client = None
+_tile_queue = None  # a few requests at a time: the imagery is a free public service
+
+
+@app.get("/api/tiles/{layer}/{z}/{x}/{y}")
+async def map_tile(layer: str, z: int, x: int, y: int):
+    global _tile_client, _tile_queue
+    import asyncio
+    import httpx
+    if layer not in _TILES or not 0 <= z <= _TILES[layer][1] or not (0 <= x < 2 ** z and 0 <= y < 2 ** z):
+        raise HTTPException(404)
+    url, _, media = _TILES[layer]
+    path = _TILE_DIR / layer / f"{z}-{x}-{y}"
+    if not path.exists():
+        _tile_client = _tile_client or httpx.AsyncClient(
+            timeout=20, headers={"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"})
+        _tile_queue = _tile_queue or asyncio.Semaphore(12)
+        async with _tile_queue:
+            for attempt in range(4):
+                if path.exists():
+                    break
+                try:
+                    resp = await _tile_client.get(url.format(z=z, x=x, y=y))
+                    if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("image/"):
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(resp.content)
+                        break
+                except httpx.HTTPError:
+                    pass
+                await asyncio.sleep(0.6 * 2 ** attempt)
+            else:
+                raise HTTPException(502)
+    return FileResponse(path, media_type=media, headers={"Cache-Control": "max-age=604800"})
+
 
 @app.get("/api/webcam/{webcam_id}/refresh")
 async def api_webcam_refresh(webcam_id: int):

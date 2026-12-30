@@ -9,3 +9,18 @@ Atlas Intel's web app is modelled on [WorldMonitor](https://github.com/koala73/w
 - **Design:** the panel layout and the idea of a country instability index. Atlas Intel uses its own scoring for the index.
 
 Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE](LICENSE). WorldMonitor isn't involved in this project and doesn't endorse it.
+
+## Data and imagery
+
+| What | Source | Terms |
+| :-- | :-- | :-- |
+| Close-up satellite imagery | [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017) | CC BY 4.0 |
+| Day and night globe, city lights, fire images | NASA Worldview, GIBS and FIRMS | Open data |
+| Clouds | [live-cloud-maps](https://github.com/matteason/live-cloud-maps) by Matt Eason, from EUMETSAT data | CC0, EUMETSAT attribution |
+| Ships in the Baltic | [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/marine-traffic/) | CC BY 4.0 |
+| Aircraft positions and paths | [OpenSky Network](https://opensky-network.org) | Non-commercial use |
+| Airline, route and aircraft type | [adsbdb](https://www.adsbdb.com) | Free public service |
+| Earthquakes and shaking maps | US Geological Survey | Public domain |
+| Ships through key routes | IMF PortWatch | Free public data |
+
+The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

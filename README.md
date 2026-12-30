@@ -1,10 +1,24 @@
 # Atlas Intel: a geospatial analyser for world events
 
-<img src="assets/atlas-intel.webp" width="100%" alt="The Atlas Intel app. A globe centred on the Middle East shows aircraft in yellow and fires in orange. A panel on the left lists ships a day through six key routes compared with last year. The Strait of Hormuz has 2 a day, down from 60. The Bosporus has 48, down from 81. Bab el-Mandeb, Malacca, Panama and Suez are marked normal.">
+<img src="assets/atlas-intel.webp" width="100%" alt="A walkthrough of the Atlas Intel app. Clicking an aircraft on the globe flies down to it and opens a file with its airline, route, height and speed. The walkthrough then visits a cargo ship in the Baltic, a fire in Australia, an earthquake in Argentina and the Strait of Hormuz, where ships a day have fallen from 60 a year ago to 2.">
 
 **Atlas Intel puts data on ships, aircraft, earthquakes, fires and news onto one globe. It's built to spot when separate sources point to the same event.**
 
 When something big happens, the signs show up in different places. Ships stop using a route, news coverage jumps, flights change course. Each source only shows part of it, so I'm bringing them together.
+
+## Click anything
+
+Every object on the globe opens a file with what the public sources say about it:
+
+| Click | What you see |
+| :-- | :-- |
+| **Aircraft** | Airline, aircraft type, height, speed and the path it has flown. The route appears only if it fits where the aircraft has been |
+| **Ship** | Name, flag, destination, speed, size and arrival time |
+| **Fire** | Heat output, and a satellite picture of the area from that day |
+| **Earthquake** | Strength, depth, and the official shaking map if there is one |
+| **Shipping route** | Ships a day now and a year ago, with a chart of the weeks between |
+
+**Start walkthrough** visits one real example of each. The globe shows day and night as they are right now, with recent cloud cover, and switches to satellite imagery as you get closer.
 
 ## What it can spot
 
@@ -25,9 +39,10 @@ It flagged 23 drops in total. They aren't all major events, because traffic also
 | Data | Source | How fresh |
 | :-- | :-- | :-- |
 | Ships through key routes | IMF PortWatch | Daily counts, published weekly |
+| Ships | Fintraffic, northern Baltic Sea only | Last hour |
 | Aircraft | OpenSky Network | Positions at the last refresh |
 | Earthquakes | US Geological Survey | Last 24 hours |
-| Fires | NASA FIRMS | Last 24 hours |
+| Fires | NASA FIRMS, strongest 2,000 | Last 24 hours |
 | News | BBC, Al Jazeera, NPR and France 24 | Latest headlines |
 | Botnet servers | abuse.ch | Current list |
 
@@ -59,7 +74,7 @@ bash scripts/refresh.sh    # fetch the latest data, up to five minutes
 bash scripts/dev.sh        # then open http://localhost:5173
 ```
 
-The main files are [the shipping check](feeds/chokepoint_tracker.py) and [its tests](tests/test_chokepoints.py), [the other sources](feeds) and [the web app](src).
+The main files are [the shipping check](feeds/chokepoint_tracker.py) and [its tests](tests/test_chokepoints.py), [the other sources](feeds) and [the globe](src/globe).
 
 ## Credits
 

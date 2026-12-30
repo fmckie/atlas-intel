@@ -6,9 +6,13 @@
 import '@/styles/main.css';
 import '@/styles/panels.css';
 import '@/styles/map.css';
+import '@/styles/target.css';
 import { App } from '@/App';
 
 // Import all panels
+import { FeedsPanel } from '@/components/FeedsPanel';
+import { TargetFile } from '@/components/TargetFile';
+import { Tour } from '@/tour';
 import { ChokepointPanel } from '@/components/ChokepointPanel';
 import { CIIPanel } from '@/components/CIIPanel';
 import { NewsPanel } from '@/components/NewsPanel';
@@ -451,6 +455,27 @@ async function init(): Promise<void> {
   // -------------------------------------------------------------------------
   // DOM event listeners
   // -------------------------------------------------------------------------
+
+  // Target files: click anything on the map to open one
+  const stage = document.querySelector<HTMLElement>('.map-container')!;
+  const credit = document.createElement('div');
+  credit.className = 'imagery-credit';
+  credit.textContent = 'Imagery: NASA. Close up: Sentinel-2 cloudless 2016, s2maps.eu by EOX (modified Copernicus Sentinel data 2016 & 2017)';
+  stage.append(credit);
+  const file = new TargetFile(stage, (path) => mapContainer.getGlobe()?.drawPath(path), () => mapContainer.getGlobe()?.closeTarget());
+  const openFile = (marker: MapMarker) => {
+    mapContainer.getGlobe()?.openTarget(marker);
+    void file.open(marker);
+  };
+  const feeds: FeedsPanel = new FeedsPanel(stage, (id) => mapContainer.isLayerOn(id), (id) => mapContainer.toggleLayer(id), () => void tour.start());
+  const tour: Tour = new Tour(mapContainer, feeds, openFile, () => file.close(),
+    () => (file.isOpen ? mapContainer.getGlobe()?.getTargetKind() ?? null : null));
+  Object.assign((window as unknown as { __atlas: object }).__atlas, { tour, openFile, file, feeds });
+  window.addEventListener('atlas:marker-click', ((e: CustomEvent<MapMarker>) => {
+    tour.stop();
+    openFile(e.detail);
+  }) as EventListener);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tour.stop(); });
 
   // Fly to a place picked in a panel
   window.addEventListener('atlas:fly-to', ((e: CustomEvent) => {

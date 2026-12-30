@@ -107,29 +107,43 @@ MILITARY_CALLSIGN_PREFIXES = {
     "JAKE",              # Training
 }
 
-# Military ICAO24 hex ranges (examples - not comprehensive)
-# Format: (start_hex, end_hex, country)
+# Address blocks reserved for military aircraft, as published in readsb (GPL-3.0):
+# https://github.com/wiedehopf/readsb. Whole-country blocks would flag ordinary airliners.
 MILITARY_ICAO24_RANGES = [
-    # United States (AE prefix)
-    ("ae0000", "afffff", "United States"),
-    
-    # United Kingdom (43c000-43dfff)
-    ("43c000", "43dfff", "United Kingdom"),
-    
-    # Russia (150000-1fffff)
-    ("150000", "1fffff", "Russia"),
-    
-    # China (780000-7fffff)
-    ("780000", "7fffff", "China"),
-    
-    # India (800000-83ffff)
-    ("800000", "83ffff", "India"),
-    
-    # France (380000-3bffff)
-    ("380000", "3bffff", "France"),
-    
-    # Germany (3c0000-3fffff)
-    ("3c0000", "3fffff", "Germany"),
+    ("adf7c8", "afffff", "United States"),
+    ("010070", "01008f", "Egypt"),
+    ("0a4000", "0a4fff", "Algeria"),
+    ("33ff00", "33ffff", "Italy"),
+    ("350000", "37ffff", "Spain"),
+    ("3aa000", "3affff", "France"),
+    ("3b7000", "3bffff", "France"),
+    ("3ea000", "3ebfff", "Germany"),
+    ("3f4000", "3fbfff", "Germany"),
+    ("400000", "40003f", "United Kingdom"),
+    ("43c000", "43cfff", "United Kingdom"),
+    ("444000", "446fff", "Austria"),
+    ("44f000", "44ffff", "Belgium"),
+    ("457000", "457fff", "Bulgaria"),
+    ("45f400", "45f4ff", "Denmark"),
+    ("468000", "4683ff", "Greece"),
+    ("473c00", "473c0f", "Hungary"),
+    ("478100", "4781ff", "Norway"),
+    ("480000", "480fff", "Netherlands"),
+    ("48d800", "48d87f", "Poland"),
+    ("497c00", "497cff", "Portugal"),
+    ("498420", "49842f", "Czech Republic"),
+    ("4b7000", "4b7fff", "Switzerland"),
+    ("4b8200", "4b82ff", "Turkey"),
+    ("506f32", "506fff", "Slovenia"),
+    ("70c070", "70c07f", "Oman"),
+    ("710258", "71028f", "Saudi Arabia"),
+    ("710380", "71039f", "Saudi Arabia"),
+    ("738a00", "738aff", "Israel"),
+    ("7cf800", "7cfaff", "Australia"),
+    ("800200", "8002ff", "India"),
+    ("c20000", "c3ffff", "Canada"),
+    ("e40000", "e41fff", "Brazil"),
+    ("e80600", "e806ff", "Chile"),
 ]
 
 # Known military aircraft types by ICAO type code
@@ -237,7 +251,8 @@ class AircraftTracker:
             
             # Check for military prefixes
             for prefix in MILITARY_CALLSIGN_PREFIXES:
-                if callsign_upper.startswith(prefix):
+                # A military callsign is the word then a number, so AIRFR or REDWOOD don't count
+                if callsign_upper.startswith(prefix) and callsign_upper[len(prefix):len(prefix) + 1].isdigit():
                     # Try to identify aircraft type
                     aircraft_type = None
                     for type_code, type_name in MILITARY_AIRCRAFT_TYPES.items():

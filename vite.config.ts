@@ -15,6 +15,14 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/data/, '/data'),
       },
+      '/api/tiles': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/api/intel': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
       '/api/webcam': {
         target: 'http://localhost:8000',
         changeOrigin: true,

@@ -11,9 +11,8 @@ import type {
   TimeRange,
   RegionName,
   LayerCategory,
-  MarkerKind,
 } from '@/types/index';
-import { h, timeAgo } from '@/utils/dom-utils';
+import { h } from '@/utils/dom-utils';
 import { GlobeMap } from '@/components/GlobeMap';
 import { FlatMap } from '@/components/FlatMap';
 import { MAP_LAYERS, DEFAULT_ENABLED_LAYERS } from '@/config/map-layer-definitions';
@@ -132,30 +131,6 @@ const CATEGORY_ORDER: { key: LayerCategory; label: string }[] = [
   { key: 'space',          label: 'Space' },
 ];
 
-// ---------------------------------------------------------------------------
-// Marker kind → human-readable label
-// ---------------------------------------------------------------------------
-
-const KIND_LABELS: Record<MarkerKind, string> = {
-  vessel:         'Vessel',
-  flight:         'Flight',
-  earthquake:     'Earthquake',
-  fire:           'Fire',
-  cyber:          'Cyber Event',
-  protest:        'Protest',
-  radiation:      'Radiation',
-  base:           'Military Base',
-  nuclear:        'Nuclear Site',
-  webcam:         'Webcam',
-  infrastructure: 'Infrastructure',
-  'gps-jam':      'GPS Jamming',
-  satellite:      'Satellite',
-  chokepoint:     'Chokepoint',
-  cable:          'Subsea Cable',
-  pipeline:       'Pipeline',
-  'trade-route':  'Trade Route',
-};
-
 // ============================================================================
 // MapContainer class
 // ============================================================================
@@ -172,9 +147,7 @@ export class MapContainer {
   private layerSidebarOpen = false;
   private timeRange: TimeRange = '24h';
   private activeRegion: RegionName = 'global';
-  private activePopup: HTMLElement | null = null;
   private coordsOverlay: HTMLElement | null = null;
-  private markerClickHandler: ((e: Event) => void) | null = null;
   private countryClickHandler: ((e: Event) => void) | null = null;
 
   // Button references for active-state management
@@ -373,14 +346,6 @@ export class MapContainer {
   // =========================================================================
 
   private setupEventListeners(): void {
-    // ── Marker click → inspect popup ─────────────────────────────────────
-    this.markerClickHandler = (e: Event) => {
-      const marker = (e as CustomEvent<MapMarker>).detail;
-      if (!marker) return;
-      this.showMarkerPopup(marker);
-    };
-    window.addEventListener('atlas:marker-click', this.markerClickHandler);
-
     // ── Country click → dispatch atlas:country-click ─────────────────────
     // The FlatMap's MapLibre instance fires click events on the map.
     // We listen for them and resolve country from the click position.
@@ -399,13 +364,6 @@ export class MapContainer {
     // ── Track mouse/camera position for coordinates overlay ──────────────
     this.container.addEventListener('mousemove', (e: MouseEvent) => {
       this.updateCoordsFromMouse(e);
-    });
-
-    // ── Close popup on Escape ────────────────────────────────────────────
-    window.addEventListener('keydown', (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        this.closePopup();
-      }
     });
   }
 
@@ -561,9 +519,6 @@ export class MapContainer {
 
     this.updateMarkers();
 
-    // Close any open popup on engine switch
-    this.closePopup();
-
     window.dispatchEvent(
       new CustomEvent('atlas:engine-changed', { detail: engine }),
     );
@@ -639,6 +594,15 @@ export class MapContainer {
         detail: { layerId, enabled: this.enabledLayers.has(layerId) },
       }),
     );
+  }
+
+  /** Everything loaded, before layer and time filters */
+  getMarkers(): MapMarker[] {
+    return this.markers;
+  }
+
+  isLayerOn(layerId: string): boolean {
+    return this.enabledLayers.has(layerId);
   }
 
   /** Get enabled layer IDs */
@@ -731,97 +695,6 @@ export class MapContainer {
   }
 
   // =========================================================================
-  // Marker Inspect Popup
-  // =========================================================================
-
-  private showMarkerPopup(marker: MapMarker): void {
-    // Close any existing popup
-    this.closePopup();
-
-    // Build popup content
-    const kindLabel = KIND_LABELS[marker.kind] || marker.kind;
-    const timestampStr = marker.timestamp ? timeAgo(marker.timestamp) : '—';
-
-    // Title row
-    const titleEl = h('div', { class: 'popup-title' },
-      `${kindLabel}${marker.label ? ': ' + marker.label : ''}`,
-    );
-
-    // Row helper
-    const row = (label: string, value: string) =>
-      h('div', { class: 'popup-row' },
-        h('span', { class: 'popup-label' }, label),
-        h('span', null, value),
-      );
-
-    // Build data rows
-    const rows: HTMLElement[] = [
-      row('ID', marker.id),
-      row('Position', `${marker.lat.toFixed(4)}°, ${marker.lng.toFixed(4)}°`),
-      row('Type', kindLabel),
-      row('Time', timestampStr),
-    ];
-
-    // Add extra data fields if present
-    if (marker.data) {
-      for (const [key, value] of Object.entries(marker.data)) {
-        if (value != null) {
-          rows.push(row(key, String(value)));
-        }
-      }
-    }
-
-    // Close button
-    const closeBtn = h('button', {
-      style:
-        'position:absolute;top:4px;right:6px;background:none;border:none;' +
-        'color:var(--text-secondary);font-size:1rem;cursor:pointer;line-height:1',
-      onClick: () => this.closePopup(),
-    }, '×');
-
-    // Assemble popup
-    const popup = h('div', { class: 'marker-popup' },
-      closeBtn,
-      titleEl,
-      ...rows,
-    );
-
-    // Position the popup relative to the container
-    // We place it near the top-center of the map, offset slightly
-    // For precise positioning we'd need screen coords from the engine;
-    // for now, we use a fixed position strategy that works with both engines.
-    this.positionPopup(popup, marker);
-
-    this.container.appendChild(popup);
-    this.activePopup = popup;
-  }
-
-  private positionPopup(popup: HTMLElement, marker: MapMarker): void {
-    // Try to get screen-space position from the map engine
-    if (this.flatMap) {
-      const mapInstance = this.flatMap.getMapInstance();
-      if (mapInstance) {
-        const point = mapInstance.project([marker.lng, marker.lat]);
-        popup.style.left = `${Math.min(point.x, this.container.clientWidth - 340)}px`;
-        popup.style.top = `${Math.max(10, point.y - 120)}px`;
-        return;
-      }
-    }
-
-    // For 3D globe or fallback: position at a fixed spot near top-right
-    popup.style.right = '60px';
-    popup.style.top = '60px';
-    popup.style.left = 'auto';
-  }
-
-  private closePopup(): void {
-    if (this.activePopup) {
-      this.activePopup.remove();
-      this.activePopup = null;
-    }
-  }
-
-  // =========================================================================
   // Coordinates Overlay — update from mouse position
   // =========================================================================
 
@@ -872,17 +745,11 @@ export class MapContainer {
   /** Full teardown — call when the MapContainer is removed from the DOM */
   destroy(): void {
     // Remove event listeners
-    if (this.markerClickHandler) {
-      window.removeEventListener('atlas:marker-click', this.markerClickHandler);
-      this.markerClickHandler = null;
-    }
     if (this.countryClickHandler) {
       window.removeEventListener('atlas:map-click', this.countryClickHandler);
       this.countryClickHandler = null;
     }
 
-    // Close popup
-    this.closePopup();
 
     // Destroy engines
     this.destroyCurrentEngine();

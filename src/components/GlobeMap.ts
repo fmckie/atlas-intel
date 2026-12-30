@@ -7,6 +7,12 @@ import type { GlobeInstance } from 'globe.gl';
 import * as THREE from 'three';
 import type { MapMarker, Coordinates, RenderQuality } from '@/types/index';
 import { debounce } from '@/utils/dom-utils';
+import { RealEarth } from '@/globe/RealEarth';
+import { DRAWN_KINDS, ObjectLayer } from '@/globe/ObjectLayer';
+import { TargetView } from '@/globe/TargetView';
+
+/** The file on the right is wider than the feeds on the left, so the target sits between them. */
+const FILE_WIDTH = 350 - 262;
 
 // ---------------------------------------------------------------------------
 // GlobeMap — wraps globe.gl with markers, atmosphere, rotation, quality
@@ -23,6 +29,13 @@ export class GlobeMap {
   private pendingMarkers: MapMarker[] | null = null;
   private visibilityHandler: (() => void) | null = null;
   private resizeHandler: (() => void) | null = null;
+  private earth: RealEarth | null = null;
+  private objects: ObjectLayer | null = null;
+  private target: TargetView | null = null;
+  private reticle = document.createElement('div');
+  private hoverLabel = document.createElement('div');
+  private frame = 0;
+  private lastFrame = 0;
 
   constructor(container: HTMLElement) {
     this.container = container;
@@ -41,17 +54,15 @@ export class GlobeMap {
 
     // globe.gl uses Kapsule — typed as `new Globe(el, config)` but the
     // fluent API lets us chain configuration before/after mounting.
-    const instance = new Globe(this.container, { animateIn: true });
+    const instance = new Globe(this.container, { animateIn: false });
 
     this.globe = instance
-      .globeImageUrl('/textures/earth-topo.jpg')
-      .bumpImageUrl('/textures/earth-water.png')
       .backgroundImageUrl('/textures/night-sky.png')
       .width(width)
       .height(height)
       .showAtmosphere(true)
-      .atmosphereColor('#4466cc')
-      .atmosphereAltitude(0.25)
+      .atmosphereColor('#6aa5ff')
+      .atmosphereAltitude(0.17)
       // HTML marker layer
       .htmlElementsData([])
       .htmlElement((d: object) => this.createMarkerElement(d as MapMarker))
@@ -60,7 +71,7 @@ export class GlobeMap {
       .htmlAltitude(0.01);
 
     // Post-mount setup
-    this.setupAtmosphere();
+    this.setupScene();
     this.setupAutoRotation();
     this.setupInteractionHandlers();
     this.setupResizeHandler();
@@ -69,39 +80,120 @@ export class GlobeMap {
   }
 
   // -------------------------------------------------------------------------
-  // Atmosphere — Fresnel limb-glow shader
+  // Scene: realistic Earth, objects, target view
   // -------------------------------------------------------------------------
 
-  private setupAtmosphere(): void {
+  private setupScene(): void {
     if (!this.globe) return;
-
     const scene = this.globe.scene();
+    this.earth = new RealEarth(scene, this.globe.renderer().capabilities.getMaxAnisotropy());
+    this.objects = new ObjectLayer(scene);
+    this.target = new TargetView(scene, this.camera());
+    this.globe.globeMaterial(this.earth.material).lights([]);
+    this.reticle.className = 'reticle';
+    this.hoverLabel.className = 'hover-label';
+    this.container.append(this.reticle, this.hoverLabel);
+    this.setupPicking();
+    this.lastFrame = performance.now();
+    this.tick();
+  }
 
-    // Custom Fresnel atmosphere mesh for limb glow
-    const atmosphereGeometry = new THREE.SphereGeometry(101, 64, 64);
-    const atmosphereMaterial = new THREE.ShaderMaterial({
-      vertexShader: `
-        varying vec3 vNormal;
-        void main() {
-          vNormal = normalize(normalMatrix * normal);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        varying vec3 vNormal;
-        void main() {
-          float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0);
-          // #4466cc → rgb(0.267, 0.4, 0.8)
-          gl_FragColor = vec4(0.267, 0.4, 0.8, 1.0) * intensity;
-        }
-      `,
-      blending: THREE.AdditiveBlending,
-      side: THREE.BackSide,
-      transparent: true,
+  private camera(): THREE.PerspectiveCamera {
+    return this.globe!.camera() as THREE.PerspectiveCamera;
+  }
+
+  private tick = (): void => {
+    this.frame = requestAnimationFrame(this.tick);
+    if (!this.globe || !this.earth || !this.objects || !this.target) return;
+    const now = performance.now(), camera = this.camera();
+    const w = this.container.clientWidth, h = this.container.clientHeight;
+    const wasActive = this.target.active;
+    const flying = this.target.update((now - this.lastFrame) / 1000, w, h, FILE_WIDTH);
+    this.lastFrame = now;
+    if (wasActive && !flying) this.globe.controls().enabled = true;
+    const m = this.target.marker;
+    this.earth.update(camera, m ? this.target.spot : camera.position, m ? { lat: m.lat, lng: m.lng, distance: this.target.distance } : null);
+    this.objects.update(camera, h, this.globe.renderer().getPixelRatio());
+
+    const settled = this.target.marker ? this.target.settled : 0;
+    this.reticle.style.opacity = String(THREE.MathUtils.smoothstep(settled, 0.55, 0.8));
+    if (settled > 0.5) {
+      const p = this.target.spot.clone().project(camera);
+      this.reticle.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%) scale(${1.5 - 0.5 * THREE.MathUtils.smoothstep(settled, 0.55, 1)})`;
+    }
+  };
+
+  /** Click or tap an object to open its file; drag and scroll still move the view. */
+  private setupPicking(): void {
+    const canvas = this.globe!.renderer().domElement;
+    let down: { x: number; y: number } | null = null, moved = false, checked = 0;
+    const at = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return this.objects!.pick(e.clientX - r.left, e.clientY - r.top, this.camera(), r.width, r.height);
+    };
+    canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; moved = false; });
+    window.addEventListener('pointerup', (e) => {
+      if (down && !moved && e.target === canvas) {
+        const hit = at(e);
+        if (hit) window.dispatchEvent(new CustomEvent('atlas:marker-click', { detail: hit }));
+      }
+      down = null;
     });
+    canvas.addEventListener('pointermove', (e) => {
+      if (down) {
+        if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) moved = true;
+        if (this.target!.marker) this.target!.turn((e.movementX || 0) * -0.35);
+        return;
+      }
+      if (performance.now() - checked < 60) return;
+      checked = performance.now();
+      const hit = at(e);
+      canvas.style.cursor = hit ? 'pointer' : '';
+      this.hoverLabel.style.opacity = hit ? '1' : '0';
+      if (hit) {
+        const r = canvas.getBoundingClientRect();
+        this.hoverLabel.textContent = hit.label ?? '';
+        this.hoverLabel.style.transform = `translate(${e.clientX - r.left + 16}px, ${e.clientY - r.top + 12}px)`;
+      }
+    });
+    canvas.addEventListener('wheel', (e) => {
+      if (this.target!.marker) this.target!.zoom(e.deltaY > 0 ? 1.08 : 0.92);
+    }, { passive: true });
+  }
 
-    const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
-    scene.add(atmosphere);
+  /** Fly down to one object and hold it in view. */
+  openTarget(marker: MapMarker): void {
+    if (!this.globe || !this.target) return;
+    this.globe.controls().enabled = false;
+    this.hoverLabel.style.opacity = '0';
+    this.objects!.select(marker.id);
+    this.target.open(marker);
+  }
+
+  closeTarget(): void {
+    this.objects?.select(null);
+    this.target?.close();
+  }
+
+  drawPath(path: [number, number, number][]): void {
+    this.target?.drawPath(path);
+  }
+
+  getTargetKind(): string | null {
+    return this.target?.marker?.kind ?? null;
+  }
+
+  getEarth(): RealEarth | null {
+    return this.earth;
+  }
+
+  getObjects(): ObjectLayer | null {
+    return this.objects;
+  }
+
+  /** 0 for night, 1 for day, at a place right now. */
+  daylight(marker: MapMarker): number {
+    return this.earth && this.globe ? this.earth.daylight(new THREE.Vector3().copy(this.globe.getCoords(marker.lat, marker.lng, 0) as THREE.Vector3)) : 1;
   }
 
   // -------------------------------------------------------------------------
@@ -251,7 +343,8 @@ export class GlobeMap {
     if (!this.globe || !this.pendingMarkers) return;
 
     this.markers = this.pendingMarkers;
-    this.globe.htmlElementsData(this.markers as object[]);
+    this.objects?.setMarkers(this.markers);
+    this.globe.htmlElementsData(this.markers.filter((m) => !DRAWN_KINDS.includes(m.kind)) as object[]);
     this.pendingMarkers = null;
   }
 
@@ -261,7 +354,7 @@ export class GlobeMap {
 
   /** Fly the camera to coordinates over `duration` ms (default 1 500) */
   flyTo(coords: Coordinates, duration?: number): void {
-    if (!this.globe) return;
+    if (!this.globe || this.target?.active) return;
 
     this.globe.pointOfView(
       { lat: coords.lat, lng: coords.lng, altitude: coords.alt ?? 2.0 },
@@ -310,6 +403,7 @@ export class GlobeMap {
 
   /** Tear down everything: timers, listeners, Three.js resources */
   destroy(): void {
+    cancelAnimationFrame(this.frame);
     // Clear pending timers
     if (this.autoRotateTimer) {
       clearTimeout(this.autoRotateTimer);

@@ -34,7 +34,7 @@ export class ChokepointPanel extends Panel {
       title: 'SHIPPING ROUTES',
       icon: '🚢',
       description: 'Ships a day through six key routes, compared with last year',
-      defaultOpen: true,
+      defaultOpen: false,
     });
     this.el.style.width = '370px';
     dataBridge.on('chokepoints', () => this.render());

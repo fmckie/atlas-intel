@@ -23,7 +23,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   language: 'en',
   enableML: false,
   enableHeadlineMemory: false,
-  enableScanlines: true,
+  enableScanlines: false,
 };
 
 const VERSION = '2.0.0';
