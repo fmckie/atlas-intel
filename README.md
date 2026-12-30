@@ -14,7 +14,7 @@ Atlas watches six of the world's key shipping routes and flags when traffic fall
 | :-- | :-- | --: | --: |
 | The Ever Given blocks the canal, March 2021 | Suez Canal | 54 | 16 |
 | Attacks on Red Sea shipping, early 2024 | Bab el-Mandeb Strait | 65 | 32 |
-| War in the Gulf, March 2026 | Strait of Hormuz | 60 | 1 |
+| The Iran war, March 2026 | Strait of Hormuz | 60 | 1 |
 
 It flagged 23 drops in total. They aren't all major events, because traffic also dips for ordinary reasons. That's why Atlas checks a second source: it only calls something a match when news about that route has jumped as well. **I'm still testing that news check,** so I don't have a success rate for it yet.
 
