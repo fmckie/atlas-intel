@@ -68,7 +68,9 @@ export class FeedsPanel {
   private render(feed: Feed): void {
     const data = dataBridge.getCached<Rec>(feed.data), at = data && (feed.at ? feed.at(data) : data.generated_at ?? data.lastUpdate);
     const row = this.rows.get(feed.id)!, age = at ? timeAgo(new Date(String(at)).getTime()) : null;
-    row.title = `${feed.source}${age ? `, updated ${age}` : ''}. Click to show or hide`;
+    const note = feed.id === 'satellites' ? (data?.satellites as Rec | undefined)?.note : null;
+    row.title = `${feed.source}${age ? `, updated ${age}` : ''}. ${note ? `${note}. ` : ''}Click to show or hide`;
+    row.classList.toggle('short', !!note);
     replaceChildren(row, h('span', { class: 'name' }, feed.name), h('b', null, data ? feedCount(feed).toLocaleString('en-GB') : '–'), h('small', null, age ? age.replace(' ago', '').replace('just now', 'now') : ''));
   }
 

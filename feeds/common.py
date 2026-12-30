@@ -31,12 +31,13 @@ def save(out: Path, data: dict[str, Any]) -> None:
 def collect(out: Path, sources: dict[str, tuple[Callable[[], Any], int]]) -> None:
     """Refresh each source once it is older than its own limit in minutes. A failure keeps its last real rows.
 
+    A source can return "recheck" minutes to be asked again sooner, for example when only part of it arrived.
     The file is saved after every source, so the page can show each one as soon as it arrives.
     """
     data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     data.pop("generated_at", None)  # put back at the end, so an unfinished run counts as still to do
     now, good = datetime.now(timezone.utc), 0
-    old = lambda name: name not in data or (now - datetime.fromisoformat(data[name]["fetched"])).total_seconds() >= sources[name][1] * 60
+    old = lambda name: name not in data or (now - datetime.fromisoformat(data[name]["fetched"])).total_seconds() >= data[name].get("recheck", sources[name][1]) * 60
     todo = [name for name in sources if old(name)]
     for i, name in enumerate(todo):
         print(f"@ {i} {len(todo)}", flush=True)

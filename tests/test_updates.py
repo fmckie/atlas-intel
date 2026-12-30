@@ -36,3 +36,25 @@ def test_each_source_is_saved_as_it_arrives(tmp_path):
     assert seen[0]["a"]["rows"] == [1] and "generated_at" not in seen[0]
     done = json.loads(out.read_text())
     assert done["b"]["rows"] == [2] and "generated_at" in done and not list(tmp_path.glob("*.part"))
+
+
+def test_a_refused_download_keeps_the_orbits_already_here(monkeypatch, tmp_path):
+    from datetime import datetime, timezone
+
+    import requests
+
+    from feeds import sky
+    row = lambda name, number, kind, when: [name, "1998-067A", when, 15.5, 0.0, 51.6, 1.0, 1.0, 1.0, number, 0.0, 0.0, 0.0, kind]
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    old = [row(f"STARLINK-{i}", 50000 + i, "Internet", now) for i in range(600)] + [row("STARLINK-OLD", 1, "Internet", "2020-01-01T00:00:00")]
+    (tmp_path / "sky_live.json").write_text(json.dumps({"satellites": {"fetched": now, "rows": old}}))
+
+    def refuse(*_, **__):
+        raise requests.HTTPError("403")
+    monkeypatch.setattr(sky, "DATA", tmp_path)
+    monkeypatch.setattr(sky, "get", refuse)
+    monkeypatch.setattr(sky, "GROUPS", [("starlink", "Internet")])
+    rows, extra = sky.satellites()
+    assert len(rows) == 600 and extra["recheck"] == 125 and "note" not in extra
+    monkeypatch.setattr(sky, "GROUPS", [("starlink", "Internet"), ("oneweb", "Internet")])
+    assert "oneweb" in sky.satellites()[1]["note"]
