@@ -1,317 +1,66 @@
 # Atlas Intel
 
-**Multimodal Intelligence Platform**
+<img src="assets/atlas-intel.webp" width="100%" alt="The Atlas Intel app. A globe centred on the Middle East shows aircraft in yellow and fires in orange. A panel on the left lists ships a day through six key routes compared with last year. The Strait of Hormuz has 2 a day, down from 60. The Bosporus has 48, down from 81. Bab el-Mandeb, Malacca, Panama and Suez are marked normal.">
 
-Real-time intelligence gathering and analysis from diverse data sources: X/Twitter, AIS vessel tracking, satellite imagery, CCTV, news feeds, audio, and documents.
+**A live map of what's happening in the world, built to spot when separate sources point to the same event.**
 
----
+When something big happens, the signs show up in different places. Ships stop using a route, news coverage jumps, flights change course. Each source only shows part of it, so I'm bringing them together on one globe.
 
-## Overview
+## What it can spot
 
-Atlas Intel is a multimodal intelligence platform that:
-1. **Ingests** data from multiple sources (social media, maritime tracking, satellite, CCTV, news)
-2. **Embeds** content using Gemini's multimodal embedding model (3072 dimensions)
-3. **Detects** market-moving signals from speeches, announcements, and events
-4. **Links** signals to market reactions for ML training
-5. **Tracks** feed health and reliability
+Atlas watches six of the world's key shipping routes and flags when traffic falls well below normal. I ran it on daily ship counts going back to 2019, and it picked up these events from the numbers alone:
 
----
+| Event | Route | Ships a day before | Ships a day at the lowest |
+| :-- | :-- | --: | --: |
+| The Ever Given blocks the canal, March 2021 | Suez Canal | 54 | 16 |
+| Attacks on Red Sea shipping, early 2024 | Bab el-Mandeb Strait | 65 | 32 |
+| War in the Gulf, March 2026 | Strait of Hormuz | 60 | 1 |
 
-## Architecture
+It flagged 23 drops in total. They aren't all major events, because traffic also dips for ordinary reasons. That's why Atlas checks a second source: it only calls something a match when news about that route has jumped as well. **I'm still testing that news check,** so I don't have a success rate for it yet.
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                       Data Sources                           │
-├───────────┬──────────┬───────────┬──────────┬───────────────┤
-│  X/Twitter│   AIS    │ Satellite │   CCTV   │  News/Audio   │
-│   Videos  │ Vessels  │  Imagery  │ Footage  │   Documents   │
-└─────┬─────┴────┬─────┴─────┬─────┴────┬─────┴───────┬───────┘
-      │          │           │          │             │
-      ▼          ▼           ▼          ▼             ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Ingestion Pipelines                         │
-│  • X API stream  • AIS WebSocket  • Satellite API            │
-│  • CCTV feeds    • News RSS       • Audio transcription      │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   Gemini Embedding                           │
-│          (3072-dimensional multimodal vectors)               │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────────────────┐
-│                  Supabase (PostgreSQL + pgvector)            │
-│  • embeddings table (vector search)                          │
-│  • signal_phrases (NLP extraction)                           │
-│  • market_reactions (ML training)                            │
-│  • feed_sources (health monitoring)                          │
-└─────────────────────┬───────────────────────────────────────┘
-                      │
-                      ▼
-┌─────────────────────────────────────────────────────────────┐
-│               Intelligence Layer                             │
-│  • Semantic search  • Signal detection  • Market analysis    │
-└─────────────────────────────────────────────────────────────┘
-```
+## What it pulls in
 
----
+| Data | Source | How fresh |
+| :-- | :-- | :-- |
+| Ships through key routes | IMF PortWatch | Daily counts, published weekly |
+| Aircraft | OpenSky Network | Positions at the last refresh |
+| Earthquakes | US Geological Survey | Last 24 hours |
+| Fires | NASA FIRMS | Last 24 hours |
+| News | BBC, Al Jazeera, NPR and France 24 | Latest headlines |
+| Botnet servers | abuse.ch | Current list |
 
-## Database Schema
+None of these need a key. Each one updates when you run the refresh script. If a source is down, Atlas keeps the last real data and never fills the gap with made-up numbers.
 
-### Tables
-1. **`embeddings`** — Core multimodal embeddings
-2. **`signal_phrases`** — Extracted market-moving phrases
-3. **`market_reactions`** — Price movements post-signal
-4. **`feed_sources`** — Source health monitoring
+**Some panels aren't connected yet.** Nine of them, including markets, energy and webcams, still show example figures and are marked "SAMPLE DATA". The military base, pipeline and trade route lists are fixed reference data, and GPS jamming zones are estimates. Radiation readings come from Safecast volunteers and are mostly several years old.
 
-See `schema.sql` for full DDL.
+## What I learned
 
----
+**A confident score can mean nothing.** My first version gave a 90% confidence score whenever ships were parked near a route and there was any news about oil, even if the two had nothing to do with each other. Now each source has to move away from its own normal level, and Atlas shows the evidence instead of a percentage.
 
-## Storage Buckets
+**Missing data has to look missing.** Early on, some feeds filled gaps with sample events, which looked just like real ones on the map. I took that out.
 
-1. **`raw-media`** (public) — Raw ingested media (videos, audio, images)
-2. **`processed`** (private) — Processed outputs (transcripts, reports)
+## What's next
 
-See `storage-buckets.md` for details.
+1. Finish testing the news check against all 23 drops.
+2. Connect the sample panels to real sources.
+3. Use the same two-source check for flights and fires.
 
----
+## Run it yourself
 
-## Setup
-
-### Prerequisites
-- Python 3.12+
-- Supabase account (free tier)
-- Google AI API key (for Gemini embeddings)
-
-### Installation
-
-1. **Create Supabase project** (see `SETUP.md`)
-2. **Install dependencies:**
-   ```bash
-   pip install supabase python-dotenv google-generativeai
-   ```
-3. **Configure credentials:**
-   ```bash
-   # Edit /home/ubuntu/clawd/config/supabase-atlas-intel.env
-   SUPABASE_URL=https://your-project.supabase.co
-   SUPABASE_ANON_KEY=your_anon_key
-   SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
-   GOOGLE_AI_API_KEY=your_gemini_api_key
-   ```
-4. **Run schema:**
-   ```bash
-   # Copy schema.sql into Supabase SQL Editor and run
-   ```
-
----
-
-## Usage Examples
-
-### Ingest X Video
-```python
-from supabase import create_client
-import os
-from dotenv import load_dotenv
-import google.generativeai as genai
-
-load_dotenv('/home/ubuntu/clawd/config/supabase-atlas-intel.env')
-
-# Initialize clients
-supabase = create_client(os.getenv('SUPABASE_URL'), os.getenv('SUPABASE_SERVICE_ROLE_KEY'))
-genai.configure(api_key=os.getenv('GOOGLE_AI_API_KEY'))
-
-# Upload video
-with open('fed_speech.mp4', 'rb') as f:
-    supabase.storage.from_('raw-media').upload('x_videos/video123.mp4', f)
-
-# Generate embedding
-model = genai.GenerativeModel('models/embedding-exp')
-video_url = supabase.storage.from_('raw-media').get_public_url('x_videos/video123.mp4')
-embedding = model.embed_content(content=video_url, task_type="retrieval_document")
-
-# Store in database
-supabase.table('embeddings').insert({
-    "source_type": "x_video",
-    "source_id": "1234567890",
-    "content_text": "Fed announces rate cut",
-    "media_url": video_url,
-    "embedding": embedding['embedding'],
-    "metadata": {
-        "author": "@finlay_mckie",
-        "timestamp": "2026-03-23T10:00:00Z",
-        "geo": {"lat": 51.5, "lon": -0.1}
-    }
-}).execute()
-```
-
-### Search Similar Content
-```python
-# Generate query embedding
-query = "federal reserve interest rate decision"
-query_embedding = model.embed_content(content=query, task_type="retrieval_query")
-
-# Search (using custom function, see SETUP.md)
-results = supabase.rpc('match_embeddings', {
-    'query_embedding': query_embedding['embedding'],
-    'match_threshold': 0.7,
-    'match_count': 10
-}).execute()
-
-for result in results.data:
-    print(f"{result['source_type']}: {result['content_text']} (similarity: {result['similarity']})")
-```
-
-### Detect Signal Phrases
-```python
-# Extract phrases from transcript
-import re
-
-transcript = "The Federal Reserve has decided to maintain interest rates at current levels..."
-signal_keywords = ["rate cut", "rate hike", "inflation", "recession", "quantitative easing"]
-
-detected_phrases = []
-for keyword in signal_keywords:
-    if keyword.lower() in transcript.lower():
-        # Extract context (50 chars before/after)
-        match = re.search(f'.{{0,50}}{keyword}.{{0,50}}', transcript, re.IGNORECASE)
-        if match:
-            detected_phrases.append({
-                "phrase": keyword,
-                "context": match.group(),
-                "speaker": "Jerome Powell",
-                "event_type": "fed_speech",
-                "detected_at": "2026-03-23T10:00:00Z"
-            })
-
-# Store signals
-for phrase_data in detected_phrases:
-    supabase.table('signal_phrases').insert(phrase_data).execute()
-```
-
----
-
-## Data Sources
-
-### Planned Integrations
-- **X/Twitter:** API v2 stream (filtered by keywords/accounts)
-- **AIS:** MarineTraffic or VesselFinder WebSocket
-- **Satellite:** Planet Labs, Sentinel Hub
-- **CCTV:** Custom feeds (ports, warehouses)
-- **News:** RSS feeds (Reuters, Bloomberg, FT)
-- **Audio:** Fed speeches, earnings calls (via YouTube/transcription APIs)
-
----
-
-## Roadmap
-
-- [ ] Build X ingestion pipeline
-- [ ] Integrate Gemini multimodal embeddings
-- [ ] Implement signal detection NLP
-- [ ] Set up market data feeds (Yahoo Finance, Alpha Vantage)
-- [ ] Build dashboard (Streamlit/Gradio)
-- [ ] Train ML model (signal → reaction prediction)
-- [ ] Add real-time alerting (Telegram/email)
-
----
-
-## New Frontend (v2.0)
-
-A modular **Vite + TypeScript** frontend replaces the previous Streamlit/Gradio dashboard with a full interactive intelligence UI featuring a 3D globe, live maps, and real-time data panels.
-
-### Prerequisites
-
-| Requirement | Version |
-|-------------|---------|
-| Node.js     | 18+     |
-| npm          | 9+      |
-| Python       | 3.11+   |
-
-### Quick Start
+You'll need Python 3.12 or later and Node.js 20 or later.
 
 ```bash
-# Install frontend dependencies
-npm install
-
-# Download globe textures and GeoJSON data
-mkdir -p public/textures
-curl -L -o public/textures/earth-topo.jpg https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg
-curl -L -o public/textures/earth-water.png https://unpkg.com/three-globe/example/img/earth-water.png
-curl -L -o public/textures/night-sky.png https://unpkg.com/three-globe/example/img/night-sky.png
-curl -L -o public/countries.geojson https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson
-
-# Start both servers (recommended)
-bash scripts/dev.sh
-
-# OR start separately:
-python dashboard/server.py &     # Backend on :8000
-npm run dev                      # Frontend on :5173
+git clone https://github.com/fmckie/atlas-intel.git
+cd atlas-intel
+bash scripts/setup.sh      # install everything
+bash scripts/refresh.sh    # fetch the latest data, up to five minutes
+bash scripts/dev.sh        # then open http://localhost:5173
 ```
 
-### Frontend Architecture
+The main files are [the shipping check](feeds/chokepoint_tracker.py) and [its tests](tests/test_chokepoints.py), [the other sources](feeds) and [the web app](src).
 
-```
-src/
-├── components/    # 26 UI components (panels, maps, globe, indicators)
-├── services/      # 14 data & intelligence services
-├── config/        # Static configuration (countries, entities, feeds, geo data)
-├── utils/         # DOM helpers, circuit breaker, sanitization
-└── main.ts        # Entry point
-```
+## Credits
 
-- **`src/components/`** — Modular UI: 3D globe, deck.gl map overlays, intelligence panels, threat indicators, timeline, and chat interface.
-- **`src/services/`** — Data layer: WebSocket bridges, AIS vessel tracking, signal detection, market analysis, feed health monitoring, and AI provider integrations (Ollama, Groq, OpenRouter).
-- **`src/config/`** — Static data: country definitions, entity databases, intelligence feeds, and geo-coordinates.
-- **`src/utils/`** — Shared utilities: DOM manipulation, circuit breaker pattern for resilient API calls, and HTML sanitization via DOMPurify.
+The web app is modelled on [WorldMonitor](https://github.com/koala73/worldmonitor) by Elie Habib, and reuses some of its code and reference data. [CREDITS.md](CREDITS.md) lists what came from there. Atlas Intel has the same licence, [AGPL-3.0](LICENSE).
 
-### Environment Variables
-
-Copy `.env.example` and fill in your keys:
-
-```bash
-cp .env.example .env
-```
-
-Key variables:
-
-| Variable | Description |
-|----------|-------------|
-| `VITE_OLLAMA_URL` | Local Ollama endpoint (default: `http://localhost:11434`) |
-| `VITE_GROQ_API_KEY` | Groq API key for fast inference |
-| `VITE_OPENROUTER_API_KEY` | OpenRouter API key |
-| `VITE_DATA_BRIDGE_URL` | Python backend URL (default: `http://localhost:8000`) |
-| `VITE_MAPLIBRE_STYLE` | MapLibre tile style URL |
-| `VITE_SUPABASE_URL` | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | Supabase anonymous key |
-
-### Available Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start Vite dev server with HMR on `:5173` |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Preview the production build locally |
-| `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
-
----
-
-## Security
-
-- ✅ Service role key stored securely (`600` permissions)
-- ✅ `.env` file in `.gitignore`
-- ⚠️ Consider enabling RLS (Row Level Security) on tables
-- ⚠️ Rotate API keys every 90 days
-
----
-
-## License
-
-Private project for Finn McKie / Atlas OS.
-
----
-
-**Created:** 2026-03-23  
-**Status:** Setup phase  
-**By:** Atlas (Subagent)
+<sub>Python, FastAPI, TypeScript, Three.js, deck.gl.</sub>

@@ -320,6 +320,8 @@ def process_threats() -> Dict[str, Any]:
     all_threats.extend(fetch_feodo_tracker())
     all_threats.extend(fetch_urlhaus())
     all_threats.extend(fetch_threatfox())
+    if not all_threats:
+        raise SystemExit("No threat reports returned: keeping the last real data")
     
     print(f"\nTotal raw threats collected: {len(all_threats)}")
     

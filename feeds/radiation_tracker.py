@@ -150,6 +150,8 @@ def main():
     
     # Generate data
     data = generate_radiation_data()
+    if not data["stations"]:
+        raise SystemExit("No readings returned: keeping the last real data")
     
     # Ensure output directory exists
     output_path = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/radiation_live.json"))

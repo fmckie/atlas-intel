@@ -297,6 +297,10 @@ def main():
     all_articles.extend(gdelt)
     logger.info(f"  → {len(gdelt)} articles from GDELT")
 
+    if not all_articles:
+        logger.error("No news source answered: keeping the last real data")
+        raise SystemExit(1)
+
     # Deduplicate by title similarity
     seen_titles = set()
     unique = []
