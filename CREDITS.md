@@ -40,6 +40,12 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Elections and listed events | Wikipedia | CC BY-SA 4.0 |
 | London roads | Powered by TfL Open Data | Open licence |
 | Ransomware claims | [ransomware.live](https://www.ransomware.live) | Counts only |
+| S&P 500 weights | State Street SPDR S&P 500 ETF Trust daily holdings | Fetched on your own computer, not republished here |
+| Company accounts, prices and headlines | Yahoo Finance | Personal use, never stored in this repository |
+| Economic readings | FRED and the organisations it draws on, New York Fed, NOAA, World Bank | Fetched on your own computer, not republished here |
+| UK inflation, jobs and growth | Office for National Statistics | Open Government Licence v3.0 |
+| Conflict risk | Geopolitical Risk Index, Caldara and Iacoviello | Credited, not republished here |
+| Policy uncertainty | Economic Policy Uncertainty, Baker, Bloom and Davis | Credited, not republished here |
 | Blocked websites | [OONI](https://ooni.org) | Open data |
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

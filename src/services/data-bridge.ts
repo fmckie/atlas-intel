@@ -56,6 +56,10 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
   power_stations:     { endpoint: '/api/data/power_stations.json',       interval: 3_600_000, critical: false },
   cables:             { endpoint: '/api/data/cables_live.json',          interval: 3_600_000, critical: false },
 
+  index_parts:        { endpoint: '/api/data/index_parts.json',          interval: 300_000,  critical: false },
+
+  economy:            { endpoint: '/api/data/economy_live.json',         interval: 600_000,  critical: false },
+
   // — Alerts / analytical —
   alerts:             { endpoint: '/api/data/alerts.json',               interval: 30_000,   critical: true  },
   geopolitical:       { endpoint: '/api/data/geopolitical.json',         interval: 300_000,  critical: false },

@@ -57,6 +57,8 @@ dashboard/data/history/
 
 # Prices are fetched on your own computer and not for redistribution
 dashboard/data/shares_live.json
+dashboard/data/index_parts.json
+dashboard/data/economy_live.json
 
 # Mixed sources with their own terms: also fetched on your own computer
 dashboard/data/military_watch.json

@@ -20,6 +20,15 @@ export interface FlightIntel {
 interface Airport { iata_code: string; municipality: string; name: string }
 
 interface Quote { symbol: string; price: number; day: number; week: number; history: number[] }
+interface Link { name: string; size: number; points: boolean; effect: number; strength: string }
+type Year = { to: string; currency: string } & Record<string, number | undefined>;
+interface StockData {
+  symbol: string; name: string; exchange: string | null; sector: string | null; business: string | null; about: { text: string; url: string } | null; history: number[];
+  accounts: Year[]; split: { name: string; of_100: number }[] | null;
+  links: { weeks: number; market: string; per_market_1: number; market_share: number; found: Link[]; none: string[] } | null;
+  sites: { id: string; name: string; kind: string }[]; nearby: { site: string; id: string; count: number; kind: string; within_km: number }[];
+  index: { weight: number; rank: number; of: number } | null; news: { title: string; by: string; at: string; url: string }[];
+}
 interface Photo { date: string; cloud: number; url: string }
 interface Partner { country: string; share: number }
 interface CountryData {
@@ -35,6 +44,7 @@ interface CountryData {
   sanctions: { date: string; title: string; url: string }[];
   companies: [string, string][];
   economy: { year: number; growth?: number; growth_next?: number; inflation?: number; debt?: number } | null;
+  depends: { energy?: [number, number]; trade?: [number, number]; reserves?: [number, number]; remittances?: [number, number]; rate?: [number, string, number]; risk?: [number, string] } | null;
   refugees: { year: number; abroad: number; inside: number } | null;
   hunger: { phase: number; name: string; date: string } | null;
   ransomware: { claims: number; from: string } | null;
@@ -301,7 +311,7 @@ export class TargetFile {
     if (!q) return null;
     const lo = Math.min(...q.history), hi = Math.max(...q.history), up = q.week >= 0;
     const line = q.history.map((v, i) => `${i ? 'L' : 'M'}${((i / (q.history.length - 1)) * 100).toFixed(1)} ${(26 - ((v - lo) / (hi - lo || 1)) * 24).toFixed(1)}`).join('');
-    const el = h('div', { class: `share ${up ? 'up' : 'down'}`, title: 'Share price over the last month' },
+    const el = h('button', { class: `share ${up ? 'up' : 'down'}`, title: `Open ${company}’s share file`, onClick: () => { window.dispatchEvent(new CustomEvent('atlas:stock-file', { detail: { symbol, name: company } })); } },
       h('div', null, h('span', null, company), h('b', null, `${f(q.price, q.price < 1000 ? 2 : 0)} ${CURRENCY[symbol.includes('.') ? symbol.split('.').pop()! : ''] ?? ''}`)),
       h('i', null, ''), h('div', null, h('span', null, symbol), h('b', null, `${up ? '+' : '−'}${f(Math.abs(q.week), 1)}% this week`)));
     el.querySelector('i')!.innerHTML = `<svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>`;
@@ -351,6 +361,66 @@ export class TargetFile {
     pick(found.recent, buttons[0]);
   }
 
+  /** A company: where its money goes, what its price has moved with, and where its sites are. */
+  async openStock(symbol: string, name: string): Promise<void> {
+    const id = `stock-${symbol}`;
+    this.open_ = id;
+    this.el.classList.add('open');
+    this.show('Company', name, 'Putting this file together…', [], null, '');
+    let c: StockData | null = null;
+    try {
+      const r = await fetch(`/api/intel/stock/${encodeURIComponent(symbol)}`);
+      if (r.ok) c = await r.json();
+    } catch { /* handled below */ }
+    if (this.open_ !== id) return;
+    if (!c) return this.show('Company', name, 'This company’s file couldn’t be opened. Try again in a moment.', [], null, '');
+    const last = c.accounts.at(-1), money = (v: number | undefined) => (v === undefined ? null : `${Math.abs(v) >= 1e12 ? `${f(v / 1e12, 2)} trillion` : Math.abs(v) >= 1e9 ? `${f(v / 1e9, 1)} billion` : `${f(v / 1e6)} million`} ${last?.currency ?? ''}`.trim());
+    const year = (y: Year) => `Year to ${new Date(`${y.to}T12:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}`;
+    this.show(c.sector ?? 'Company', c.name, c.about?.text ?? null, [
+      ['Share code', [c.symbol, c.exchange].filter(Boolean).join(', ')], ['Business', s(c.business)],
+      ['In the S&P 500', c.index ? `${f(c.index.weight, 2)}% of the index, number ${c.index.rank} of ${c.index.of}` : null],
+    ], null, 'Accounts, prices and headlines: Yahoo Finance, for personal use. Description: Wikipedia. Sites: Wikidata, which can be incomplete. Past links don’t show cause, and may not continue. This isn’t financial advice');
+    if (c.history.length > 10) this.insert(this.twoYears(c.history));
+    const section = (title: string, ...rows: (HTMLElement | null)[]) => {
+      const shown = rows.filter((r): r is HTMLElement => !!r);
+      if (shown.length) this.el.insertBefore(h('section', null, h('h3', null, title), ...shown), this.el.querySelector('footer'));
+    };
+    const line = (left: string, right: string | null) => (right ? h('p', { class: 'line' }, h('span', null, left), h('b', null, right)) : null);
+    if (c.split && last) {
+      const bar = h('div', { class: 'split', 'aria-hidden': 'true' }, ...c.split.map(() => h('i', null)));
+      [...bar.children].forEach((el, i) => { (el as HTMLElement).style.flexGrow = String(c!.split![i].of_100); });
+      section('Where each 100 of sales goes', bar, ...c.split.map((x, i) => h('p', { class: 'line part' }, h('span', { 'data-part': String(c!.split!.length === 3 && i ? i + 1 : i) }, x.name), h('b', null, f(x.of_100, 1)))), h('p', { class: 'note' }, `${year(last)}.`));
+    }
+    const l = c.links;
+    if (l) {
+      const size = (x: Link) => (x.points ? `up ${x.size} points` : `up ${x.size}%`), cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+      section('What its share price has moved with',
+        line(`When ${l.market} rose 1%`, `${l.per_market_1 >= 0 ? 'up' : 'down'} ${f(Math.abs(l.per_market_1), 1)}%`),
+        ...l.found.map((x) => h('p', { class: 'line' }, h('span', null, `${cap(x.name)} ${size(x)}`, h('small', null, `${x.strength} link`)), h('b', { class: x.effect >= 0 ? 'up' : 'down' }, `${x.effect >= 0 ? 'up' : 'down'} ${f(Math.abs(x.effect), 1)}%`))),
+        h('p', { class: 'note' }, `Averages over ${l.weeks} weeks. ${cap(l.market)} explains about ${l.market_share}% of its weekly moves.${l.found.length ? ' The other figures are on top of that.' : ''}${l.none.length ? ` No clear link with ${l.none.join(', ')}.` : ''}`));
+    }
+    if (last) {
+      const first = c.accounts[0];
+      section('The business in numbers', line(`Sales, ${year(last)[0].toLowerCase()}${year(last).slice(1)}`, money(last.OperatingRevenue)), first !== last ? line(`Sales, ${year(first)[0].toLowerCase()}${year(first).slice(1)}`, money(first.OperatingRevenue)) : null,
+        line(`${(last.NetIncome ?? 0) < 0 ? 'Loss' : 'Profit'}, ${year(last)[0].toLowerCase()}${year(last).slice(1)}`, money(last.NetIncome === undefined ? undefined : Math.abs(last.NetIncome))), first !== last ? line(`${(first.NetIncome ?? 0) < 0 ? 'Loss' : 'Profit'}, ${year(first)[0].toLowerCase()}${year(first).slice(1)}`, first.NetIncome === undefined ? null : money(Math.abs(first.NetIncome))) : null,
+        line('Spent on sites and equipment', money(last.CapitalExpenditure === undefined ? undefined : -last.CapitalExpenditure)), line('Spent on research', money(last.ResearchAndDevelopment)),
+        line('Paid to shareholders in dividends', money(last.CashDividendsPaid === undefined ? undefined : -last.CashDividendsPaid)), line('Debt', money(last.TotalDebt)), line('Cash', money(last.CashAndCashEquivalents)));
+    }
+    const go = (text: string, site: string) => h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:open-marker', { detail: `site-${site}` })); } }, text);
+    section('Happening near its sites', ...c.nearby.map((x) => h('p', { class: 'line' }, go(x.site, x.id), h('b', null, `${f(x.count)} ${x.kind.replace(/^(\w+)( event)?/, (_, a, b) => (x.count === 1 ? `${a}${b ?? ''}` : `${a}${b ?? ''}s`))} within ${x.within_km} km`))));
+    if (c.sites.length) section(`Its sites on the globe (${c.sites.length})`, ...c.sites.slice(0, 10).map((x) => h('p', { class: 'line' }, go(x.name, x.id), h('b', null, x.kind))), c.sites.length > 10 ? h('p', { class: 'note' }, `And ${c.sites.length - 10} more, shown as company sites on the globe.`) : null);
+    section('Latest headlines', ...c.news.map((x) => h('p', { class: 'line' }, h('span', null, h('a', { href: sanitizeURL(x.url), target: '_blank', rel: 'noopener noreferrer' }, x.title), h('small', null, x.by)), h('b', null, when(x.at)?.split(',')[0] ?? ''))));
+  }
+
+  private twoYears(v: number[]): HTMLElement {
+    const lo = Math.min(...v), hi = Math.max(...v), at = (x: number, i: number) => `${((i / (v.length - 1)) * 100).toFixed(2)} ${(52 - ((x - lo) / (hi - lo || 1)) * 48).toFixed(2)}`;
+    const line = v.map((x, i) => `${i ? 'L' : 'M'}${at(x, i)}`).join(''), change = (v.at(-1)! / v[0] - 1) * 100;
+    const figure = h('figure', { class: 'chart price' }), svg = document.createElement('div');
+    svg.innerHTML = `<svg viewBox="0 0 100 56" preserveAspectRatio="none" role="img" aria-label="Share price over two years"><path class="area" d="${line}L100 56L0 56Z"/><path class="line" d="${line}"/></svg>`;
+    figure.append(svg, h('figcaption', null, h('span', null, 'Share price, two years'), h('span', null, `${change >= 0 ? 'Up' : 'Down'} ${f(Math.abs(change))}%`)));
+    return figure;
+  }
+
   async openCountry(iso: string, name: string): Promise<void> {
     const id = `country-${iso}`;
     this.open_ = id;
@@ -382,7 +452,7 @@ export class TargetFile {
       ['Newly displaced', Object.keys(c.displaced).length ? `${Object.entries(c.displaced).map(([k, v]) => `${f(v)} by ${k.toLowerCase()}`).join(', ')}, last 30 days` : null],
       ['Ransomware', c.ransomware ? `${f(c.ransomware.claims)} claimed attacks since ${day(c.ransomware.from)}` : null],
       ['Websites blocked', c.blocked ? `${f(c.blocked.blocked, 1)}% of volunteers’ tests` : null],
-    ], null, 'US State Department, UCDP, VIEWS, IMF PortWatch, OONI, adsb.lol, UN Comtrade, Polymarket, US Treasury, UK Foreign Office, IMF, UNHCR, IDMC, FEWS NET, Wikipedia, Yahoo Finance, WRI, ransomware.live');
+    ], null, 'World Bank, OECD, Geopolitical Risk Index, US State Department, UCDP, VIEWS, IMF PortWatch, OONI, adsb.lol, UN Comtrade, Polymarket, US Treasury, UK Foreign Office, IMF, UNHCR, IDMC, FEWS NET, Wikipedia, Yahoo Finance, WRI, ransomware.live');
     const link = (text: string, url: string) => h('a', { href: sanitizeURL(url), target: '_blank', rel: 'noopener noreferrer' }, text);
     const section = (title: string, rows: (HTMLElement | null)[]) => {
       const shown = rows.filter((r): r is HTMLElement => !!r);
@@ -392,6 +462,15 @@ export class TargetFile {
     section(`Military aircraft within ${c.aircraft.within_km} km now`, c.aircraft.count
       ? c.aircraft.near.slice(0, 6).map((a) => line(`${a.callsign ?? a.registration ?? 'No callsign'}${a.type ? `, ${MILITARY_TYPES[a.type] ?? a.type}` : ''}`, `${f(a.km)} km`))
       : [h('p', null, 'None broadcasting. Many switch their signal off.')]);
+    const x = c.depends, month = (v: string) => new Date(`${v}T12:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+    if (x) section('What its economy leans on', ([
+      [x.energy && x.energy[0] < 0 ? 'Exports more energy than it uses at home' : 'Energy that has to be imported', x.energy ? (x.energy[0] < 0 ? `by ${f(-x.energy[0])}%, ${x.energy[1]}` : `${f(x.energy[0])}%, ${x.energy[1]}`) : null],
+      ['Trade, against the size of the economy', x.trade ? `${f(x.trade[0])}%, ${x.trade[1]}` : null],
+      ['Money sent home by workers abroad', x.remittances && x.remittances[0] >= 1 ? `${f(x.remittances[0], 1)}% of the economy, ${x.remittances[1]}` : null],
+      ['Imports its reserves could pay for', x.reserves ? `${f(x.reserves[0], 1)} months, ${x.reserves[1]}` : null],
+      ['Short-term interest rate', x.rate ? `${f(x.rate[0], 2)}%, against ${f(x.rate[2], 2)}% a year before (${month(x.rate[1])})` : null],
+      ['Conflict risk in the news', x.risk ? `Higher than in ${x.risk[0]}% of the last 10 years’ months (${month(x.risk[1])})` : null],
+    ] as Row[]).map(([k, v]) => (v ? h('p', { class: 'line wide' }, h('span', null, k), h('b', null, v)) : null)));
     section('Coming elections', c.elections.map((e) => line(e.what, day(e.date))));
     section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} ${e.deaths === 1 ? 'death' : 'deaths'}`)));
     if (c.trade) {

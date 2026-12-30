@@ -150,7 +150,7 @@ def build(iso: str) -> dict[str, Any] | None:
             moved[d["cause"]] = moved.get(d["cause"], 0) + d["people"]
     stations = sorted((s for s in read("power_stations.json").get("stations", []) if s["iso"] == iso), key=lambda s: -s["mw"])
     return {
-        "economy": fact("economy"), "refugees": fact("refugees"), "hunger": fact("hunger"), "ransomware": fact("ransomware"), "uk_advice": uk, "displaced": moved,
+        "economy": fact("economy"), "depends": next((r for r in rows(read("economy_live.json"), "depends") if r["iso"] == iso), None), "refugees": fact("refugees"), "hunger": fact("hunger"), "ransomware": fact("ransomware"), "uk_advice": uk, "displaced": moved,
         "elections": [e for e in rows(facts, "elections") if e["iso"] == iso][:3],
         "market": next((m for m in rows(prices, "indexes") if m["iso"] == iso), None), "currency": next((c for c in rows(prices, "currencies") if iso in c["isos"]), None),
         "power": [{k: s[k] for k in ("name", "mw", "fuel", "lat", "lon")} for s in stations[:4]],

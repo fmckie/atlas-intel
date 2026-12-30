@@ -12,3 +12,5 @@ sgp4>=2.23
 uvicorn>=0.29
 websockets>=12
 yfinance>=0.2
+openpyxl>=3.1
+xlrd>=2.0

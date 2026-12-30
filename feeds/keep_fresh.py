@@ -28,6 +28,8 @@ JOBS = {  # script: (file it writes, seconds between runs)
     "world": ("world_live.json", 60 * MIN),
     "places": ("places_live.json", 30 * MIN),
     "shares": ("shares_live.json", 30 * MIN),
+    "economy": ("economy_live.json", 360 * MIN),
+    "index_parts": ("index_parts.json", 60 * MIN),
     "countries": ("countries_live.json", 120 * MIN),
     "cables": ("cables_live.json", 10080 * MIN),
     "ports": ("ports_live.json", 1440 * MIN),

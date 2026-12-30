@@ -734,6 +734,40 @@ def intel_country(iso: str):
     return out
 
 
+@app.get("/api/intel/stock-search")
+def intel_stock_search(q: str):
+    import sys
+    if not 1 <= len(q.strip()) <= 40:
+        raise HTTPException(400)
+    sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    from feeds.stock import search
+    try:
+        return {"results": search(q.strip())}
+    except Exception:
+        raise HTTPException(502)
+
+
+@app.get("/api/intel/stock/{symbol}")
+def intel_stock(symbol: str):
+    """One company's file: accounts, what its price has moved with, its sites and headlines."""
+    import sys
+    if not re.fullmatch(r"[A-Z0-9][A-Z0-9.\-&]{0,14}", symbol):
+        raise HTTPException(400)
+    key = f"stock:{symbol}"
+    if key in _INTEL_CACHE and time.time() - _INTEL_CACHE[key][0] < 1800:
+        return _INTEL_CACHE[key][1]
+    sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    from feeds.stock import build
+    try:
+        out = build(symbol)
+    except Exception:
+        raise HTTPException(502)
+    if not out:
+        raise HTTPException(404)
+    _INTEL_CACHE[key] = (time.time(), out)
+    return out
+
+
 @app.get("/api/intel/quake/{event_id}")
 async def intel_quake(event_id: str):
     """Shaking map, alert level and public reports for one earthquake (USGS)."""

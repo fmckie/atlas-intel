@@ -42,6 +42,18 @@ Fixed rules in [one file](feeds/brief.py) choose everything, and no AI writes an
 
 Atlas saves each day's brief, with every forecast it showed, so I can later check how often each source was right.
 
+## Stocks and the economy
+
+**Stocks** shows what's inside the S&P 500 and which companies moved it. Look up almost any listed company to see:
+
+- **Where each 100 of sales goes:** costs, running the business, interest and tax, and profit. It's left out for banks and any company whose accounts don't divide up that way.
+- **What its share price has moved with:** the wider market, oil, gas, gold, copper, the dollar and US interest rates, over two years of weekly prices.
+- **Its sites on the globe,** with recent fires, earthquakes and conflict events near them.
+
+**Economy** tracks 34 wider forces, from interest rates and jobs to supply chains, policy uncertainty, conflict risk and El Niño. Each one is compared with its own last ten years, so unusual readings stand out.
+
+A link between two prices in the past isn't proof that one causes the other, and none of this is financial advice.
+
 ## What it can spot
 
 Atlas watches six of the world's key shipping routes and flags when traffic falls well below normal. I ran it on daily ship counts going back to 2019, and it picked up these events from the numbers alone:

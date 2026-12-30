@@ -175,3 +175,77 @@
 .live-lines i.down { color: #ff8a70; }
 .live-lines a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
 .live-empty { font-size: 13px; color: #98a3ae; }
+
+/* ===== STOCKS ===== */
+.feeds .open-stocks { width: 100%; padding: 11px 14px; font-size: 14px; font-weight: 600; text-align: left; color: #e8edf2; background: rgba(255, 255, 255, 0.1); }
+.feeds .open-stocks:hover { background: rgba(255, 255, 255, 0.18); }
+.brief.stocks { width: min(860px, 100%); }
+.stocks .lookup { margin-top: 18px; }
+.stocks input { width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: #f2f5f8; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.3); }
+.stocks input::placeholder { color: #a7b2bd; opacity: 1; }
+.stocks .results button { display: block; width: 100%; text-align: left; padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.stocks .results button:hover { background: rgba(255, 255, 255, 0.08); }
+.stocks .results b { display: block; font-size: 15px; font-weight: 600; }
+.stocks .results span, .stocks .results p { font-size: 13px; color: #a7b2bd; }
+.stocks .results p { padding: 10px 14px; }
+.stocks article { margin-top: 22px; }
+.stocks .spans { display: flex; gap: 6px; margin: 8px 0 12px; }
+.stocks .spans button { padding: 7px 12px; font-size: 13px; font-weight: 600; color: #c9d1d9; background: rgba(255, 255, 255, 0.08); }
+.stocks .spans button[aria-pressed='true'] { color: #0b0f14; background: #ffc043; }
+.treemap { position: relative; height: 470px; }
+.treemap > * { position: absolute; overflow: hidden; }
+.treemap .sector { font-size: 11.5px; line-height: 17px; font-weight: 600; color: #c9d1d9; white-space: nowrap; text-overflow: ellipsis; }
+.treemap button { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1.15; color: #fff; }
+.treemap button b { font-weight: 700; }
+.treemap button span { font-size: 0.72em; font-variant-numeric: tabular-nums; }
+.treemap button:hover { outline: 2px solid #fff; outline-offset: -2px; z-index: 2; }
+.stocks .key { font-size: 13px; color: #a7b2bd; margin-top: 8px; }
+.movers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 34px; }
+.movers h4 { margin-top: 6px; }
+.movers button, .sectors > div { display: grid; grid-template-columns: 1fr auto 92px; gap: 12px; align-items: baseline; width: 100%; text-align: left; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 14px; }
+.movers button:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.movers small, .sectors small { font-size: 13px; color: #a7b2bd; font-variant-numeric: tabular-nums; }
+.movers b, .sectors b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stocks b.up, .target-file .line b.up { color: #5fd38d; }
+.stocks b.down, .target-file .line b.down { color: #ff8a70; }
+@media (max-width: 720px) { .movers { grid-template-columns: 1fr; } .treemap { height: 420px; } }
+
+.target-file button.share { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border-width: 1px 0 0; cursor: pointer; }
+.target-file button.share:hover { background: rgba(255, 255, 255, 0.07); }
+.target-file .price svg { height: 92px; }
+.target-file .split { display: flex; height: 26px; gap: 2px; margin: 6px 0 8px; }
+.target-file .split i { flex: 1 1 0; min-width: 2px; }
+.split i:nth-child(1), .part [data-part='0']::before { background: #6f8296; }
+.split i:nth-child(2), .part [data-part='1']::before { background: #4db8ff; }
+.split i:nth-child(3), .part [data-part='2']::before { background: #ffc043; }
+.split i:nth-child(4), .part [data-part='3']::before { background: #5fd38d; }
+.split i:nth-child(2):nth-last-child(2) { background: #ffc043; }
+.split i:nth-child(3):last-child { background: #5fd38d; }
+.part [data-part]::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; }
+.target-file section small { display: block; font-size: 11.5px; color: #98a3ae; }
+.target-file section .note { font-size: 12px; line-height: 1.45; color: #aeb8c2; }
+.target-file .go { font: inherit; text-align: left; color: #8fd3ff; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== ECONOMY ===== */
+.brief.economy { width: min(860px, 100%); }
+.economy .odd li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 18px; font-size: 14px; line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 8px 0; }
+.economy .odd b { font-weight: 600; }
+.economy .odd span { color: #ffd68a; }
+.factor { display: grid; grid-template-columns: minmax(0, 1fr) 132px 210px; gap: 22px; padding: 14px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); align-items: start; }
+.factor h4 { margin: 0 0 3px !important; font-size: 15px !important; }
+.factor p, .economy .note { font-size: 13.5px; line-height: 1.45; color: #b4bec8; }
+.factor small { display: block; font-size: 12.5px; line-height: 1.4; color: #a7b2bd; }
+.factor .reading b { display: block; font-size: 21px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.factor.unusual .reading b { color: #ffc043; }
+.spark svg { display: block; width: 100%; height: 38px; }
+.spark path { fill: none; stroke: #8fb4cf; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.factor.unusual .spark path { stroke: #ffc043; }
+.past i { display: block; position: relative; height: 4px; margin: 7px 0 6px; background: rgba(255, 255, 255, 0.18); }
+.past i span { position: absolute; top: -3px; width: 4px; height: 10px; margin-left: -2px; background: #f2f5f8; }
+.economy .links > div { display: grid; grid-template-columns: 200px 1fr; gap: 18px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); font-size: 14px; line-height: 1.5; }
+.economy .links b { font-weight: 600; }
+.economy .links span span { display: block; }
+.economy .links small { font-size: 13px; color: #a7b2bd; }
+.economy .note { margin-bottom: 10px; }
+.target-file .line.wide { grid-template-columns: 1fr 1fr; }
+@media (max-width: 720px) { .factor { grid-template-columns: 1fr 1fr; gap: 10px 18px; } .factor .what { grid-column: 1 / -1; } .economy .odd li, .economy .links > div { grid-template-columns: 1fr; gap: 2px; } }

@@ -11,6 +11,8 @@ import { App } from '@/App';
 
 // Import all panels
 import { BriefPanel } from '@/components/BriefPanel';
+import { EconomyPanel } from '@/components/EconomyPanel';
+import { StocksPanel } from '@/components/StocksPanel';
 import { FeedsPanel } from '@/components/FeedsPanel';
 import { TargetFile } from '@/components/TargetFile';
 import { Tour } from '@/tour';
@@ -486,11 +488,13 @@ async function init(): Promise<void> {
     mapContainer.getGlobe()?.openTarget(marker);
     void file.open(marker);
   };
-  const feeds: FeedsPanel = new FeedsPanel(stage, (id) => mapContainer.isLayerOn(id), (id) => mapContainer.toggleLayer(id), () => void tour.start(), () => { tour.stop(); file.close(); brief.open(); });
+  const feeds: FeedsPanel = new FeedsPanel(stage, (id) => mapContainer.isLayerOn(id), (id) => mapContainer.toggleLayer(id), () => void tour.start(), () => { tour.stop(); file.close(); stocks.close(); economy.close(); brief.open(); }, () => { tour.stop(); file.close(); brief.close(); economy.close(); stocks.open(); }, () => { tour.stop(); file.close(); brief.close(); stocks.close(); economy.open(); });
+  const economy: EconomyPanel = new EconomyPanel(stage);
+  const stocks: StocksPanel = new StocksPanel(stage);
   const brief: BriefPanel = new BriefPanel(stage, (lat, lng) => mapContainer.flyTo({ lat, lng, alt: 1.1 }));
   const tour: Tour = new Tour(mapContainer, feeds, openFile, () => file.close(),
     () => (file.isOpen ? mapContainer.getGlobe()?.getTargetKind() ?? null : null));
-  Object.assign((window as unknown as { __atlas: object }).__atlas, { tour, openFile, file, feeds, brief });
+  Object.assign((window as unknown as { __atlas: object }).__atlas, { tour, openFile, file, feeds, brief, stocks, economy });
   window.addEventListener('atlas:marker-click', ((e: CustomEvent<MapMarker>) => {
     tour.stop();
     openFile(e.detail);
@@ -506,6 +510,21 @@ async function init(): Promise<void> {
   }) as EventListener);
   window.addEventListener('atlas:country-file', ((e: CustomEvent<{ iso: string; name: string }>) => openCountry(e.detail.iso, e.detail.name)) as EventListener);
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') tour.stop(); });
+
+  // A company's file, and from there any of its sites
+  window.addEventListener('atlas:stock-file', ((e: CustomEvent<{ symbol: string; name: string }>) => {
+    tour.stop();
+    mapContainer.getGlobe()?.closeTarget();
+    void file.openStock(e.detail.symbol, e.detail.name);
+  }) as EventListener);
+  window.addEventListener('atlas:open-marker', ((e: CustomEvent<string>) => {
+    const marker = mapContainer.getMarkers().find((m) => m.id === e.detail);
+    if (!marker) return;
+    brief.close();
+    stocks.close();
+    economy.close();
+    openFile(marker);
+  }) as EventListener);
 
   // Undersea cables are lines, so they have their own layer
   dataBridge.on('cables', (raw) => mapContainer.getGlobe()?.setCables((((raw as Rec).cables as Rec)?.rows ?? []) as Cable[]));
