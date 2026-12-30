@@ -1,10 +1,10 @@
-# Atlas Intel
+# Atlas Intel: a geospatial analyser for world events
 
 <img src="assets/atlas-intel.webp" width="100%" alt="The Atlas Intel app. A globe centred on the Middle East shows aircraft in yellow and fires in orange. A panel on the left lists ships a day through six key routes compared with last year. The Strait of Hormuz has 2 a day, down from 60. The Bosporus has 48, down from 81. Bab el-Mandeb, Malacca, Panama and Suez are marked normal.">
 
-**A live map of what's happening in the world, built to spot when separate sources point to the same event.**
+**Atlas Intel puts data on ships, aircraft, earthquakes, fires and news onto one globe. It's built to spot when separate sources point to the same event.**
 
-When something big happens, the signs show up in different places. Ships stop using a route, news coverage jumps, flights change course. Each source only shows part of it, so I'm bringing them together on one globe.
+When something big happens, the signs show up in different places. Ships stop using a route, news coverage jumps, flights change course. Each source only shows part of it, so I'm bringing them together.
 
 ## What it can spot
 
