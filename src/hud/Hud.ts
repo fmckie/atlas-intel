@@ -36,7 +36,7 @@ export class Hud {
     this.lightButton = h('button', { class: 'light', onClick: () => { map.ground.setAsNow(!map.ground.asNow); } }, '');
     const controls = h('div', { class: 'view-controls', role: 'group', 'aria-label': 'View' },
       h('button', { 'aria-label': 'Zoom in', title: 'Zoom in', onClick: () => map.zoomBy(1) }, '+'), h('button', { 'aria-label': 'Zoom out', title: 'Zoom out', onClick: () => map.zoomBy(-1) }, '−'),
-      this.lightButton, this.modeButton, h('button', { class: 'orbit', onClick: () => void map.toOrbit() }, 'Orbit'));
+      this.lightButton, this.modeButton, h('button', { class: 'orbit', onClick: () => { const v = map.read(); void map.flyTo({ lat: v.lat * 0.7, lng: v.lng, alt: 2.2 }); } }, 'Orbit'));
     const key = h('p', { class: 'dial-key' }, 'Last 24 hours, UTC', h('span', { class: 'quake' }, 'Earthquakes'), h('span', { class: 'news' }, 'Headlines'), h('span', { class: 'fire' }, 'Fires'));
     stage.append(this.readings, this.compass, this.lock, this.credit, this.label, controls, key);
     map.onMoved = () => void this.whichPhoto();
