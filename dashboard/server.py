@@ -798,6 +798,20 @@ async def intel_satellite(lat: float, lng: float):
     return out
 
 
+@app.get("/api/intel/country/{iso}/trade")
+def intel_country_trade(iso: str):
+    """Who a country trades with. The free service is slow, so the page asks for this after the rest of the file."""
+    import sys
+    if not re.fullmatch(r"[A-Z]{3}", iso):
+        raise HTTPException(400)
+    sys.path.insert(0, str(DASHBOARD_DIR.parent))
+    from feeds.country import trade
+    try:
+        return {"trade": trade(iso)}
+    except Exception:
+        raise HTTPException(502)
+
+
 @app.get("/api/intel/country/{iso}")
 def intel_country(iso: str):
     """One country's file, drawn from every feed that mentions it."""

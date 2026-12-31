@@ -130,3 +130,20 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 /* With a file open there is less room, so the readings stop short of the buttons */
 .stage:has(.target-file.open) .readings { right: 500px; overflow: hidden; flex-wrap: wrap; height: 38px; row-gap: 12px; }
 .stage:has(.target-file.open) .imagery-credit { right: 366px; }
+
+/* --- Walkthrough --- */
+.tour-bar { position: absolute; left: 50%; bottom: 24px; z-index: 90; display: none; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; width: min(720px, calc(100% - 28px)); padding: 0 14px 14px 18px; transform: translateX(-50%); background: rgba(5, 12, 19, 0.94); border: 1px solid rgba(95, 212, 255, 0.45); }
+.tour-bar.open { display: grid; }
+.tour-bar .track { grid-column: 1 / -1; display: flex; gap: 4px; margin: 0 -14px 8px -18px; }
+.tour-bar .track i { position: relative; flex: 1; height: 3px; background: rgba(150, 208, 234, 0.2); overflow: hidden; }
+.tour-bar .track i.done { background: var(--cyan); }
+.tour-bar .track i.now::after { content: ''; position: absolute; inset: 0; background: var(--cyan); transform-origin: left; animation: tour-hold var(--hold, 8s) linear both; }
+@keyframes tour-hold { from { transform: scaleX(0); } }
+.tour-bar h2 { font-size: 17px; } .tour-bar p { margin-top: 3px; font-size: 14px; line-height: 1.45; color: #cfe0e9; }
+.tour-bar button { height: 34px; padding: 0 14px; font-size: 14px; background: none; border: 1px solid var(--line); cursor: pointer; }
+.tour-bar button:hover { border-color: var(--cyan); color: var(--cyan); }
+.tour-bar .next { background: var(--cyan); border-color: var(--cyan); color: var(--ink); } .tour-bar .next:hover { background: #a5e6ff; color: var(--ink); }
+.stage:has(.tour-bar.open) :is(.brief, .target-file) { padding-bottom: 120px; }
+.stage:has(.tour-bar.open) :is(.readings, .dial-key, .view-controls) { visibility: hidden; }
+@media (max-width: 720px) { .tour-bar { grid-template-columns: 1fr 1fr; } .tour-bar .says { grid-column: 1 / -1; margin-bottom: 6px; } }
+@media (prefers-reduced-motion: reduce) { .tour-bar .track i.now::after { animation: none; } }

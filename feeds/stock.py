@@ -10,6 +10,7 @@ import math
 import re
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from statistics import mean
@@ -19,6 +20,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from feeds.common import DATA, get
+from feeds.company_why import alike, explain, headline, plain
 from feeds.country import km
 from feeds.shares import closes
 
@@ -47,6 +49,18 @@ def accounts(symbol: str) -> list[dict[str, Any]]:
         for v in filter(None, r.get(key, [])):
             years.setdefault(v["asOfDate"], {"to": v["asOfDate"], "currency": v["currencyCode"]})[key[6:]] = v["reportedValue"]["raw"]
     return [years[y] for y in sorted(years) if "OperatingRevenue" in years[y]]
+
+
+def quarter(symbol: str) -> dict[str, Any] | None:
+    """Profit in the latest reported quarter and the same one a year before. The source doesn't say when it was announced."""
+    now = int(time.time())
+    rows = get(f"{YAHOO}/ws/fundamentals-timeseries/v1/finance/timeseries/{symbol}", type="quarterlyNetIncome", period1=now - 2 * 31536000, period2=now).json()["timeseries"]["result"]
+    seen = sorted((v["asOfDate"], v["reportedValue"]["raw"], v["currencyCode"]) for r in rows for v in r.get("quarterlyNetIncome", []) if v)
+    if not seen:
+        return None
+    to, profit, currency = seen[-1]
+    before = next((p for d, p, c in seen if c == currency and abs((datetime.fromisoformat(to) - datetime.fromisoformat(d)).days - 365) <= 20), None)
+    return {"to": to, "profit": profit, "year_ago": before, "currency": currency}
 
 
 def split(year: dict[str, Any]) -> list[dict[str, Any]] | None:
@@ -112,12 +126,6 @@ def links(prices: dict[str, dict[Any, float]], symbol: str, market: tuple[str, s
     return {"weeks": len(pairs), "market": market[1], "per_market_1": round(beta, 1), "market_share": round(100 * r * r), "found": sorted(found, key=lambda f: {"strong": 0, "moderate": 1, "weak": 2}[f["strength"]]), "none": none}
 
 
-# Funds that follow each part of the US market, to tell a company's own move from one its whole sector made
-SECTORS = {"Energy": ("XLE", "energy companies"), "Technology": ("XLK", "technology companies"), "Financial Services": ("XLF", "banks and finance companies"), "Healthcare": ("XLV", "health care companies"),
-           "Consumer Cyclical": ("XLY", "shops, car makers and travel companies"), "Consumer Defensive": ("XLP", "food and household goods companies"), "Industrials": ("XLI", "industrial companies"),
-           "Basic Materials": ("XLB", "mining and materials companies"), "Utilities": ("XLU", "power and water companies"), "Real Estate": ("XLRE", "property companies"), "Communication Services": ("XLC", "media and telecoms companies")}
-
-
 def fit(ys: list[float], columns: list[list[float]]) -> list[float]:
     """Best-fit effect of several things at once on ys, by least squares."""
     centre = lambda v: [x - mean(v) for x in v]
@@ -136,34 +144,43 @@ def fit(ys: list[float], columns: list[list[float]]) -> list[float]:
     return [a[i][n] / a[i][i] for i in range(n)]
 
 
-def verdict(name: str, total: float, parts: list[dict[str, Any]], own: float, group: dict[str, Any] | None) -> str:
-    """One or two plain sentences on what the split shows."""
+def kind_of(total: float, parts: list[dict[str, Any]], own: float) -> str:
+    """What sort of move it was: "still", "over" (something should have moved it further), "lead", "mixed" or "own"."""
     if abs(total) < 0.5:
+        return "still"
+    way = 1 if total > 0 else -1
+    lead = max(p["share"] * way for p in parts)
+    if lead > max(abs(total) * 1.5, abs(total) + 1):
+        return "over"
+    if lead >= abs(total) * 0.5 and lead >= own * way:
+        return "lead"
+    return "mixed" if own * way < abs(total) * 0.5 else "own"
+
+
+def verdict(name: str, total: float, parts: list[dict[str, Any]], own: float) -> str:
+    """One or two plain sentences on what the split shows."""
+    kind = kind_of(total, parts, own)
+    if kind == "still":
         return f"{name} has barely moved this week."
     way, verb = (1, "rose") if total > 0 else (-1, "fell")
     said = f"{name} {verb} {abs(total):.1f}% this week. "
     moving = lambda p: f"{p['name']} {'falling' if p['moved'] < 0 else 'rising'}"
     pull = lambda p: f"{'pushed it up' if p['share'] > 0 else 'pulled it down'} about {abs(p['share']):.1f}%"
-    cap = lambda t: t[0].upper() + t[1:]
     lead = max(parts, key=lambda p: p["share"] * way)
-    if lead["share"] * way > max(abs(total) * 1.5, abs(total) + 1):
-        return said + f"{cap(moving(lead))} would normally have {pull(lead)}, so something else worked in its favour." if way < 0 else said + f"{cap(moving(lead))} would normally have {pull(lead)}, so something else held it back."
-    if lead["share"] * way >= abs(total) * 0.5 and lead["share"] * way >= own * way:
+    if kind == "over":
+        start = moving(lead)
+        return said + f"{start[0].upper()}{start[1:]} would normally have {pull(lead)}, so something else {'held it back' if way > 0 else 'worked in its favour'}."
+    if kind == "lead":
         return said + f"Most of that is what you’d expect from {moving(lead)}."
-    if own * way < abs(total) * 0.5:
+    if kind == "mixed":
         return said + "No single thing explains most of it."
     against = min(parts, key=lambda p: p["share"] * way)
-    others = " or ".join(p["name"] for p in parts)
     if against["share"] * way <= -max(1, abs(total) * 0.4):
-        said += f"That’s despite {moving(against)}, which would normally have {pull(against)}. "
-    else:
-        said += f"It isn’t explained by {others}. "
-    if group and group["week"] * way >= max(0.7, abs(total) * 0.4):
-        return said + f"Other {group['name']} {verb} too, by {abs(group['week']):.1f}%."
-    return said + ("Its sector didn’t move the same way, so the cause looks particular to this company." if group else "The cause looks particular to this company.")
+        return said + f"That’s despite {moving(against)}, which would normally have {pull(against)}."
+    return said + f"It isn’t explained by {' or '.join(p['name'] for p in parts)}."
 
 
-def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str, dict[Any, float]], found: list[dict[str, Any]], sector: str | None = None) -> dict[str, Any] | None:
+def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str, dict[Any, float]], found: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Splits this week's share price move into the market's part, the part that matches a price it usually follows, and the rest."""
     known = {d[1]: d for d in DRIVERS}
     use = [known[f["name"]] for f in found if f["strength"] != "weak"][:2]
@@ -174,16 +191,14 @@ def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str,
     if len(weeks) < 60:
         return None
     effect = fit(change(symbol), [change(c) for c in codes])
-    peers = SECTORS.get(sector or "")
-    now = closes([symbol, *codes, *([peers[0]] if peers else [])], "1mo")
+    now = closes([symbol, *codes], "1mo")
     if any(c not in now or len(now[c]) < 6 for c in [symbol, *codes]):
         return None
     last = lambda c: (now[c][-1] - now[c][-6]) if points.get(c) else (now[c][-1] / now[c][-6] - 1) * 100
     total = last(symbol)
     parts = [{"name": n, "moved": round(last(c), 2), "points": bool(points.get(c)), "share": round(k * last(c), 1)} for n, c, k in zip([market[1], *(d[1] for d in use)], codes, effect)]
     own = round(total - sum(p["share"] for p in parts), 1)
-    group = {"name": peers[1], "week": round(last(peers[0]), 1)} if peers and len(now.get(peers[0], [])) >= 6 else None
-    return {"total": round(total, 1), "parts": parts, "own": own, "sector": group, "answer": verdict(name, total, parts, own, group)}
+    return {"total": round(total, 1), "parts": parts, "own": own, "kind": kind_of(total, parts, own), "answer": verdict(plain(name), total, parts, own)}
 
 
 def about(name: str) -> dict[str, str] | None:
@@ -221,21 +236,37 @@ def attempt(job: Any, fallback: Any) -> Any:
         return fallback
 
 
+def stories(symbol: str, name: str) -> list[dict[str, str]]:
+    """Recent headlines about the company, newest first. Foreign listings are often only found by name."""
+    found: dict[str, dict[str, str]] = {}
+    for q in (symbol, plain(name)):
+        for n in attempt(lambda: get(f"{YAHOO}/v1/finance/search", q=q, quotesCount=1, newsCount=20).json()["news"], []):
+            if symbol in (n.get("relatedTickers") or [])[:4] or core(name).split(" ")[0] in n["title"].lower():
+                found[n["link"]] = {"title": n["title"], "by": n["publisher"], "at": datetime.fromtimestamp(n["providerPublishTime"], timezone.utc).isoformat(), "url": n["link"]}
+    return sorted(found.values(), key=lambda n: n["at"], reverse=True)
+
+
 def build(symbol: str) -> dict[str, Any] | None:
     who = next((r for r in search(symbol) if r["symbol"] == symbol), None)
     if not who:
         return None
     suffix = symbol.rsplit(".", 1)[1] if "." in symbol else ""
     market = MARKETS.get(suffix, EUROPE)
-    prices = attempt(lambda: weekly([symbol, market[0], *(d[0] for d in DRIVERS)]), {})
-    years = attempt(lambda: accounts(symbol), [])
+    with ThreadPoolExecutor(5) as pool:
+        jobs = {"years": pool.submit(attempt, lambda: accounts(symbol), []), "news": pool.submit(stories, symbol, who["name"]), "about": pool.submit(attempt, lambda: about(who["name"]), None), "quarter": pool.submit(attempt, lambda: quarter(symbol), None)}
+        prices = attempt(lambda: weekly([symbol, market[0], *(d[0] for d in DRIVERS)]), {})
+        linked = links(prices, symbol, market) if prices else None
+        jobs["peers"] = pool.submit(attempt, lambda: alike(symbol, who.get("sector"), prices[symbol], prices[market[0]]), [])
+        week = attempt(lambda: this_week(who["name"], symbol, market, prices, linked["found"]), None) if linked else None
+        years, news, told, peers, latest = (jobs[k].result() for k in ("years", "news", "about", "peers", "quarter"))
     sites = [s for s in json.loads((DATA / "company_sites.json").read_text())["sites"] if s["symbol"] == symbol or core(s["company"]) == core(who["name"])]
     parts = json.loads((DATA / "index_parts.json").read_text())["sp500"]["rows"] if (DATA / "index_parts.json").exists() else []
-    news = attempt(lambda: get(f"{YAHOO}/v1/finance/search", q=symbol, quotesCount=1, newsCount=12).json()["news"], [])
-    linked = links(prices, symbol, market) if prices else None
     ranked = [p["symbol"] for p in sorted(parts, key=lambda p: -p["weight"])]
-    line = list(prices.get(symbol, {}).values())
-    return {**who, "about": attempt(lambda: about(who["name"]), None), "history": [round(v, 4) for v in line], "accounts": years[-4:], "split": split(years[-1]) if years else None,
-            "links": linked, "week": attempt(lambda: this_week(who["name"], symbol, market, prices, linked["found"], who.get("sector")), None) if linked else None, "sites": sites, "nearby": nearby(sites),
-            "index": {"weight": next(p["weight"] for p in parts if p["symbol"] == symbol), "rank": ranked.index(symbol) + 1, "of": len(ranked)} if symbol in ranked else None,
-            "news": [{"title": n["title"], "by": n["publisher"], "at": datetime.fromtimestamp(n["providerPublishTime"], timezone.utc).isoformat(), "url": n["link"]} for n in news if symbol in (n.get("relatedTickers") or [])[:4] or core(who["name"]).split(" ")[0] in n["title"].lower()][:5]}
+    now = datetime.now(timezone.utc)
+    story = None
+    if week and week["kind"] != "still":
+        story = headline(news, who["name"], 1 if week["total"] > 0 else -1, now)
+        week["answer"] = explain(who["name"], week, week["kind"], week["answer"], peers, story)
+    return {**who, "about": told, "history": [round(v, 4) for v in prices.get(symbol, {}).values()], "accounts": years[-4:], "split": split(years[-1]) if years else None,
+            "links": linked, "week": week, "peers": peers, "quarter": latest, "reason": story, "sites": sites, "nearby": nearby(sites),
+            "index": {"weight": next(p["weight"] for p in parts if p["symbol"] == symbol), "rank": ranked.index(symbol) + 1, "of": len(ranked)} if symbol in ranked else None, "news": news[:5]}

@@ -75,13 +75,18 @@ const brief = new BriefPanel(stage, (id) => { const m = map.getMarkers().find((x
 const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage);
 const file = new TargetFile(stage, (path) => map.globe.drawPath(path), () => map.closeTarget(), () => map.globe.getSatellites().read());
 const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); };
-const page = (p: { open: () => void }) => () => { tour.stop(); file.close(); closePages(); app.all().forEach((x) => x.close()); p.open(); };
+const turnTo = (open: () => void) => { file.close(); closePages(); app.all().forEach((x) => x.close()); open(); };
+const page = (p: { open: () => void }) => () => { tour.stop(); turnTo(() => p.open()); };
 const openFile = (m: MapMarker): Promise<void> => { closePages(); void file.open(m); return map.open(m); };
 const openCountry = (iso: string, name: string) => { tour.stop(); file.close(); void file.openCountry(iso, name); };
 [new ChokepointPanel(), ...livePanels()].forEach((p, i) => { p.setPosition(290 + (i % 3) * 60, 74 + (i % 5) * 34); app.register(p); });
 
 const feeds = new FeedsPanel(stage, (id) => map.isLayerOn(id), (id) => map.toggleLayer(id), () => void tour.start());
-const tour: Tour = new Tour(map, feeds, openFile, () => file.close());
+const tour: Tour = new Tour(stage, map, feeds, {
+  marker: (m) => { app.all().forEach((x) => x.close()); void openFile(m); }, brief: () => turnTo(() => brief.open()), economy: () => turnTo(() => economy.open()),
+  markets: (id) => turnTo(() => markets.open(id)), company: (symbol, name) => { map.closeTarget(); void file.openStock(symbol, name); }, country: (iso, name) => { map.closeTarget(); void file.openCountry(iso, name); },
+  close: () => { file.close(); closePages(); },
+});
 const pages = [{ name: 'Brief', open: page(brief) }, { name: 'Markets', open: page(markets) }, { name: 'Stocks', open: page(stocks) }, { name: 'Economy', open: page(economy) }, { name: 'Live', open: page(livePage) }];
 const search = new Search({
   markers: () => map.getMarkers(), satellites: (q) => map.globe.getSatellites().find(q, 4),
@@ -146,7 +151,7 @@ listen<{ lat: number; lng: number; name: string; from: { name: string; iso: stri
 listen<{ lat: number; lng: number; alt?: number }>('atlas:fly-to', (c) => { const m = map.getMarkers().find((x) => x.kind === 'chokepoint' && x.lat === c.lat && x.lng === c.lng); if (m) void openFile(m); else void map.flyTo(c); });
 window.addEventListener('keydown', (e) => {
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) return;
-  if (e.key === 'Escape') tour.stop();
+  if (e.key === 'Escape') tour.stop(); // pages and files close themselves
   if (e.key === '+' || e.key === '=') map.zoomBy(1);
   if (e.key === '-') map.zoomBy(-1);
   if (e.key.toLowerCase() === 'h' && map.ground.active && !e.metaKey && !e.ctrlKey) { map.setMode(map.ground.mode === 'photo' ? 'hologram' : 'photo'); hud?.nameMode(); }

@@ -61,11 +61,25 @@ def inside(lat: float, lon: float, ring: list[list[float]]) -> bool:
     return hit
 
 
-def distance(lat: float, lon: float, rings: list[list[list[float]]]) -> float:
-    """Kilometres to the country's border or coast, or 0 inside it."""
-    if any(inside(lat, lon, r) for r in rings):
-        return 0
-    return min(km((lat, lon), (y, x)) for r in rings for x, y in r[:: max(1, len(r) // 400)])
+@lru_cache(maxsize=16)
+def boxes(iso: str) -> list[tuple[float, float, float, float]]:
+    """The box around each piece of a country, so far-away points can be ruled out without checking its coastline."""
+    return [(min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r)) for r in shapes()[iso]["rings"]]
+
+
+def distance(lat: float, lon: float, iso: str, within: float = 0) -> float:
+    """Kilometres to a country's border or coast, 0 inside it, or infinity if it is further than `within`."""
+    up = within / 110
+    side = up / max(math.cos(math.radians(min(abs(lat) + up, 85))), 0.08)
+    best = math.inf
+    for (a, b, c, d), ring in zip(boxes(iso), shapes()[iso]["rings"]):
+        if not b - up <= lat <= d + up or not any(a - side <= x <= c + side for x in (lon, lon - 360, lon + 360)):
+            continue
+        if inside(lat, lon, ring):
+            return 0
+        if within:
+            best = min(best, min(km((lat, lon), (y, x)) for x, y in ring[:: max(1, len(ring) // 400)]))
+    return best if best <= within else math.inf
 
 
 def read(name: str) -> dict[str, Any]:
@@ -125,7 +139,7 @@ def build(iso: str) -> dict[str, Any] | None:
     names = {name.lower(), shape["name"].lower()}
     near = []
     for a in rows(watch, "aircraft"):
-        d = distance(a["lat"], a["lon"], shape["rings"])
+        d = distance(a["lat"], a["lon"], iso, NEAR_KM)
         if d <= NEAR_KM:
             near.append({**a, "km": round(d)})
     since = watch.get("conflict", {}).get("to")
@@ -133,10 +147,6 @@ def build(iso: str) -> dict[str, Any] | None:
     harbours = [p for p in ports.get("rows", []) if p["iso"] == iso]
     total = lambda k: sum(p[k] for p in harbours)
     advice = next((a for a in rows(world, "advisories") if a["country"].lower() in names), None)
-    try:
-        partners = trade(iso)
-    except Exception:  # trade data is extra: the rest of the file should still open
-        partners = None
     try:
         uk = uk_advice(shape["name"])
     except Exception:  # no page for this country, or the site is down
@@ -155,12 +165,12 @@ def build(iso: str) -> dict[str, Any] | None:
         "market": next((m for m in rows(prices, "indexes") if m["iso"] == iso), None), "currency": next((c for c in rows(prices, "currencies") if iso in c["isos"]), None),
         "power": [{k: s[k] for k in ("name", "mw", "fuel", "lat", "lon")} for s in stations[:4]],
         "borders": sorted((b for b in rows(spots, "borders") if b["border"] == iso or iso == "USA"), key=lambda b: -max(b["cars"] or 0, b["lorries"] or 0))[:4],
-        "iso": iso, "name": name, "forecast": forecast, "advice": advice, "trade": partners,
+        "iso": iso, "name": name, "forecast": forecast, "advice": advice,
         "aircraft": {"near": sorted(near, key=lambda a: a["km"])[:12], "count": len(near), "within_km": NEAR_KM, "at": watch.get("aircraft", {}).get("fetched")},
         "conflict": {"events": len(recent), "deaths": sum(e["deaths"] for e in recent), "to": since, "worst": sorted(recent, key=lambda e: -e["deaths"])[:3]},
         "ports": {"count": len(harbours), "ships": total("ships"), "ships_year_ago": total("ships_year_ago"), "tankers": total("tankers"), "tankers_year_ago": total("tankers_year_ago"), "to": ports.get("to"), "days": ports.get("days")} if harbours else None,
         "blocked": next((c for c in rows(world, "censorship") if c["iso2"] == shape["iso2"]), None),
         "odds": [o for o in rows(world, "odds") if any(n in o["question"].lower() for n in names)][:4],
         "sanctions": [s for s in rows(world, "sanctions") if any(n in (s["title"] + s["summary"]).lower() for n in names)][:3],
-        "companies": sorted({(s["company"], s["symbol"]) for s in read("company_sites.json").get("sites", []) if distance(s["lat"], s["lon"], shape["rings"]) == 0})[:12] if len(shape["rings"]) < 400 else [],
+        "companies": sorted({(s["company"], s["symbol"]) for s in read("company_sites.json").get("sites", []) if distance(s["lat"], s["lon"], iso) == 0})[:12],
     }

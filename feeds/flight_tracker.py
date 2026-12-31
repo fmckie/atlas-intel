@@ -679,100 +679,6 @@ def generate_sample_data() -> dict:
 # MAIN FUNCTIONS
 # ============================================================================
 
-def fetch_flightradar24(regions=None) -> dict | None:
-    """
-    Fetch aircraft from FlightRadar24 public feed as fallback.
-    Converts FR24 format to OpenSky-compatible format.
-    FR24 public feed fields per aircraft:
-      [0]=icao24, [1]=lat, [2]=lon, [3]=heading, [4]=altitude(ft),
-      [5]=speed(kts), [6]=squawk, [7]=radar, [8]=type, [9]=registration,
-      [10]=timestamp, [11]=origin, [12]=destination, [13]=callsign,
-      [14]=?, [15]=?, [16]=airline, [17]=on_ground, [18]=vspeed
-    """
-    if regions is None:
-        # Cover key areas globally (lamax, lamin, lomin, lomax, limit)
-        regions = [
-            (70, 35, -15, 40, 1500),     # Europe
-            (35, 10, 25, 65, 500),        # Middle East
-            (55, 10, 95, 145, 800),       # East Asia / Pacific
-            (55, 25, -130, -60, 1500),    # North America
-            (10, -35, -80, -35, 300),     # South America
-            (35, 0, -20, 55, 300),        # Africa
-        ]
-    
-    all_states = []
-    for lamax, lamin, lomin, lomax, limit in regions:
-        try:
-            url = (
-                f"https://data-cloud.flightradar24.com/zones/fcgi/feed.js"
-                f"?faa=1&satellite=1&mlat=1&adsb=1&gnd=0&air=1"
-                f"&vehicles=0&estimated=0&gliders=0&stats=0"
-                f"&maxage=14400&limit={limit}"
-                f"&bounds={lamax},{lamin},{lomin},{lomax}"
-            )
-            resp = requests.get(url, timeout=15, headers={
-                "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
-            })
-            if resp.status_code != 200:
-                logger.warning(f"FR24 returned {resp.status_code} for region")
-                continue
-            
-            data = resp.json()
-            for key, val in data.items():
-                if not isinstance(val, list) or len(val) < 14:
-                    continue
-                
-                # FR24 feed format:
-                # [0]=icao24, [1]=lat, [2]=lon, [3]=heading, [4]=altitude_ft,
-                # [5]=speed_kts, [6]=squawk, [7]=radar, [8]=aircraft_type,
-                # [9]=registration, [10]=timestamp, [11]=origin_airport,
-                # [12]=dest_airport, [13]=flight_number, [14]=?, [15]=?,
-                # [16]=callsign, [17]=on_ground, [18]=vspeed
-                icao24 = str(val[0]).lower() if val[0] else key
-                try:
-                    lat = float(val[1]) if val[1] not in (None, '') else None
-                    lon = float(val[2]) if val[2] not in (None, '') else None
-                    heading = float(val[3]) if val[3] not in (None, '') else 0
-                    alt_ft = float(val[4]) if val[4] not in (None, '') else None
-                    speed_kts = float(val[5]) if val[5] not in (None, '') else None
-                except (ValueError, TypeError):
-                    continue
-                callsign = str(val[16]).strip() if len(val) > 16 and val[16] else (
-                    str(val[13]).strip() if len(val) > 13 and val[13] else "")
-                on_ground = bool(val[17]) if len(val) > 17 else False
-                try:
-                    vspeed = float(val[18]) if len(val) > 18 and val[18] not in (None, '') else 0
-                except (ValueError, TypeError):
-                    vspeed = 0
-                
-                if not lat or not lon:
-                    continue
-                
-                # Convert to OpenSky state vector format
-                alt_m = (alt_ft * 0.3048) if alt_ft else None
-                speed_ms = (speed_kts * 0.514444) if speed_kts else None
-                vspeed_ms = (vspeed * 0.00508) if vspeed else 0  # ft/min to m/s
-                
-                state = [
-                    icao24, callsign, "", int(time.time()), int(time.time()),
-                    lon, lat, alt_m, on_ground, speed_ms, heading, vspeed_ms,
-                    None, alt_m, None, False, 0
-                ]
-                all_states.append(state)
-            
-            time.sleep(0.3)  # Rate limit between regions
-            
-        except Exception as e:
-            logger.warning(f"FR24 region fetch failed: {e}")
-            continue
-    
-    if all_states:
-        logger.info(f"✓ FR24 fallback: fetched {len(all_states)} aircraft across {len(regions)} regions")
-        return {"time": int(time.time()), "states": all_states}
-    
-    return None
-
-
 def run_once(use_sample_data: bool = False):
     """Run a single fetch cycle"""
     logger.info("=" * 60)
@@ -783,18 +689,14 @@ def run_once(use_sample_data: bool = False):
     
     tracker = AircraftTracker()
     
-    # Fetch data: try OpenSky first, then FR24. Sample data only if asked for
+    # Sample data only if asked for
     if use_sample_data:
         data = generate_sample_data()
     else:
         data = tracker.fetch_all_aircraft()
-        
-        if data is None:
-            logger.info("OpenSky failed — trying FlightRadar24 fallback...")
-            data = fetch_flightradar24()
     
     if data is None:
-        logger.error("All live sources failed - keeping the last real data")
+        logger.error("OpenSky didn't answer - keeping the last real data")
         return False
     
     # Process data
@@ -858,11 +760,6 @@ def run_continuous(interval: int = 15, use_sample_data: bool = False):
                 data = generate_sample_data()
             else:
                 data = tracker.fetch_all_aircraft()
-                
-                # Fallback chain: OpenSky → FR24, then keep the last real data
-                if data is None:
-                    logger.info("OpenSky failed — trying FlightRadar24 fallback...")
-                    data = fetch_flightradar24()
                 
             
             if data is not None:

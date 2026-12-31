@@ -10,8 +10,8 @@ CHANNELS = [("SkyNews", "Sky News", "United Kingdom", "private"), ("aljazeeraeng
             ("France24_en", "France 24", "France", "public"), ("euronews", "Euronews", "Europe", "private"), ("NBCNews", "NBC News", "United States", "private"), ("ABCNews", "ABC News", "United States", "private"),
             ("livenowfox", "LiveNOW from Fox", "United States", "private"), ("trtworld", "TRT World", "Turkey", "state"), ("WION", "WION", "India", "private"), ("NHKWORLDJAPAN", "NHK World", "Japan", "public"),
             ("abcnewsaustralia", "ABC News Australia", "Australia", "public"), ("africanews", "Africanews", "Congo", "private")]
-# Without this YouTube answers with a cookie notice instead of the page
-HEADERS = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36", "Accept-Language": "en-GB,en", "Cookie": "SOCS=CAI"}
+# The cookie declines tracking. Without it YouTube answers with a cookie notice instead of the page
+HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)", "Accept-Language": "en-GB,en", "Cookie": "SOCS=CAI"}
 
 
 def read_page(page: str) -> dict[str, str] | None:

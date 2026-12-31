@@ -85,8 +85,8 @@ def test_weather_is_only_offered_when_it_fits_the_move():
 
 def test_a_big_pull_that_was_mostly_cancelled_is_not_called_the_explanation():
     part = lambda name, moved, share: {"name": name, "moved": moved, "share": share, "points": False}
-    said = verdict("Sasol", -1.5, [part("the S&P 500", 0.2, 0.1), part("oil", -9.0, -6.6)], 5.0, None)
+    said = verdict("Sasol", -1.5, [part("the S&P 500", 0.2, 0.1), part("oil", -9.0, -6.6)], 5.0)
     assert "Most of that" not in said and "pulled it down about 6.6%" in said and "something else worked in its favour" in said
-    assert "Most of that is what you’d expect from oil falling" in verdict("A", -5.0, [part("oil", -9.0, -4.0)], -1.0, None)
-    exxon = verdict("Exxon", 2.0, [part("the S&P 500", 0.2, 0.0), part("oil", -9.0, -3.8)], 5.8, {"name": "energy companies", "week": 2.0})
-    assert "despite oil falling" in exxon and "Other energy companies rose too" in exxon
+    assert "Most of that is what you’d expect from oil falling" in verdict("A", -5.0, [part("oil", -9.0, -4.0)], -1.0)
+    exxon = verdict("Exxon", 2.0, [part("the S&P 500", 0.2, 0.0), part("oil", -9.0, -3.8)], 5.8)
+    assert "despite oil falling" in exxon

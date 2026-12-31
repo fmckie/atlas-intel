@@ -24,7 +24,10 @@ interface Airport { iata_code: string; municipality: string; name: string }
 interface Quote { symbol: string; price: number; day: number; week: number; history: number[] }
 interface Link { name: string; size: number; points: boolean; effect: number; strength: string }
 type Year = { to: string; currency: string } & Record<string, number | undefined>;
+interface Trade { year: number; suppliers: Partner[]; customers: Partner[] }
 interface StockData {
+  peers: { symbol: string; name: string; alike: number; week: number }[]; reason: { title: string; by: string; at: string; url: string } | null;
+  quarter: { to: string; profit: number; year_ago: number | null; currency: string } | null;
   week: { total: number; parts: { name: string; moved: number; points: boolean; share: number }[]; own: number; answer: string } | null;
   symbol: string; name: string; exchange: string | null; sector: string | null; business: string | null; about: { text: string; url: string } | null; history: number[];
   accounts: Year[]; split: { name: string; of_100: number }[] | null;
@@ -38,7 +41,6 @@ interface CountryData {
   iso: string; name: string;
   forecast: { deaths: number; before: number | null } | null;
   advice: { level: number; updated: string } | null;
-  trade: { year: number; suppliers: Partner[]; customers: Partner[] } | null;
   aircraft: { near: { callsign: string | null; registration: string | null; type: string | null; km: number }[]; count: number; within_km: number };
   conflict: { events: number; deaths: number; to: string | null; worst: { place: string; date: string; deaths: number; sides: string[] }[] };
   ports: { ships: number; ships_year_ago: number; tankers: number; tankers_year_ago: number; to: string; days: number } | null;
@@ -415,6 +417,19 @@ export class TargetFile {
 
   /** One price: what happened, why, and who feels it. */
 
+  /** Trade figures arrive after the rest of the file, so nothing waits for them. */
+  private async fillTrade(id: string, iso: string, slot: HTMLElement): Promise<void> {
+    let t: Trade | null = null;
+    try {
+      const r = await fetch(`/api/intel/country/${iso}/trade`);
+      if (r.ok) t = (await r.json()).trade;
+    } catch { /* handled below */ }
+    if (this.open_ !== id) return;
+    const list = (title: string, rows: Partner[]) => h('section', null, h('h3', null, title), ...rows.map((x) => h('p', { class: 'line' }, h('span', null, x.country), h('b', null, `${x.share}%`))));
+    if (t?.suppliers.length || t?.customers.length) slot.replaceWith(list(`Main suppliers, ${t.year}`, t.suppliers), list(`Main customers, ${t.year}`, t.customers));
+    else replaceChildren(slot, h('h3', null, 'Who it trades with'), h('p', { class: 'note' }, 'No trade figures could be fetched just now.'));
+  }
+
   async openStock(symbol: string, name: string): Promise<void> {
     const id = `stock-${symbol}`;
     this.open_ = id;
@@ -446,6 +461,10 @@ export class TargetFile {
         ...w.parts.map((x) => { const a = assetNamed(x.name), text = `${x.name[0].toUpperCase()}${x.name.slice(1)} ${Math.abs(x.moved) < 0.05 ? 'didn’t move' : `${x.moved > 0 ? 'rose' : 'fell'} ${Math.abs(x.moved).toFixed(x.points ? 2 : 1)}${x.points ? ' points' : '%'}`}`; return row(a ? h('button', { class: 'go', title: 'See why', onClick: () => openAsset(a.id) }, text) : text, x.share); }),
         row('Everything else', w.own), h('p', { class: 'note' }, 'Worked out from how it moved with these over two years. “Everything else” is what they can’t explain, such as company news.'));
     }
+    if (c.reason) section('A reason given', h('p', null, h('a', { href: sanitizeURL(c.reason.url), target: '_blank', rel: 'noopener noreferrer' }, c.reason.title), h('small', null, `${c.reason.by}, ${when(c.reason.at)?.split(',')[0] ?? ''}`)));
+    if (c.peers.length) section('Companies that usually move like it',
+      ...c.peers.map((x) => h('p', { class: 'line' }, h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:stock-file', { detail: { symbol: x.symbol, name: x.name } })); } }, x.name), h('b', { class: x.week >= 0 ? 'up' : 'down' }, `${signed(x.week)}%`))),
+      h('p', { class: 'note' }, 'This week’s move. Picked from the same part of the S&P 500 by how closely two years of weekly moves match, with the whole market’s moves taken out.'));
     if (c.week && c.about) section('What it does', h('p', null, c.about.text));
     if (c.split && last) {
       const bar = h('div', { class: 'split', 'aria-hidden': 'true' }, ...c.split.map(() => h('i', null)));
@@ -462,7 +481,8 @@ export class TargetFile {
     }
     if (last) {
       const first = c.accounts[0];
-      section('The business in numbers', line(`Sales, ${year(last)[0].toLowerCase()}${year(last).slice(1)}`, money(last.OperatingRevenue)), first !== last ? line(`Sales, ${year(first)[0].toLowerCase()}${year(first).slice(1)}`, money(first.OperatingRevenue)) : null,
+      const q = c.quarter, cash = (v: number) => `${v < 0 ? 'Loss of ' : ''}${Math.abs(v) >= 1e12 ? `${f(Math.abs(v) / 1e12, 2)} trillion` : Math.abs(v) >= 1e9 ? `${f(Math.abs(v) / 1e9, 1)} billion` : `${f(Math.abs(v) / 1e6)} million`} ${q?.currency ?? ''}`.trim(), month = (v: string) => new Date(`${v}T12:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+      section('The business in numbers', q ? line(`Profit, quarter to ${month(q.to)}`, cash(q.profit)) : null, q && q.year_ago !== null ? line('Same quarter a year before', cash(q.year_ago)) : null, line(`Sales, ${year(last)[0].toLowerCase()}${year(last).slice(1)}`, money(last.OperatingRevenue)), first !== last ? line(`Sales, ${year(first)[0].toLowerCase()}${year(first).slice(1)}`, money(first.OperatingRevenue)) : null,
         line(`${(last.NetIncome ?? 0) < 0 ? 'Loss' : 'Profit'}, ${year(last)[0].toLowerCase()}${year(last).slice(1)}`, money(last.NetIncome === undefined ? undefined : Math.abs(last.NetIncome))), first !== last ? line(`${(first.NetIncome ?? 0) < 0 ? 'Loss' : 'Profit'}, ${year(first)[0].toLowerCase()}${year(first).slice(1)}`, first.NetIncome === undefined ? null : money(Math.abs(first.NetIncome))) : null,
         line('Spent on sites and equipment', money(last.CapitalExpenditure === undefined ? undefined : -last.CapitalExpenditure)), line('Spent on research', money(last.ResearchAndDevelopment)),
         line('Paid to shareholders in dividends', money(last.CashDividendsPaid === undefined ? undefined : -last.CashDividendsPaid)), line('Debt', money(last.TotalDebt)), line('Cash', money(last.CashAndCashEquivalents)));
@@ -534,10 +554,9 @@ export class TargetFile {
     ] as Row[]).map(([k, v]) => (v ? h('p', { class: 'line wide' }, h('span', null, k), h('b', null, v)) : null)));
     section('Coming elections', c.elections.map((e) => line(e.what, day(e.date))));
     section('Deadliest recent events', c.conflict.worst.filter((e) => e.deaths > 0).map((e) => line(`${e.place}, ${day(e.date)}`, `${f(e.deaths)} ${e.deaths === 1 ? 'death' : 'deaths'}`)));
-    if (c.trade) {
-      section(`Main suppliers, ${c.trade.year}`, c.trade.suppliers.map((t) => line(t.country, `${t.share}%`)));
-      section(`Main customers, ${c.trade.year}`, c.trade.customers.map((t) => line(t.country, `${t.share}%`)));
-    }
+    const slot = h('section', null, h('h3', null, 'Who it trades with'), h('p', { class: 'note' }, 'Looking this up. The free trade service is slow.'));
+    this.el.insertBefore(slot, this.el.querySelector('footer'));
+    void this.fillTrade(id, iso, slot);
     section('What people are betting', c.odds.map((o) => h('p', { class: 'line' }, link(o.question, o.url), h('b', null, `${Math.round(o.chance)}%`))));
     section('US sanctions notices', c.sanctions.map((x) => h('p', { class: 'line' }, link(x.title, x.url), h('b', null, day(x.date)))));
     section('Biggest power stations', c.power.map((x) => line(`${x.name}, ${x.fuel.toLowerCase()}`, `${f(x.mw)} MW`)));
