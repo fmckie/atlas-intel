@@ -1,0 +1,110 @@
+/* ============================================================================
+   Atlas Intel — Pages and files as instruments
+   No slabs: a page is light on dark space, and the globe moves into the room it
+   leaves. Green is up, red is down, amber is unusual, cyan is something to use.
+   ============================================================================ */
+:root { --up: #5fe0a0; --down: #ff8069; --hair: linear-gradient(90deg, rgba(120, 214, 246, 0.42), rgba(120, 214, 246, 0.05)) 1; }
+
+.stage.covered .feeds { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+.feeds { transition: opacity 0.35s; }
+
+/* --- Pages --- */
+.brief { width: min(600px, 100%); padding: 24px 76px 30px 30px; border: 0; background: linear-gradient(90deg, rgba(3, 9, 15, 0.93), rgba(3, 9, 15, 0.86) calc(100% - 76px), rgba(3, 9, 15, 0)); }
+.stage[data-mode='ground'] .brief { background: rgba(3, 9, 15, 0.93); }
+.brief.stocks, .brief.economy, .brief.live { width: min(880px, max(60vw, 560px), 100%); }
+.brief.markets { width: min(1080px, max(64vw, 620px), 100%); }
+.brief header { align-items: center; padding-bottom: 14px; border-bottom: 1px solid; border-image: var(--hair); }
+.brief h2 { font-size: 30px; }
+.brief article { border-top: 1px solid; border-image: var(--hair); }
+.brief footer { margin-top: 26px; border-top: 1px solid; border-image: var(--hair); }
+.brief.fresh.open > * { animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.brief.fresh.open > :nth-child(2) { animation-delay: 0.05s; } .brief.fresh.open > :nth-child(3) { animation-delay: 0.1s; } .brief.fresh.open > :nth-child(n + 4) { animation-delay: 0.15s; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+
+/* --- The dial --- */
+.dial-face { position: relative; display: block; width: 100%; aspect-ratio: 1; --tone: #a9cfe0; }
+.dial-face.up { --tone: var(--up); } .dial-face.down { --tone: var(--down); } .dial-face.odd { --tone: var(--amber); }
+.dial-face svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dial-face path { fill: none; }
+.dial-face .track { stroke: rgba(120, 190, 220, 0.2); stroke-width: 1.4; }
+.dial-face .band { stroke: rgba(150, 214, 240, 0.26); stroke-width: 6; }
+.dial-face .tick { stroke: rgba(170, 220, 240, 0.55); stroke-width: 1; }
+.dial-face .value { stroke: var(--tone); stroke-width: 6; stroke-dasharray: 1; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--tone) 65%, transparent)); }
+.dial-face .hand { stroke: #fff; stroke-width: 1.8; }
+.dial-face b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ice); }
+.dial-face.up b, .dial-face.down b, .dial-face.odd b { color: var(--tone); }
+.fresh .dial-face .value { animation: sweep 0.9s 0.15s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes sweep { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.dial-note { padding: 10px 0 2px; font-size: 13px; line-height: 1.45; color: var(--dim); }
+
+/* --- Markets --- */
+.strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; padding-top: 16px; }
+.brief .strip button { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 8px 6px 10px; text-align: center; }
+.strip button > span:last-child { display: block; margin-top: 4px; font-size: 13px; line-height: 1.25; color: var(--dim); }
+.brief .strip button:hover { background: rgba(95, 212, 255, 0.08); }
+.brief .strip [aria-pressed='true'] { background: linear-gradient(rgba(95, 212, 255, 0.03), rgba(95, 212, 255, 0.17)); box-shadow: inset 0 -2px var(--cyan); }
+.strip [aria-pressed='true'] > span:last-child { color: var(--ice); }
+.markets .answer { padding: 20px 0 6px; max-width: 34em; font-size: 23px; line-height: 1.32; text-wrap: pretty; }
+.chain { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) 188px minmax(0, 1.15fr); gap: 74px; align-items: start; padding: 16px 0 24px; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wires path { fill: none; stroke: var(--up); } .wires .down { stroke: var(--down); }
+.wires .wire { opacity: 0.42; stroke-dasharray: 1; }
+.wires .flow { stroke-width: 2; stroke-dasharray: 3 21; stroke-linecap: round; opacity: 0.95; animation: flow 1.5s linear infinite; }
+.fresh .wires .wire { animation: sweep 0.7s 0.3s ease-out backwards; } .fresh .wires .wire.to-effect { animation-delay: 0.75s; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+.chain h3, .traders h3 { margin: 0 0 8px; font-size: 14px; font-weight: 400; color: var(--dim); }
+.causes h3:not(:first-child) { margin-top: 18px; }
+.cause { padding: 0 0 12px; } .cause > b { display: block; font-size: 17px; line-height: 1.3; } .cause.up > b { color: var(--up); } .cause.down > b { color: var(--down); }
+.cause p, .fact, .unknown { padding-top: 5px; font-size: 14px; line-height: 1.4; } .cause small, .fact small { display: block; font-size: 12.5px; color: var(--dim); }
+.brief .cause summary { padding: 5px 0 0; font-size: 13px; }
+.unknown { color: #c7d7e0; }
+.core { position: sticky; top: 24px; margin-top: 30px; padding: 18px 14px 16px; text-align: center; background: radial-gradient(circle at 50% 38%, rgba(95, 212, 255, 0.13), rgba(95, 212, 255, 0.02) 72%); border: 1px solid rgba(130, 214, 244, 0.34); --tone: var(--ice); }
+.core.up { --tone: var(--up); } .core.down { --tone: var(--down); }
+.core > span { display: block; font-size: 15px; } .core > strong { display: block; font-size: 38px; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--tone); }
+.core .spark { margin: 10px 0 8px; color: var(--tone); } .core .spark svg { height: 52px; } .core small { font-size: 13px; color: var(--dim); }
+.effects .note { margin: -4px 0 8px; font-size: 14px; color: #c7d7e0; }
+.effects .head, .brief .effect { display: grid; grid-template-columns: minmax(0, 1fr) 62px 66px; gap: 3px 8px; align-items: baseline; width: 100%; text-align: left; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.effects .head { font-size: 12.5px; color: var(--dim); } .effects .head span:not(:first-child), .effect > .usually, .effect > b { text-align: right; }
+.brief .effect { padding: 5px 0; } .effect > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .effect .usually { color: var(--dim); }
+.effect:hover > span:first-child { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+.effect .track { grid-column: 1 / -1; position: relative; height: 5px; background: linear-gradient(rgba(170, 220, 240, 0.7), rgba(170, 220, 240, 0.7)) 50% / 1px 100% no-repeat, rgba(120, 190, 220, 0.1); }
+.effect .track i { position: absolute; top: 0; height: 100%; } .effect .track i.up { left: 50%; } .effect .track i.down { right: 50%; }
+.effect .usual { box-shadow: inset 0 0 0 1px rgba(190, 226, 242, 0.75); } .effect .real { top: 1px !important; height: 3px !important; } .effect .real.up { background: var(--up); } .effect .real.down { background: var(--down); }
+.traders { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 46px; padding: 20px 0 4px; border-top: 1px solid; border-image: var(--hair); }
+.traders p { display: grid; grid-template-columns: 128px 1fr 40px; gap: 12px; align-items: center; padding: 3px 0; font-size: 14px; } .traders i { display: block; height: 7px; background: #eaf4f9; } .traders .buys i { background: none; box-shadow: inset 0 0 0 1.5px var(--cyan); } .traders b { text-align: right; font-variant-numeric: tabular-nums; }
+.brief .aside { padding-top: 14px; font-size: 13.5px; color: var(--dim); }
+
+/* --- Economy --- */
+.focus { position: sticky; top: -24px; z-index: 3; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 34px; padding: 20px 0 16px; background: linear-gradient(rgba(3, 10, 16, 0.98) 86%, rgba(3, 10, 16, 0)); }
+.focus h3 { margin: 0; font-size: 16px; font-weight: 400; } .focus strong { display: block; font-size: 42px; line-height: 1.15; font-variant-numeric: tabular-nums; } .focus .odd strong, .focus .odd .where { color: var(--amber); }
+.focus .where { font-size: 15px; } .focus .reading > p:last-child { padding-top: 6px; font-size: 15px; color: #c7d7e0; }
+.history svg { display: block; width: 100%; height: 128px; } .history .line { fill: none; stroke: #8fdcff; stroke-width: 1.8; vector-effect: non-scaling-stroke; } .history .area { fill: rgba(95, 212, 255, 0.1); }
+.ends { display: flex; justify-content: space-between; gap: 12px; padding-top: 6px; font-size: 12.5px; color: var(--dim); }
+.wall-of-dials { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 8px; padding-top: 8px; }
+.brief .tile { display: flex; flex-direction: column; justify-content: flex-start; padding: 8px 8px 10px; text-align: center; } .tile .dial-face { width: 88px; margin: 0 auto; } .tile > span:last-child { display: block; margin-top: 4px; font-size: 13px; line-height: 1.3; color: #c7d7e0; }
+.brief .tile:hover { background: rgba(95, 212, 255, 0.08); } .brief .tile[aria-pressed='true'] { background: rgba(95, 212, 255, 0.13); box-shadow: inset 0 -2px var(--cyan); }
+.economy article { padding: 18px 0 12px; } .economy article h3 { font-size: 17px; }
+
+/* --- Brief --- */
+.brief .money { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; align-items: start; padding: 16px 0 18px; }
+.brief .money > * { align-self: start; padding: 4px 2px; text-align: center; } .money .dial-face { width: min(76px, 100%); margin: 0 auto; } .money .dial-face b { font-size: 13px; } .money button > b { display: block; margin-top: 4px; font-size: 13px; line-height: 1.25; } .money button > span:last-child { display: block; padding-top: 3px; font-size: 12px; line-height: 1.3; color: var(--dim); }
+.brief .money button:hover { background: rgba(95, 212, 255, 0.08); }
+
+/* --- Stocks --- */
+.brief.stocks input { padding: 11px 14px; border: 1px solid rgba(130, 214, 244, 0.34); background: rgba(95, 212, 255, 0.06); } .brief.stocks input:focus-visible { outline: 1px solid var(--cyan); outline-offset: 0; }
+.treemap button { --edge: var(--up); --deep: #0f7d50; background: color-mix(in srgb, var(--deep) calc(var(--s) * 88%), #0b1a25); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--edge) calc(18% + var(--s) * 60%), transparent); }
+.treemap button.fell { --edge: var(--down); --deep: #a8331f; }
+.stocks .spans button[aria-pressed='true'] { background: var(--cyan); }
+
+/* --- Files and floating panels: glass over the globe --- */
+.target-file, .panel { background: linear-gradient(rgba(10, 30, 43, 0.74), rgba(4, 11, 18, 0.84)); border: 1px solid rgba(130, 214, 244, 0.26); box-shadow: inset 0 1px rgba(190, 238, 255, 0.34), 0 18px 50px rgba(0, 0, 0, 0.5); backdrop-filter: blur(16px) saturate(1.25); -webkit-backdrop-filter: blur(16px) saturate(1.25); }
+.target-file section, .target-file dl > div, .panel-header, .panel-footer { border-image: var(--hair); }
+.target-file .pull { font-size: 13.5px; } .target-file .track { height: 14px; background: linear-gradient(rgba(190, 226, 242, 0.8), rgba(190, 226, 242, 0.8)) 50% / 1px 100% no-repeat, rgba(120, 190, 220, 0.1); }
+.target-file .track i { box-shadow: 0 0 8px currentColor; } .target-file .track i.up { color: var(--up); background: var(--up); } .target-file .track i.down { color: var(--down); background: var(--down); }
+
+@media (max-width: 1100px) { .chain { gap: 46px; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1fr); } .core > strong { font-size: 30px; } }
+@media (max-width: 820px) {
+  .brief { padding: 16px; background: rgba(3, 9, 15, 0.96); } .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } .brief .money { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chain { grid-template-columns: minmax(0, 1fr); gap: 20px; } .core { order: -1; } .traders, .focus { grid-template-columns: minmax(0, 1fr); } .focus { position: static; gap: 12px; } .markets .answer { font-size: 19px; } .strip .dial-face b { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .brief.fresh.open > *, .fresh .dial-face .value, .fresh .wires .wire, .wires .flow { animation: none; } .feeds, .stage.covered .feeds { transition: none; } }

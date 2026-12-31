@@ -59,7 +59,7 @@ Atlas saves each day's brief, with every forecast it showed, so I can later chec
 
 ## What moved, and why
 
-**Markets** lists the prices that moved most, each with the reason in one sentence. Open one to see:
+**Markets** shows each price on a dial, so you can see at a glance whether this week was normal. Pick one for the reason in a sentence, with lines running from the causes to the price and on to the companies it touches:
 
 - **Why:** the headlines that give a cause. One only counts if it says the price moved the way it really did. If none does, Atlas says it doesn't know.
 - **Pulling the other way:** causes that would normally push the price in the opposite direction.

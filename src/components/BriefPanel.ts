@@ -4,6 +4,7 @@
 // what published odds and forecasts say comes next. Built by feeds/brief.py.
 // ============================================================================
 
+import { dial, weeks } from '@/components/dial';
 import { dataBridge } from '@/services/data-bridge';
 import { assets, openAsset, type Asset } from '@/services/why';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
@@ -11,7 +12,7 @@ import { sanitizeURL } from '@/utils/sanitize';
 
 interface Report { title: string; url: string; outlet: string; country: string; control: string }
 interface Fact { text: string; source: string; date?: string; url?: string; lat?: number; lon?: number; chance?: number; week?: number }
-interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; files: [string, string][]; lat: number | null; lon: number | null; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[]; events?: (Fact & { id: string })[]; wording?: Wording[]; supplies?: Supply[] }
+interface Story { title: string; topic: string; countries: string[]; outlets: number; places: string[]; files: [string, string][]; lat: number | null; lon: number | null; spot?: string | null; from?: [string, string][]; new: boolean | null; reports: Report[]; measured: Fact[]; ahead: Fact[]; events?: (Fact & { id: string })[]; wording?: Wording[]; supplies?: Supply[] }
 interface Wording { subject: string; words: { word: string; outlets: string[] }[] }
 interface Company { symbol: string; name: string; effect: number }
 interface Supply { good: string; year: number; why: string[]; price: { price: number; week: number; unit: string }; buyers: { name: string; share: number }[]; rose: Company[]; fell: Company[] }
@@ -33,15 +34,38 @@ const day = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00Z`).toLocaleDate
 export class BriefPanel {
   readonly el = h('section', { class: 'brief', 'aria-label': 'Today’s brief' });
 
-  constructor(parent: HTMLElement, private fly: (lat: number, lng: number) => void, private show: (id: string) => void) {
+  constructor(parent: HTMLElement, private show: (id: string) => void) {
     parent.appendChild(this.el);
     dataBridge.on('brief', () => { if (this.isOpen) this.render(); });
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); });
   }
 
   get isOpen(): boolean { return this.el.classList.contains('open'); }
-  close(): void { this.el.classList.remove('open'); }
-  open(): void { this.render(); this.el.classList.add('open'); this.el.scrollTop = 0; }
+  close(): void {
+    if (!this.isOpen) return;
+    this.el.classList.remove('open');
+    window.clearTimeout(this.timer);
+    this.reading = null;
+    window.dispatchEvent(new CustomEvent('atlas:story', { detail: null }));
+  }
+  open(): void { this.el.classList.add('open', 'fresh'); this.render(); this.el.scrollTop = 0; }
+
+  private reading: string | null = null;
+  private timer = 0;
+  private watch = new IntersectionObserver((seen) => {
+    const story = seen.find((e) => e.isIntersecting) && this.stories.get(seen.find((e) => e.isIntersecting)!.target);
+    window.clearTimeout(this.timer);
+    if (story && story.title !== this.reading) this.timer = window.setTimeout(() => this.follow(story), 380);
+  }, { root: this.el, rootMargin: '-24% 0px -58% 0px' });
+  private stories = new Map<Element, Story>();
+
+  /** Turn the globe to a story, and mark the countries whose press reported it. */
+  private follow(s: Story): void {
+    if (!this.isOpen || s.lat === null || s.lon === null) return;
+    this.reading = s.title;
+    const from = (s.from ?? []).map(([name, iso]) => ({ name, iso, outlets: s.reports.filter((r) => r.country === name).map((r) => r.outlet) }));
+    window.dispatchEvent(new CustomEvent('atlas:story', { detail: { lat: s.lat, lng: s.lon, name: s.spot ?? s.places[0], from } }));
+  }
 
   private shown = new Map<string, string>(); // goods already explained under an earlier story
 
@@ -52,6 +76,8 @@ export class BriefPanel {
 
   private render(): void {
     this.shown.clear();
+    this.watch.disconnect();
+    this.stories.clear();
     const b = dataBridge.getCached<Brief>('brief');
     const close = h('button', { class: 'close', 'aria-label': 'Close brief', onClick: () => this.close() }, '×');
     if (!b) {
@@ -63,7 +89,7 @@ export class BriefPanel {
       h('header', null, h('div', null, h('h2', null, date),
         h('p', null, `${b.press.headlines.toLocaleString('en-GB')} headlines from ${b.press.answered} outlets, updated ${timeAgo(new Date(b.generated_at).getTime())}`)), close),
       h('div', { class: 'money' }, ...(assets().length ? [...assets()].filter((a) => !a.quiet).sort((x, y) => Math.abs(y.week) - Math.abs(x.week)).slice(0, 6).map((a) => this.asset(a)) : b.money.map((m) => this.price(m)))),
-      ...b.stories.map((s) => this.story(s, b.compared_with)),
+      ...b.stories.map((s) => { const el = this.story(s, b.compared_with); this.stories.set(el, s); this.watch.observe(el); return el; }),
       ...(b.recorded?.length ? [this.list('Other events in the last two days', b.recorded.map((e) => this.fact({ text: e.text, url: e.url, source: `${e.reporter}, listed by Wikipedia’s editors`, date: e.date })))] : []),
       ...(b.elections?.length ? [this.list('Elections in the next six weeks', b.elections.map((e) => this.fact({ text: `${e.country}: ${e.what}`, source: 'Wikipedia', date: e.date })))] : []),
       ...(b.notable.length ? [this.list('Also measured or announced', b.notable.map((n) => this.fact(n)))] : []),
@@ -73,7 +99,8 @@ export class BriefPanel {
   }
 
   private asset(a: Asset): HTMLElement {
-    return h('button', { title: 'See why', onClick: () => openAsset(a.id) }, h('span', null, a.name), h('b', { class: a.week >= 0 ? 'up' : 'down' }, `${signed(a.week, 1)}%`), h('span', null, a.why[0] ? `${a.why[0].cause[0].toUpperCase()}${a.why[0].cause.slice(1)}` : 'No clear reason given'));
+    const w = weeks(a.history, a.week);
+    return h('button', { title: 'See why', onClick: () => openAsset(a.id) }, dial(a.week / w.most, w.usual / w.most, a.week >= 0 ? 'up' : 'down', `${signed(a.week, 1)}%`), h('b', null, a.name), h('span', null, a.why[0] ? `${a.why[0].cause[0].toUpperCase()}${a.why[0].cause.slice(1)}` : 'No clear reason given'));
   }
 
   private price(m: Money): HTMLElement {
@@ -91,7 +118,7 @@ export class BriefPanel {
       h('p', { class: 'meta' }, [s.topic, where, status].filter(Boolean).join(' · ')),
       h('h3', null, s.title),
       h('p', { class: 'reach' }, `Reported in ${s.countries.length} countries`,
-        s.lat !== null && s.lon !== null ? h('button', { onClick: () => this.fly(s.lat!, s.lon!) }, 'Show on globe') : null,
+        s.lat !== null && s.lon !== null ? h('button', { onClick: () => this.follow(s) }, 'Show on globe') : null,
         ...s.files.map(([name, iso]) => h('button', { onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso, name } })); } }, `${name} file`))),
       h('h4', null, 'How it’s being told'), h('ul', { class: 'reports' }, ...reports.slice(0, 4)),
       more.length ? h('details', null, h('summary', null, `${more.length} more`), h('ul', { class: 'reports' }, ...more)) : null,

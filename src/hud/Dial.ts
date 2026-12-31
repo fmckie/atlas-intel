@@ -30,7 +30,7 @@ export class Dial {
     dataBridge.on('earthquakes', (d) => { this.quakes = ((d as Rec).earthquakes as Rec[] ?? []).map((q) => ({ id: `eq-${q.id}`, at: new Date(String(q.time)).getTime(), size: Number(q.magnitude) || 0, place: String(q.place ?? '') })).filter((q) => Date.now() - q.at < DAY); });
     dataBridge.on('wildfires', (d) => { this.fires = this.count(((d as Rec).fires as Rec[] ?? []).map((f) => f.detected)); });
     dataBridge.on('press', (d) => { this.headlines = this.count((((d as Rec).times as string[]) ?? [])); });
-    stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); this.pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+    stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); this.pointer = (e.target as Element).tagName === 'CANVAS' ? { x: e.clientX - r.left, y: e.clientY - r.top } : null; });
     stage.addEventListener('click', (e) => { if (this.over && this.shown > 0.5) { e.stopPropagation(); window.dispatchEvent(new CustomEvent('atlas:open-marker', { detail: this.over.id })); } }, true);
   }
 

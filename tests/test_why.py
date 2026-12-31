@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from feeds.stock import fit
+from feeds.stock import fit, verdict
 from feeds.tv import read_page
 from feeds.why import ASSETS, heating, honest, read, read_storage, reasons, sentence
 
@@ -81,3 +81,12 @@ def test_weather_is_only_offered_when_it_fits_the_move():
     assert "the weather fits" in sentence("US natural gas", -1, -12.8, 3, [], [mild])
     assert "the weather fits" not in sentence("US natural gas", 1, 12.8, 3, [], [mild])
     assert heating({"place": "Europe", "ahead": 24.0, "usual": 20.0, "date": "2026-07-01"})["push"] == 0
+
+
+def test_a_big_pull_that_was_mostly_cancelled_is_not_called_the_explanation():
+    part = lambda name, moved, share: {"name": name, "moved": moved, "share": share, "points": False}
+    said = verdict("Sasol", -1.5, [part("the S&P 500", 0.2, 0.1), part("oil", -9.0, -6.6)], 5.0, None)
+    assert "Most of that" not in said and "pulled it down about 6.6%" in said and "something else worked in its favour" in said
+    assert "Most of that is what you’d expect from oil falling" in verdict("A", -5.0, [part("oil", -9.0, -4.0)], -1.0, None)
+    exxon = verdict("Exxon", 2.0, [part("the S&P 500", 0.2, 0.0), part("oil", -9.0, -3.8)], 5.8, {"name": "energy companies", "week": 2.0})
+    assert "despite oil falling" in exxon and "Other energy companies rose too" in exxon

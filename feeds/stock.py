@@ -136,6 +136,33 @@ def fit(ys: list[float], columns: list[list[float]]) -> list[float]:
     return [a[i][n] / a[i][i] for i in range(n)]
 
 
+def verdict(name: str, total: float, parts: list[dict[str, Any]], own: float, group: dict[str, Any] | None) -> str:
+    """One or two plain sentences on what the split shows."""
+    if abs(total) < 0.5:
+        return f"{name} has barely moved this week."
+    way, verb = (1, "rose") if total > 0 else (-1, "fell")
+    said = f"{name} {verb} {abs(total):.1f}% this week. "
+    moving = lambda p: f"{p['name']} {'falling' if p['moved'] < 0 else 'rising'}"
+    pull = lambda p: f"{'pushed it up' if p['share'] > 0 else 'pulled it down'} about {abs(p['share']):.1f}%"
+    cap = lambda t: t[0].upper() + t[1:]
+    lead = max(parts, key=lambda p: p["share"] * way)
+    if lead["share"] * way > max(abs(total) * 1.5, abs(total) + 1):
+        return said + f"{cap(moving(lead))} would normally have {pull(lead)}, so something else worked in its favour." if way < 0 else said + f"{cap(moving(lead))} would normally have {pull(lead)}, so something else held it back."
+    if lead["share"] * way >= abs(total) * 0.5 and lead["share"] * way >= own * way:
+        return said + f"Most of that is what you’d expect from {moving(lead)}."
+    if own * way < abs(total) * 0.5:
+        return said + "No single thing explains most of it."
+    against = min(parts, key=lambda p: p["share"] * way)
+    others = " or ".join(p["name"] for p in parts)
+    if against["share"] * way <= -max(1, abs(total) * 0.4):
+        said += f"That’s despite {moving(against)}, which would normally have {pull(against)}. "
+    else:
+        said += f"It isn’t explained by {others}. "
+    if group and group["week"] * way >= max(0.7, abs(total) * 0.4):
+        return said + f"Other {group['name']} {verb} too, by {abs(group['week']):.1f}%."
+    return said + ("Its sector didn’t move the same way, so the cause looks particular to this company." if group else "The cause looks particular to this company.")
+
+
 def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str, dict[Any, float]], found: list[dict[str, Any]], sector: str | None = None) -> dict[str, Any] | None:
     """Splits this week's share price move into the market's part, the part that matches a price it usually follows, and the rest."""
     known = {d[1]: d for d in DRIVERS}
@@ -155,22 +182,8 @@ def this_week(name: str, symbol: str, market: tuple[str, str], prices: dict[str,
     total = last(symbol)
     parts = [{"name": n, "moved": round(last(c), 2), "points": bool(points.get(c)), "share": round(k * last(c), 1)} for n, c, k in zip([market[1], *(d[1] for d in use)], codes, effect)]
     own = round(total - sum(p["share"] for p in parts), 1)
-    way = 1 if total > 0 else -1
     group = {"name": peers[1], "week": round(last(peers[0]), 1)} if peers and len(now.get(peers[0], [])) >= 6 else None
-    said = f"{name} {'rose' if total > 0 else 'fell'} {abs(total):.1f}% this week. "
-    lead = max(parts, key=lambda p: p["share"] * way)
-    if abs(total) < 0.5:
-        said = f"{name} has barely moved this week."
-    elif lead["share"] * way >= abs(total) * 0.5 and lead["share"] * way >= own * way:
-        fell = "falling" if lead["moved"] < 0 else "rising"
-        said += f"Most of that is what you’d expect from {lead['name']} {fell}."
-    elif own * way >= abs(total) * 0.5:
-        others = " or ".join(p["name"] for p in parts)
-        together = group and group["week"] * way >= max(0.7, abs(total) * 0.4)
-        said += f"That isn’t explained by {others}, but other {group['name']} {'rose' if total > 0 else 'fell'} too, by {abs(group['week']):.1f}%." if together else f"Most of that is particular to this company: it isn’t explained by {others}{', and its sector didn’t move the same way' if group else ''}."
-    else:
-        said += "No single thing explains most of it."
-    return {"total": round(total, 1), "parts": parts, "own": own, "sector": group, "answer": said}
+    return {"total": round(total, 1), "parts": parts, "own": own, "sector": group, "answer": verdict(name, total, parts, own, group)}
 
 
 def about(name: str) -> dict[str, str] | None:

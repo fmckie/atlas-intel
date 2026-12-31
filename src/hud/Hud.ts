@@ -28,7 +28,7 @@ export class Hud {
   private lightButton: HTMLElement;
   private seen = 0;
 
-  constructor(private stage: HTMLElement, private map: MapContainer, private covered: () => boolean, private file: () => HTMLElement | null) {
+  constructor(private stage: HTMLElement, private map: MapContainer, private page: () => HTMLElement | null, private file: () => HTMLElement | null) {
     this.dial = new Dial(stage, () => map.globe.disc(), (t, x, y) => this.hover(t, x, y));
     this.lock.setAttribute('class', 'lock');
     this.lock.innerHTML = '<g><circle r="46"/><path d="M-62 -40V-62H-40M62 -40V-62H40M-62 40V62H-40M62 40V62H40"/></g><polyline/>';
@@ -42,6 +42,14 @@ export class Hud {
     map.onMoved = () => void this.whichPhoto();
     void this.whichPhoto();
     this.frame();
+  }
+
+  /** Tell the globe how much room the open page and file leave it. */
+  reframe(): void {
+    const all = this.stage.clientWidth, page = this.page()?.offsetWidth ?? 0, file = this.file() ? 352 : 0;
+    if (all < 900) this.map.globe.setCover(0, 0);
+    else if (page) this.map.globe.setCover(page, all - page - file > 300 ? file : 0);
+    else this.map.globe.setCover(file ? 262 : 0, file);
   }
 
   nameMode(): void { this.modeButton.textContent = this.map.ground.mode === 'photo' ? 'Hologram' : 'Photo'; }
@@ -71,13 +79,14 @@ export class Hud {
 
   private frame = (): void => {
     requestAnimationFrame(this.frame);
-    const now = performance.now(), v = this.map.read(), covered = this.covered();
+    const now = performance.now(), v = this.map.read(), covered = !!this.page();
     this.stage.dataset.mode = v.mode;
     this.stage.classList.toggle('covered', covered);
-    this.dial.draw(v.mode === 'orbit' && !covered && !this.map.spot());
+    this.dial.draw(v.mode === 'orbit' && !this.map.spot());
     this.drawLock();
     if (now < this.next) return;
     this.next = now + 120;
+    this.reframe();
     this.write(v);
     if (v.mode === 'ground') this.drawCompass(v.bearing);
   };

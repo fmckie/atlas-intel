@@ -4,6 +4,7 @@
 
 import '@/styles/atlas.css';
 import '@/styles/target.css';
+import './styles/panels.css';
 import { App } from '@/App';
 import { BriefPanel } from '@/components/BriefPanel';
 import { ChokepointPanel } from '@/components/ChokepointPanel';
@@ -16,13 +17,14 @@ import { MapContainer } from '@/components/MapContainer';
 import { StocksPanel } from '@/components/StocksPanel';
 import { TargetFile } from '@/components/TargetFile';
 import type { Cable } from '@/globe/CableLayer';
+import type { Mark } from '@/globe/MarkLayer';
 import { Hud } from '@/hud/Hud';
 import { Search } from '@/hud/Search';
 import { dataBridge } from '@/services/data-bridge';
 import { live } from '@/services/live-updates';
 import { Tour } from '@/tour';
 import type { MapMarker, MarkerKind } from '@/types/index';
-import { countryInfo, countryList, countryMiddle } from '@/utils/places';
+import { countryInfo, countryMiddle } from '@/utils/places';
 
 type Rec = Record<string, unknown>;
 const num = (v: unknown) => (typeof v === 'number' ? v : 0);
@@ -69,11 +71,11 @@ const map = new MapContainer(stage, (text, x, y) => hud?.hover(text, x, y));
 map.init();
 
 // Pages, panels and files
-const brief = new BriefPanel(stage, (lat, lng) => void map.flyTo({ lat, lng, alt: 1.1 }), (id) => { const m = map.getMarkers().find((x) => x.id === id); if (m) void openFile(m); });
+const brief = new BriefPanel(stage, (id) => { const m = map.getMarkers().find((x) => x.id === id); if (m) void openFile(m); });
 const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage);
 const file = new TargetFile(stage, (path) => map.globe.drawPath(path), () => map.closeTarget(), () => map.globe.getSatellites().read());
 const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); };
-const page = (p: { open: () => void }) => () => { tour.stop(); file.close(); closePages(); p.open(); };
+const page = (p: { open: () => void }) => () => { tour.stop(); file.close(); closePages(); app.all().forEach((x) => x.close()); p.open(); };
 const openFile = (m: MapMarker): Promise<void> => { closePages(); void file.open(m); return map.open(m); };
 const openCountry = (iso: string, name: string) => { tour.stop(); file.close(); void file.openCountry(iso, name); };
 [new ChokepointPanel(), ...livePanels()].forEach((p, i) => { p.setPosition(290 + (i % 3) * 60, 74 + (i % 5) * 34); app.register(p); });
@@ -88,7 +90,7 @@ const search = new Search({
   place: (p) => { tour.stop(); file.close(); closePages(); void map.goTo({ ...p, pitch: p.zoom > 13 ? 60 : 40, bearing: 15 }); },
 });
 app.build(pages, search);
-const hud: Hud | undefined = new Hud(stage, map, () => brief.isOpen || stocks.isOpen || economy.isOpen || markets.isOpen || livePage.isOpen, () => (file.isOpen ? file.el : null));
+const hud: Hud | undefined = new Hud(stage, map, () => [brief, stocks, economy, markets, livePage].find((p) => p.isOpen)?.el ?? null, () => (file.isOpen ? file.el : null));
 
 // Feeds → objects
 const store = new Map<string, MapMarker[]>();
@@ -116,20 +118,30 @@ listen<string>('atlas:open-marker', (id) => { const m = map.getMarkers().find((x
 listen<{ lat: number; lng: number }>('atlas:ground-click', (p) => void countryInfo(p.lat, p.lng).then((c) => { if (c?.iso && !tour.running) openCountry(c.iso, c.name); }));
 listen<{ iso: string; name: string }>('atlas:country-file', (c) => openCountry(c.iso, c.name));
 listen<{ symbol: string; name: string }>('atlas:stock-file', (s) => { tour.stop(); map.closeTarget(); void file.openStock(s.symbol, s.name); });
-listen<string>('atlas:asset-file', (id) => { tour.stop(); map.closeTarget(); stocks.close(); economy.close(); brief.close(); file.openAsset(id); });
-let tradeAsked = 0;
-listen<{ sellers: { iso: string | null; share: number }[]; buyers: { iso: string | null; share: number }[] } | null>('atlas:trade', (t) => {
-  const ask = ++tradeAsked;
-  if (!t) return map.globe.setTrade([]);
-  const all = new Map<string, { sells: number; buys: number }>();
-  for (const [side, key] of [[t.sellers, 'sells'], [t.buyers, 'buys']] as const) for (const r of side) if (r.iso) all.set(r.iso, { ...(all.get(r.iso) ?? { sells: 0, buys: 0 }), [key]: r.share });
-  void Promise.all([countryList(), ...[...all].map(async ([iso, v]) => { const at = await countryMiddle(iso); return at && { ...at, iso, ...v }; })]).then(([names, ...found]) => {
-    if (ask !== tradeAsked) return;
-    const marks = found.filter((m) => !!m).map((m) => ({ ...m, name: names.find((n) => n.iso === m.iso)?.name ?? m.iso }));
-    map.globe.setTrade(marks);
-    const top = [...marks].sort((a, b) => b.sells - a.sells)[0];
-    if (top) void map.flyTo({ lat: top.lat * 0.7, lng: top.lng, alt: 2.1 });
-  });
+listen<string>('atlas:asset-file', (id) => { tour.stop(); map.closeTarget(); app.all().forEach((x) => x.close()); if (!markets.isOpen) closePages(); markets.open(id); });
+
+// Countries marked on the globe for whichever page is open
+let marksAsked = 0;
+const mark = (found: Promise<(Mark | null)[]>, hub: { lat: number; lng: number } | null, ask: number) => void found.then((all) => {
+  if (ask !== marksAsked) return; // something newer was picked
+  const marks = all.filter((m): m is Mark => !!m), to = hub ?? marks[0];
+  map.globe.setMarks(marks, hub);
+  hud?.reframe();
+  if (to) void map.flyTo({ lat: to.lat * 0.7, lng: to.lng, alt: map.globe.fitAltitude() });
+});
+interface Side { iso: string | null; name: string; share: number }
+listen<{ sellers: Side[]; buyers: Side[] } | null>('atlas:trade', (t) => {
+  const ask = ++marksAsked, all = new Map<string, { name: string; sells: number; buys: number }>();
+  if (!t) return map.globe.setMarks([]);
+  for (const [side, key] of [[t.sellers, 'sells'], [t.buyers, 'buys']] as const) for (const r of side) if (r.iso) all.set(r.iso, { ...(all.get(r.iso) ?? { name: r.name, sells: 0, buys: 0 }), [key]: r.share });
+  const ranked = [...all].sort(([, a], [, b]) => Math.max(b.sells, b.buys) - Math.max(a.sells, a.buys)), note = (v: { sells: number; buys: number }) => [v.sells ? `sells ${Math.round(v.sells)}%` : '', v.buys ? `buys ${Math.round(v.buys)}%` : ''].filter(Boolean).join(', ');
+  mark(Promise.all(ranked.map(async ([iso, v]) => { const at = await countryMiddle(iso); return at && { ...at, name: v.name, note: note(v), fill: v.sells, ring: v.buys }; })), null, ask);
+});
+listen<{ lat: number; lng: number; name: string; from: { name: string; iso: string; outlets: string[] }[] } | null>('atlas:story', (s) => {
+  const ask = ++marksAsked;
+  if (!s) return map.globe.setMarks([]);
+  const place: Mark = { lat: s.lat, lng: s.lng, name: s.name, note: 'in the story', fill: 5, ring: 0, color: '#ffb347' };
+  mark(Promise.all([place, ...s.from.filter((r) => r.name !== s.name).map(async (r) => { const at = await countryMiddle(r.iso); return at && { ...at, name: r.name, note: r.outlets.slice(0, 2).join(', '), fill: 0, ring: 2 }; })]), { lat: s.lat, lng: s.lng }, ask);
 });
 listen<{ lat: number; lng: number; alt?: number }>('atlas:fly-to', (c) => { const m = map.getMarkers().find((x) => x.kind === 'chokepoint' && x.lat === c.lat && x.lng === c.lng); if (m) void openFile(m); else void map.flyTo(c); });
 window.addEventListener('keydown', (e) => {

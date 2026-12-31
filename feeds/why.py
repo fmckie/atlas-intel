@@ -256,12 +256,14 @@ def explain() -> tuple[list[dict[str, Any]], dict[str, Any]]:
             continue
         p = moves(prices[symbol])
         day, week, note = honest(p, moves(prices[fund]) if fund in prices else None)
+        # The chart has to show the same move as the figure, so it follows the fund too when the contract changed
+        line = [x * p["price"] / prices[fund][-1] for x in prices[fund]] if note else prices[symbol]
         way = 1 if (week if abs(week) >= small else day) > 0 else -1
         why, against = reasons(headlines, key, way, now)
         trade = next((g for g in part("goods") if g["key"] == good), None)
         touched = [{"symbol": c["symbol"], "name": c["name"], "effect": c["effect"], "week": moves(shares[c["symbol"]])["week"]} for c in linked.get(key, []) if c["symbol"] in shares]
         out.append({"id": key, "name": name, "unit": unit, "price": p["price"], "day": round(day, 1), "week": round(week, 1), "quiet": max(abs(week), abs(day)) < small, "note": note,
-                    "history": [round(x, 3) for x in prices[symbol]], "answer": sentence(name, day, week, small, why, facts.get(key)), "why": why, "against": against, "measured": facts.get(key, []),
+                    "history": [round(x, 3) for x in line], "answer": sentence(name, day, week, small, why, facts.get(key)), "why": why, "against": against, "measured": facts.get(key, []),
                     "companies": sorted(touched, key=lambda c: -abs(c["effect"]))[:12], "sellers": trade["sellers"][:6] if trade else [], "buyers": trade["buyers"][:6] if trade else [], "trade_year": trade["year"] if trade else None})
     return out, {"headlines": headlines}
 

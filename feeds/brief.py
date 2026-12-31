@@ -186,8 +186,9 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
         measured, ahead = context(where, s["terms"], world, routes, names, now)
         measured += newly_displaced([c for c in where if c != "United States"][:2] or where[:1], isos, spots or {}, now)
         measured += port_changes([c for c in where if c != "United States"][:2] or where[:1], isos, harbours or {})
-        spot = next((LOCATION_MAP[c.lower()] for c in sorted(where, key=lambda c: c == "United States") if c.lower() in LOCATION_MAP), None)
-        stories.append({**s, "topic": kind, "places": where, "files": [[c, isos[c]] for c in where[:3] if c in isos], "lat": spot and spot[0], "lon": spot and spot[1], "measured": measured, "ahead": ahead,
+        centre = next((c for c in sorted(where, key=lambda c: c == "United States") if c.lower() in LOCATION_MAP), None)
+        spot = LOCATION_MAP[centre.lower()] if centre else None
+        stories.append({**s, "topic": kind, "places": where, "files": [[c, isos[c]] for c in where[:3] if c in isos], "from": [[c, isos[c]] for c in s["countries"] if c in isos], "spot": centre, "lat": spot and spot[0], "lon": spot and spot[1], "measured": measured, "ahead": ahead,
                         "events": events(s["reports"], [isos[c] for c in where if c in isos], quakes or [], rows(spots or {}, "volcanoes"), harbours or {}, now),
                         "wording": wording(s["reports"]) if kind == "Conflict" else [],
                         "supplies": supplies([(c, isos[c]) for c in focus if c in isos], [r for r, near in ROUTES.items() if any(c in near for c in focus)], exposure or {}),

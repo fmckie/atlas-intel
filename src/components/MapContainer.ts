@@ -109,7 +109,12 @@ export class MapContainer {
     else if (this.globe.isHolding()) this.globe.closeTarget();
   }
 
-  async flyTo(c: Coordinates): Promise<void> { await this.toOrbit(); this.globe.flyTo(c); }
+  async flyTo(c: Coordinates): Promise<void> {
+    await this.toOrbit();
+    const me = this.trip;
+    while (this.globe.isHolding()) { await new Promise((r) => setTimeout(r, 60)); if (me !== this.trip) return; }
+    this.globe.flyTo(c);
+  }
   zoomBy(levels: number): void { if (this.ground.active) this.ground.zoomBy(levels); else this.globe.zoomBy(levels); }
   setMode(mode: GroundMode): void { this.ground.setMode(mode); this.onMoved(); }
 

@@ -13,7 +13,7 @@ import { RealEarth } from '@/globe/RealEarth';
 import { SatelliteLayer } from '@/globe/SatelliteLayer';
 import { Sky } from '@/globe/Sky';
 import { TargetView } from '@/globe/TargetView';
-import { TradeLayer, type TradeMark } from '@/globe/TradeLayer';
+import { MarkLayer, type Mark } from '@/globe/MarkLayer';
 
 export const HANDOFF = 0.06; // height, in Earth radii, where the ground view takes over
 const HIGHEST = 6.5;
@@ -25,7 +25,7 @@ export class GlobeMap {
   private earth!: RealEarth;
   private objects!: ObjectLayer;
   private cables!: CableLayer;
-  private trade!: TradeLayer;
+  private marks!: MarkLayer;
   private target!: TargetView;
   private sky!: Sky;
   private satellites!: SatelliteLayer;
@@ -38,6 +38,10 @@ export class GlobeMap {
   private pending: MapMarker[] | null = null;
   private clickTimer = 0;
   private flight = 0;
+  private gliding = 0; // the glide in progress, or 0
+  private cover = { left: 0, right: 0 };
+  private shift = 0;
+  private refit = false;
 
   constructor(private container: HTMLElement, private on: { low: () => void; hover: (text: string | null, x: number, y: number) => void; dive: (lat: number, lng: number) => void }) {}
 
@@ -52,7 +56,7 @@ export class GlobeMap {
     this.earth = new RealEarth(scene, renderer.capabilities.getMaxAnisotropy());
     this.objects = new ObjectLayer(scene);
     this.cables = new CableLayer(scene);
-    this.trade = new TradeLayer(scene);
+    this.marks = new MarkLayer(scene);
     this.satellites = new SatelliteLayer(scene);
     this.target = new TargetView(scene, camera);
     this.globe.globeMaterial(this.earth.material).lights([]);
@@ -91,7 +95,8 @@ export class GlobeMap {
     requestAnimationFrame(this.tick);
     const now = performance.now(), camera = this.camera(), w = this.container.clientWidth, h = this.container.clientHeight, dpr = this.globe.renderer().getPixelRatio();
     const wasActive = this.target.active, holding = this.target.update((now - this.lastFrame) / 1000, w, h, FILE_WIDTH);
-    if (wasActive && !holding) { this.globe.controls().enabled = true; this.wanted = 0; }
+    if (wasActive && !holding) { this.globe.controls().enabled = true; this.wanted = 0; this.shift = 0; }
+    if (!holding) this.settle((now - this.lastFrame) / 1000, w, h);
     if (!holding && this.wanted) this.zoomStep(Math.min((now - this.lastFrame) / 1000, 0.05));
     if (this.idle && now - this.idle > 60_000 && !still.matches && !holding) { this.idle = 0; this.globe.controls().autoRotate = true; }
     this.lastFrame = now;
@@ -101,8 +106,34 @@ export class GlobeMap {
     this.objects.update(camera, h, dpr);
     this.sky.update(camera, dpr);
     this.satellites.update(dpr);
-    this.trade.update(camera);
+    this.marks.update(camera);
   };
+
+  // --- Framing ---------------------------------------------------------------
+
+  /** Say how much of each side a page or file covers, so the globe can sit in what is left. */
+  setCover(left: number, right: number): void {
+    if (left === this.cover.left && right === this.cover.right) return;
+    this.cover = { left, right };
+    this.refit = true;
+  }
+
+  /** The height at which the whole globe, and the ring around it, fit the free space. */
+  fitAltitude(): number {
+    const w = this.container.clientWidth - this.cover.left - this.cover.right, h = this.container.clientHeight, most = h * 0.36;
+    const r = THREE.MathUtils.clamp((w / 2 - 72) / 1.09, Math.min(90, most), most), k = (r * Math.tan((this.camera().fov * Math.PI) / 360)) / (h / 2);
+    return THREE.MathUtils.clamp(Math.sqrt(1 + 1 / (k * k)) - 1, 1.2, HIGHEST);
+  }
+
+  private settle(dt: number, w: number, h: number): void {
+    const camera = this.camera(), goal = (this.cover.right - this.cover.left) / 2;
+    this.shift = still.matches || Math.abs(goal - this.shift) < 0.4 ? goal : THREE.MathUtils.lerp(this.shift, goal, 1 - Math.exp(-dt * 6));
+    if (Math.abs(this.shift) > 0.5) camera.setViewOffset(w, h, this.shift, 0, w, h); else if (camera.view?.enabled) camera.clearViewOffset();
+    if (!this.refit || this.gliding || this.wanted) return;
+    this.refit = false;
+    const pov = this.globe.pointOfView(), fit = this.fitAltitude();
+    if (pov.altitude > 1.1 && Math.abs(fit / pov.altitude - 1) > 0.06) void this.glide({ ...pov, altitude: fit }, 1100);
+  }
 
   // --- Zoom ------------------------------------------------------------------
 
@@ -158,6 +189,7 @@ export class GlobeMap {
   private zoomTo(factor: number, toward: { lat: number; lng: number } | null): void {
     this.touched();
     this.flight++;
+    this.refit = false;
     this.toward = toward;
     this.wanted = THREE.MathUtils.clamp((this.wanted || this.globe.pointOfView().altitude) * factor, HANDOFF * 0.8, HIGHEST);
   }
@@ -179,15 +211,17 @@ export class GlobeMap {
   async glide(to: { lat: number; lng: number; altitude: number }, ms: number): Promise<boolean> {
     const me = ++this.flight, from = this.globe.pointOfView(), start = performance.now(), turn = (((to.lng - from.lng) % 360) + 540) % 360 - 180;
     this.wanted = 0;
+    this.gliding = me;
     this.touched();
+    const end = (ok: boolean, done: (v: boolean) => void) => { if (this.gliding === me) this.gliding = 0; done(ok); };
     const far = Math.min(Math.hypot(to.lat - from.lat, turn) / 90, 1), length = still.matches ? 1 : ms;
     return new Promise((done) => {
       const step = () => {
-        if (me !== this.flight) return done(false);
+        if (me !== this.flight) return end(false, done);
         const t = Math.min((performance.now() - start) / length, 1), e = t * t * t * (t * (t * 6 - 15) + 10), swing = Math.min(e * 1.12, 1);
         const altitude = Math.exp(THREE.MathUtils.lerp(Math.log(from.altitude), Math.log(to.altitude), e)) + Math.sin(Math.PI * e) * far * 0.7 * Math.max(0, 1 - from.altitude);
         this.globe.pointOfView({ lat: from.lat + (to.lat - from.lat) * swing, lng: from.lng + turn * swing, altitude }, 0);
-        if (t < 1) requestAnimationFrame(step); else done(true);
+        if (t < 1) requestAnimationFrame(step); else end(true, done);
       };
       step();
     });
@@ -246,7 +280,7 @@ export class GlobeMap {
   }
 
   setCables(cables: Cable[]): void { this.cables.set(cables); }
-  setTrade(marks: TradeMark[]): void { this.trade.set(marks); }
+  setMarks(marks: Mark[], hub: { lat: number; lng: number } | null = null): void { this.marks.set(marks, hub); }
   showCables(on: boolean): void { this.cables.show(on); }
   getEarth(): RealEarth { return this.earth; }
   getObjects(): ObjectLayer { return this.objects; }

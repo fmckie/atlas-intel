@@ -8,7 +8,7 @@ import type { MapMarker } from '@/types/index';
 import { dataBridge } from '@/services/data-bridge';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 import { sanitizeURL } from '@/utils/sanitize';
-import { assetNamed, cost, openAsset, signed, spark, type Reason } from '@/services/why';
+import { assetNamed, openAsset, signed } from '@/services/why';
 import { countryAt } from '@/utils/places';
 import type { SatelliteReading } from '@/globe/SatelliteLayer';
 
@@ -102,7 +102,6 @@ export class TargetFile {
   close(): void {
     if (!this.open_) return;
     this.open_ = null;
-    this.trade(null);
     this.el.classList.remove('open');
     this.onClose();
   }
@@ -173,7 +172,6 @@ export class TargetFile {
   }
 
   private show(kind: string, title: string, lead: string | Node | null, rows: Row[], picture: Node | null, source: string): void {
-    this.trade(null);
     replaceChildren(this.el,
       h('header', null, h('span', { class: 'kind' }, kind), h('button', { 'aria-label': 'Close file', onClick: () => this.close() }, '×')),
       h('h2', null, title),
@@ -410,45 +408,12 @@ export class TargetFile {
 
   /** A company: where its money goes, what its price has moved with, and where its sites are. */
   /** Marks who sells and buys something on the globe, or clears the marks. */
-  private trade(detail: { sellers: { iso: string | null; share: number }[]; buyers: { iso: string | null; share: number }[] } | null): void {
-    window.dispatchEvent(new CustomEvent('atlas:trade', { detail }));
-  }
-
   private section(title: string, ...parts: (HTMLElement | null)[]): void {
     const shown = parts.filter((p): p is HTMLElement => !!p);
     if (shown.length) this.el.insertBefore(h('section', null, h('h3', null, title), ...shown), this.el.querySelector('footer'));
   }
 
   /** One price: what happened, why, and who feels it. */
-  openAsset(id: string): void {
-    const a = assetNamed(id);
-    if (!a) return;
-    this.open_ = `asset-${a.id}`;
-    this.el.classList.add('open');
-    this.el.scrollTop = 0;
-    this.show('Market move', a.name, a.answer, [], null, 'Prices: Yahoo Finance. Trade: UN Comtrade. Reasons come from the headlines shown. Past links between prices don’t prove a cause and may not continue. This isn’t financial advice');
-    const chart = h('figure', { class: `asset-chart ${a.week >= 0 ? 'up' : 'down'}` }, spark(a.history, 60), h('figcaption', null, h('span', null, 'Last three months'), h('span', null, `Now ${cost(a)}`)));
-    this.insert(chart);
-    const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
-    const reason = (r: Reason) => h('div', { class: 'reason' }, h('b', null, cap(r.cause)), ...r.headlines.slice(0, 2).map((x) => h('p', null, h('a', { href: sanitizeURL(x.url), target: '_blank', rel: 'noopener noreferrer' }, x.title), h('small', null, `${x.by}, ${timeAgo(new Date(x.at).getTime())}`))));
-    if (!a.quiet) this.section('Why', ...(a.why.length ? a.why.map(reason) : [h('p', { class: 'note' }, 'None of the ten outlets Atlas reads for market news clearly says why, so it won’t guess. What it can measure is below.')]));
-    this.section('Pulling the other way', ...a.against.map(reason));
-    this.section('Measured', ...(a.measured ?? []).map((m) => h('p', null, `${m.text}.`, h('small', null, `${m.source}, ${when(`${m.date}T00:00Z`)?.split(',')[0] ?? m.date}`))));
-    if (a.companies.length) {
-      const usual = (c: { effect: number }) => (c.effect * a.week) / 10, same = a.companies.filter((c) => usual(c) * c.week > 0 && Math.abs(c.week) >= 0.3).length;
-      this.section('Who feels it',
-        h('p', { class: 'note' }, a.quiet ? `These shares have tended to move with ${a.name.toLowerCase()}. The first figure is their usual move when it rises 10%.` : `Shares that have tended to move with it. ${same} of these ${a.companies.length} went the usual way this week.`),
-        h('p', { class: 'feel head' }, h('span', null, ''), h('span', null, 'Usual'), h('span', null, 'This week')),
-        ...a.companies.map((c) => { const u = a.quiet ? c.effect : usual(c); return h('p', { class: 'feel' }, h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:stock-file', { detail: { symbol: c.symbol, name: c.name } })); } }, c.name), h('span', null, `${signed(u)}%`), h('b', { class: c.week >= 0 ? 'up' : 'down' }, `${signed(c.week)}%`)); }));
-    }
-    const bars = (rows: { iso: string | null; name: string; share: number }[]) => rows.map((r) => { const bar = h('i', null); bar.style.width = `${Math.min(100, (r.share / rows[0].share) * 100)}%`; return h('p', { class: 'bar' }, r.iso ? h('button', { class: 'go', onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso: r.iso, name: r.name } })); } }, r.name) : h('span', null, r.name), h('span', null, bar), h('b', null, `${Math.round(r.share)}%`)); });
-    if (a.sellers.length) {
-      this.section(`Who sells it to the world, ${a.trade_year}`, ...bars(a.sellers));
-      this.section(`Who buys it, ${a.trade_year}`, ...bars(a.buyers));
-      this.trade({ sellers: a.sellers, buyers: a.buyers });
-    }
-    if (a.note) this.section('About this figure', h('p', { class: 'note' }, a.note));
-  }
 
   async openStock(symbol: string, name: string): Promise<void> {
     const id = `stock-${symbol}`;

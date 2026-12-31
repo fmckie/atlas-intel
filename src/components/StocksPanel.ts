@@ -96,7 +96,7 @@ export class StocksPanel {
       h('article', null,
         h('h3', null, `What’s inside the S&P 500: ${signed(d.index[span], 2)}% ${SPANS.find(([k]) => k === span)![1].toLowerCase()}`),
         h('div', { class: 'spans', role: 'group', 'aria-label': 'Period' }, ...SPANS.map(([k, label]) => h('button', { 'aria-pressed': String(k === span), onClick: () => { this.span = k; this.render(); } }, label))),
-        map, h('p', { class: 'key' }, `A bigger tile is a bigger share of the index. Green is up, orange is down.`)),
+        map, h('p', { class: 'key' }, `A bigger tile is a bigger share of the index. Green is up and red is down, and a brighter tile moved more.`)),
       this.movers('What moved it most', d.rows, span),
       h('article', null, h('h3', null, 'By sector'), h('div', { class: 'sectors' }, ...groups.map((g) => h('div', null, h('span', null, g.name), h('small', null, `${g.weight.toFixed(1)}% of the index`), h('b', { class: g.effect >= 0 ? 'up' : 'down' }, `${signed(g.effect, 2)} points`))))),
       h('footer', null, `Weights from State Street’s S&P 500 fund, ${d.weights_from}. Sectors from Wikipedia. Prices from Yahoo Finance, ${timeAgo(new Date(d.fetched).getTime())}. The points are how much of the index’s percentage move came from each company, and are close but not exact.`));
@@ -119,7 +119,8 @@ export class StocksPanel {
     const big = b.w > 34 && b.h > 24;
     const el = h('button', { title: text, 'aria-label': text, onClick: () => { openStock(p.symbol, p.name); } }, big ? h('b', null, p.symbol) : null, big && b.h > 38 && b.w > 42 ? h('span', null, `${signed(move)}%`) : null);
     const strength = Math.min(Math.abs(move) / FULL[span], 1);
-    el.style.background = move >= 0 ? `rgb(${40 - 12 * strength} ${62 + 78 * strength} ${56 + 34 * strength})` : `rgb(${70 + 112 * strength} ${56 + 16 * strength} ${50 - 4 * strength})`;
+el.classList.add(move >= 0 ? 'rose' : 'fell');
+    el.style.setProperty('--s', strength.toFixed(2));
     if (big) el.style.fontSize = `${Math.min(Math.max(Math.sqrt(b.w * b.h) / 5.2, 9.5), 26)}px`;
     return this.place(el, b);
   }
