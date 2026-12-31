@@ -181,21 +181,6 @@
       "id": "us7000u9an"
     },
     {
-      "lat": -60.7182,
-      "lon": -25.9346,
-      "lng": -25.9346,
-      "magnitude": 4.9,
-      "depth": 10.0,
-      "place": "South Sandwich Islands region",
-      "time": "2026-12-29T23:12:44.433000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u99t",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 369,
-      "category": "moderate",
-      "id": "us7000u99t"
-    },
-    {
       "lat": -17.577,
       "lon": -172.0961,
       "lng": -172.0961,
@@ -610,8 +595,8 @@
       "time": "2026-12-30T18:00:56.710000+00:00",
       "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nm60629806",
       "tsunami": false,
-      "felt": 36,
-      "significance": 166,
+      "felt": 41,
+      "significance": 168,
       "category": "light",
       "id": "nm60629806"
     },
@@ -721,6 +706,21 @@
       "id": "us7000u9b0"
     },
     {
+      "lat": 19.1873340606689,
+      "lon": -155.5,
+      "lng": -155.5,
+      "magnitude": 2.9,
+      "depth": 33.0699996948242,
+      "place": "2 km SW of P\u0101hala, Hawaii",
+      "time": "2026-12-31T00:17:48.630000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091952",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 129,
+      "category": "minor",
+      "id": "hv75091952"
+    },
+    {
       "lat": 51.5417,
       "lon": -175.0631,
       "lng": -175.0631,
@@ -766,21 +766,6 @@
       "id": "nc75485636"
     },
     {
-      "lat": 17.9778333333333,
-      "lon": -66.9101666666667,
-      "lng": -66.9101666666667,
-      "magnitude": 2.86,
-      "depth": 13.72,
-      "place": "0 km NNW of Gu\u00e1nica, Puerto Rico",
-      "time": "2026-12-29T23:39:51.820000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542453",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 126,
-      "category": "minor",
-      "id": "pr71542453"
-    },
-    {
       "lat": 18.2538333333333,
       "lon": -66.4213333333333,
       "lng": -66.4213333333333,
@@ -796,19 +781,19 @@
       "id": "pr71542578"
     },
     {
-      "lat": 51.448,
-      "lon": 179.994,
-      "lng": 179.994,
+      "lat": 51.4621,
+      "lon": 179.9676,
+      "lng": 179.9676,
       "magnitude": 2.8,
-      "depth": 8.7,
-      "place": "238 km WSW of Adak, Alaska",
-      "time": "2026-12-30T21:59:35.130000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwdylw",
+      "depth": 10.0,
+      "place": "239 km WSW of Adak, Alaska",
+      "time": "2026-12-30T21:59:35.421000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9gt",
       "tsunami": false,
       "felt": 0,
       "significance": 121,
       "category": "minor",
-      "id": "aka2026zwdylw"
+      "id": "us7000u9gt"
     },
     {
       "lat": 53.3583,
@@ -1156,21 +1141,6 @@
       "id": "aka2026zveekk"
     },
     {
-      "lat": 17.9563333333333,
-      "lon": -66.797,
-      "lng": -66.797,
-      "magnitude": 2.5,
-      "depth": 8.81,
-      "place": "4 km SSE of Indios, Puerto Rico",
-      "time": "2026-12-29T23:55:54.670000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542488",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 96,
-      "category": "minor",
-      "id": "pr71542488"
-    },
-    {
       "lat": 39.5288314819336,
       "lon": -123.171997070312,
       "lng": -123.171997070312,
@@ -1306,36 +1276,6 @@
       "id": "aka2026zusoqd"
     },
     {
-      "lat": 17.9761666666667,
-      "lon": -66.911,
-      "lng": -66.911,
-      "magnitude": 2.32,
-      "depth": 13.18,
-      "place": "0 km NNW of Gu\u00e1nica, Puerto Rico",
-      "time": "2026-12-30T00:34:40.360000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542493",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 83,
-      "category": "minor",
-      "id": "pr71542493"
-    },
-    {
-      "lat": 19.1700000762939,
-      "lon": -155.526168823242,
-      "lng": -155.526168823242,
-      "magnitude": 2.31,
-      "depth": 29.0900001525879,
-      "place": "6 km SW of P\u0101hala, Hawaii",
-      "time": "2026-12-30T20:34:20.420000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091842",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 82,
-      "category": "minor",
-      "id": "hv75091842"
-    },
-    {
       "lat": 17.9113333333333,
       "lon": -66.8611666666667,
       "lng": -66.8611666666667,
@@ -1456,21 +1396,6 @@
       "id": "aka2026zuxbkk"
     },
     {
-      "lat": 60.583,
-      "lon": -150.538,
-      "lng": -150.538,
-      "magnitude": 2.3,
-      "depth": 49.3,
-      "place": "13 km ENE of Sterling, Alaska",
-      "time": "2026-12-30T00:05:29.149000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zumday",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 81,
-      "category": "minor",
-      "id": "aka2026zumday"
-    },
-    {
       "lat": 38.8310012817383,
       "lon": -122.867332458496,
       "lng": -122.867332458496,
@@ -1484,21 +1409,6 @@
       "significance": 81,
       "category": "minor",
       "id": "nc75485816"
-    },
-    {
-      "lat": 19.4586658477783,
-      "lon": -155.237167358398,
-      "lng": -155.237167358398,
-      "magnitude": 2.27,
-      "depth": 27.6900005340576,
-      "place": "1 km N of Volcano, Hawaii",
-      "time": "2026-12-30T22:40:24.510000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091892",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 79,
-      "category": "minor",
-      "id": "hv75091892"
     },
     {
       "lat": 17.952,
@@ -1636,21 +1546,6 @@
       "id": "aka2026zvbvbf"
     },
     {
-      "lat": 62.959,
-      "lon": -151.283,
-      "lng": -151.283,
-      "magnitude": 2.2,
-      "depth": 112.7,
-      "place": "57 km NNW of Petersville, Alaska",
-      "time": "2026-12-29T23:05:28.672000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zukdas",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 74,
-      "category": "minor",
-      "id": "aka2026zukdas"
-    },
-    {
       "lat": 36.3005,
       "lon": -89.4831666666667,
       "lng": -89.4831666666667,
@@ -1694,51 +1589,6 @@
       "significance": 76,
       "category": "minor",
       "id": "ci41382119"
-    },
-    {
-      "lat": 32.8875,
-      "lon": -116.256,
-      "lng": -116.256,
-      "magnitude": 2.17,
-      "depth": 9.84,
-      "place": "27 km ENE of Pine Valley, CA",
-      "time": "2026-12-29T23:55:26.290000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382039",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 72,
-      "category": "minor",
-      "id": "ci41382039"
-    },
-    {
-      "lat": 17.9416666666667,
-      "lon": -66.912,
-      "lng": -66.912,
-      "magnitude": 2.17,
-      "depth": 14.05,
-      "place": "3 km S of Gu\u00e1nica, Puerto Rico",
-      "time": "2026-12-29T23:55:24.650000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542478",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 72,
-      "category": "minor",
-      "id": "pr71542478"
-    },
-    {
-      "lat": 17.972,
-      "lon": -66.9125,
-      "lng": -66.9125,
-      "magnitude": 2.15,
-      "depth": 13.74,
-      "place": "0 km W of Gu\u00e1nica, Puerto Rico",
-      "time": "2026-12-29T23:50:30.490000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542468",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 71,
-      "category": "minor",
-      "id": "pr71542468"
     },
     {
       "lat": 36.5828323364258,
@@ -1951,6 +1801,21 @@
       "id": "nc75485951"
     },
     {
+      "lat": 19.4011669158936,
+      "lon": -155.300827026367,
+      "lng": -155.300827026367,
+      "magnitude": 2.05,
+      "depth": 6.69999980926514,
+      "place": "8 km WSW of Volcano, Hawaii",
+      "time": "2026-12-31T00:17:59+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091957",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 65,
+      "category": "minor",
+      "id": "hv75091957"
+    },
+    {
       "lat": 19.1844997406006,
       "lon": -155.489669799805,
       "lng": -155.489669799805,
@@ -1966,19 +1831,19 @@
       "id": "hv75091587"
     },
     {
-      "lat": 17.9405,
-      "lon": -66.9156666666667,
-      "lng": -66.9156666666667,
-      "magnitude": 2.01,
-      "depth": 14.37,
-      "place": "3 km SSW of Gu\u00e1nica, Puerto Rico",
-      "time": "2026-12-29T23:47:06.290000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/pr71542463",
+      "lat": 62.796,
+      "lon": -150.636,
+      "lng": -150.636,
+      "magnitude": 2.0,
+      "depth": 91.7,
+      "place": "34 km NNE of Petersville, Alaska",
+      "time": "2026-12-31T00:32:53.268000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwjbjx",
       "tsunami": false,
       "felt": 0,
       "significance": 62,
       "category": "minor",
-      "id": "pr71542463"
+      "id": "aka2026zwjbjx"
     },
     {
       "lat": 51.766,
@@ -2101,21 +1966,6 @@
       "id": "aka2026zuplip"
     },
     {
-      "lat": 61.558,
-      "lon": -150.078,
-      "lng": -150.078,
-      "magnitude": 2.0,
-      "depth": 39.0,
-      "place": "7 km WNW of Big Lake, Alaska",
-      "time": "2026-12-29T23:57:31.757000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zulvry",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 62,
-      "category": "minor",
-      "id": "aka2026zulvry"
-    },
-    {
       "lat": 37.8698348999023,
       "lon": -122.249496459961,
       "lng": -122.249496459961,
@@ -2144,21 +1994,6 @@
       "significance": 60,
       "category": "minor",
       "id": "ok2026znpb"
-    },
-    {
-      "lat": 19.1643333435059,
-      "lon": -155.511993408203,
-      "lng": -155.511993408203,
-      "magnitude": 1.96,
-      "depth": 30.0300006866455,
-      "place": "5 km SW of P\u0101hala, Hawaii",
-      "time": "2026-12-30T10:49:18.660000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091707",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 59,
-      "category": "minor",
-      "id": "hv75091707"
     },
     {
       "lat": 19.0388333333333,
@@ -2191,6 +2026,21 @@
       "id": "pr71542513"
     },
     {
+      "lat": 19.17799949646,
+      "lon": -155.509338378906,
+      "lng": -155.509338378906,
+      "magnitude": 1.91,
+      "depth": 31.1700000762939,
+      "place": "4 km SW of P\u0101hala, Hawaii",
+      "time": "2026-12-30T23:05:02.290000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091907",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "hv75091907"
+    },
+    {
       "lat": 36.2008333333333,
       "lon": -89.4636666666667,
       "lng": -89.4636666666667,
@@ -2204,6 +2054,21 @@
       "significance": 56,
       "category": "minor",
       "id": "nm60629791"
+    },
+    {
+      "lat": 64.7,
+      "lon": -149.117,
+      "lng": -149.117,
+      "magnitude": 1.9,
+      "depth": 2.9,
+      "place": "10 km N of Four Mile Road, Alaska",
+      "time": "2026-12-30T23:56:31.492000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026zwhvwc",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 56,
+      "category": "minor",
+      "id": "aka2026zwhvwc"
     },
     {
       "lat": 61.232,
@@ -2581,6 +2446,21 @@
       "id": "ci41382311"
     },
     {
+      "lat": 19.178,
+      "lon": -155.511666666667,
+      "lng": -155.511666666667,
+      "magnitude": 1.74,
+      "depth": 32.12,
+      "place": "4 km SW of P\u0101hala, Hawaii",
+      "time": "2026-12-30T20:34:20.340000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091842",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 47,
+      "category": "minor",
+      "id": "hv75091842"
+    },
+    {
       "lat": 19.2571659088135,
       "lon": -155.471664428711,
       "lng": -155.471664428711,
@@ -2594,21 +2474,6 @@
       "significance": 46,
       "category": "minor",
       "id": "hv75091547"
-    },
-    {
-      "lat": 33.85417,
-      "lon": -118.54017,
-      "lng": -118.54017,
-      "magnitude": 1.73,
-      "depth": 10.52,
-      "place": "12 km WSW of Manhattan Beach, CA",
-      "time": "2026-12-30T00:10:08.920000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382063",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 46,
-      "category": "minor",
-      "id": "ci41382063"
     },
     {
       "lat": 36.0966682434082,
@@ -2656,6 +2521,36 @@
       "id": "aka2026zvjnnz"
     },
     {
+      "lat": 38.8245010375977,
+      "lon": -122.799499511719,
+      "lng": -122.799499511719,
+      "magnitude": 1.67,
+      "depth": 2.71000003814697,
+      "place": "6 km NW of The Geysers, CA",
+      "time": "2026-12-31T00:06:35.160000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485981",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 43,
+      "category": "minor",
+      "id": "nc75485981"
+    },
+    {
+      "lat": 19.4806666666667,
+      "lon": -155.4685,
+      "lng": -155.4685,
+      "magnitude": 1.64,
+      "depth": 0.31,
+      "place": "24 km W of Volcano, Hawaii",
+      "time": "2026-12-30T23:33:53.500000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091922",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 41,
+      "category": "minor",
+      "id": "hv75091922"
+    },
+    {
       "lat": 39.7503,
       "lon": -120.1679,
       "lng": -120.1679,
@@ -2669,6 +2564,21 @@
       "significance": 41,
       "category": "minor",
       "id": "nn00928703"
+    },
+    {
+      "lat": 35.99217,
+      "lon": -117.4165,
+      "lng": -117.4165,
+      "magnitude": 1.62,
+      "depth": 1.93,
+      "place": "25 km N of Searles Valley, CA",
+      "time": "2026-12-30T23:01:58.950000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382343",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 40,
+      "category": "minor",
+      "id": "ci41382343"
     },
     {
       "lat": 19.334,
@@ -2806,19 +2716,34 @@
       "id": "nm60629801"
     },
     {
-      "lat": 38.8273315429688,
-      "lon": -122.853332519531,
-      "lng": -122.853332519531,
-      "magnitude": 1.53,
-      "depth": 1.46000003814697,
-      "place": "10 km WNW of The Geysers, CA",
-      "time": "2026-12-29T23:18:30.300000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485606",
+      "lat": 19.4421666666667,
+      "lon": -155.238666666667,
+      "lng": -155.238666666667,
+      "magnitude": 1.52,
+      "depth": 27.83,
+      "place": "0 km W of Volcano, Hawaii",
+      "time": "2026-12-30T22:40:24.560000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091892",
       "tsunami": false,
       "felt": 0,
       "significance": 36,
       "category": "minor",
-      "id": "nc75485606"
+      "id": "hv75091892"
+    },
+    {
+      "lat": 19.17,
+      "lon": -155.503666666667,
+      "lng": -155.503666666667,
+      "magnitude": 1.52,
+      "depth": 30.44,
+      "place": "4 km SW of P\u0101hala, Hawaii",
+      "time": "2026-12-30T10:49:18.790000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091707",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 36,
+      "category": "minor",
+      "id": "hv75091707"
     },
     {
       "lat": 53.947,
@@ -2969,6 +2894,21 @@
       "significance": 28,
       "category": "minor",
       "id": "nm60506793"
+    },
+    {
+      "lat": 19.4466666666667,
+      "lon": -155.235666666667,
+      "lng": -155.235666666667,
+      "magnitude": 1.33,
+      "depth": 28.02,
+      "place": "0 km NNW of Volcano, Hawaii",
+      "time": "2026-12-30T23:21:39+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091912",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 27,
+      "category": "minor",
+      "id": "hv75091912"
     },
     {
       "lat": 34.14533,
@@ -3166,21 +3106,6 @@
       "id": "ci41382207"
     },
     {
-      "lat": 33.033,
-      "lon": -116.29,
-      "lng": -116.29,
-      "magnitude": 1.12,
-      "depth": 7.66,
-      "place": "19 km SW of Ocotillo Wells, CA",
-      "time": "2026-12-30T00:20:40.960000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382071",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 19,
-      "category": "minor",
-      "id": "ci41382071"
-    },
-    {
       "lat": 61.346,
       "lon": -151.925,
       "lng": -151.925,
@@ -3224,6 +3149,21 @@
       "significance": 18,
       "category": "minor",
       "id": "ci41382239"
+    },
+    {
+      "lat": 19.4536666666667,
+      "lon": -155.242166666667,
+      "lng": -155.242166666667,
+      "magnitude": 1.07,
+      "depth": 27.89,
+      "place": "1 km NW of Volcano, Hawaii",
+      "time": "2026-12-30T22:59:12.990000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/hv75091902",
+      "tsunami": false,
+      "felt": 0,
+      "significance": 18,
+      "category": "minor",
+      "id": "hv75091902"
     },
     {
       "lat": 32.889,
@@ -3331,21 +3271,6 @@
       "id": "nc75485761"
     },
     {
-      "lat": 32.88867,
-      "lon": -116.25183,
-      "lng": -116.25183,
-      "magnitude": 0.97,
-      "depth": 10.86,
-      "place": "27 km ENE of Pine Valley, CA",
-      "time": "2026-12-30T00:05:59.080000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382055",
-      "tsunami": false,
-      "felt": 0,
-      "significance": 14,
-      "category": "minor",
-      "id": "ci41382055"
-    },
-    {
       "lat": 35.73133,
       "lon": -117.54,
       "lng": -117.54,
@@ -3361,19 +3286,19 @@
       "id": "ci41382223"
     },
     {
-      "lat": 33.999,
-      "lon": -116.856,
-      "lng": -116.856,
-      "magnitude": 0.9,
-      "depth": 17.25,
-      "place": "8 km NNE of Banning, CA",
-      "time": "2026-12-30T00:31:47.500000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382079",
+      "lat": 38.8593330383301,
+      "lon": -122.821166992188,
+      "lng": -122.821166992188,
+      "magnitude": 0.94,
+      "depth": 1.1599999666214,
+      "place": "9 km WNW of Cobb, CA",
+      "time": "2026-12-30T23:06:57.680000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485966",
       "tsunami": false,
       "felt": 0,
-      "significance": 12,
+      "significance": 14,
       "category": "minor",
-      "id": "ci41382079"
+      "id": "nc75485966"
     },
     {
       "lat": 33.99367,
@@ -3511,19 +3436,19 @@
       "id": "nc75485676"
     },
     {
-      "lat": 33.4545,
-      "lon": -116.581,
-      "lng": -116.581,
-      "magnitude": 0.67,
-      "depth": 6.34,
-      "place": "14 km SE of Anza, CA",
-      "time": "2026-12-29T23:57:03.870000+00:00",
-      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/ci41382047",
+      "lat": 38.8126678466797,
+      "lon": -122.790664672852,
+      "lng": -122.790664672852,
+      "magnitude": 0.69,
+      "depth": 3.01999998092651,
+      "place": "5 km NW of The Geysers, CA",
+      "time": "2026-12-31T00:09:42.510000+00:00",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/nc75485986",
       "tsunami": false,
       "felt": 0,
       "significance": 7,
       "category": "minor",
-      "id": "ci41382047"
+      "id": "nc75485986"
     },
     {
       "lat": 38.7893333435059,
@@ -3586,8 +3511,8 @@
       "id": "mb90222658"
     }
   ],
-  "count": 239,
+  "count": 234,
   "max_magnitude": 7.1,
-  "significant_count": 21,
-  "generated_at": "2026-12-30T22:59:35.953333+00:00"
+  "significant_count": 20,
+  "generated_at": "2026-12-31T00:36:15.212239+00:00"
 }
