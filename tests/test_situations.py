@@ -102,3 +102,9 @@ def test_in_the_background_only_what_is_needed_runs_until_someone_looks():
     assert BRIEF_NEEDS <= ALWAYS <= set(JOBS)
     assert wanted("situations", True, 1e9) and not wanted("flight_tracker", True, 1e9)
     assert wanted("flight_tracker", True, 10) and wanted("flight_tracker", False, 1e9)
+
+
+def test_a_new_bets_starting_price_isnt_a_move():
+    from feeds.situations import once_trading
+    line = [[NOW, 50.0], [NOW + 1 * H, 20.0], [NOW + 4 * H, 6.0], [NOW + 5 * H, 7.0]]
+    assert once_trading(line) == line[2:] and once_trading(line[:2]) == line[:2]

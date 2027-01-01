@@ -15,7 +15,7 @@ from typing import Any
 from feeds.briefing import load, stories
 from feeds.common import get
 from feeds.conflicts import KNOWN
-from feeds.situations import DAY, plain, when
+from feeds.situations import DAY, once_trading, plain, when
 
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 FRESH = 120  # seconds one answer serves every open page
@@ -51,7 +51,7 @@ def polymarket(ident: str) -> dict[str, Any]:
     token, now = json.loads(m["clobTokenIds"])[0], int(time.time())
     read = lambda **q: [[r["timestamp"], round(r["price"] * 100, 1)] for r in get("https://data-api.polymarket.com/v2/prices-history", tokenId=token, limit=1000, **q).json()["data"]]
     fine = read(start=now - FINE, end=now, bucketSeconds=900)
-    line = [*(p for p in read(interval="max", bucketSeconds=3600) if not fine or p[0] < fine[0][0]), *fine]
+    line = once_trading([*(p for p in read(interval="max", bucketSeconds=3600) if not fine or p[0] < fine[0][0]), *fine])
     settled = None
     if m.get("closed"):
         settled = {"at": when(m["closedTime"]) if m.get("closedTime") else when(m["endDate"]), "yes": float(json.loads(m["outcomePrices"])[0]) > 0.5}

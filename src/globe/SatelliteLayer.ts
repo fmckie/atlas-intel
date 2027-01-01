@@ -52,7 +52,10 @@ export class SatelliteLayer {
 
   get count(): number { return this.rows.length; }
   get visible(): boolean { return this.points.visible; }
-  show(on: boolean): void { this.points.visible = on; if (!on) this.select(null); }
+  private wanted = true;
+  private hidden = false;
+  show(on: boolean): void { this.wanted = on; this.points.visible = on && !this.hidden; if (!on) this.select(null); }
+  hide(on: boolean): void { this.hidden = on; this.points.visible = this.wanted && !on; }
 
   set(fields: string[], rows: Row[]): void {
     if (rows.length === this.rows.length && rows[0]?.[2] === this.rows[0]?.[2]) return; // the same orbits as before

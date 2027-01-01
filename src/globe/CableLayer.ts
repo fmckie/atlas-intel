@@ -29,12 +29,14 @@ export class CableLayer {
     }
     this.mesh = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: new THREE.Color('#39d0ff').convertLinearToSRGB(), transparent: true, opacity: 0.55, depthWrite: false }));
     this.mesh.renderOrder = 4;
-    this.mesh.visible = this.shown;
+    this.mesh.visible = this.shown && !this.hidden;
     this.scene.add(this.mesh);
   }
 
+  private hidden = false;
   show(on: boolean): void {
     this.shown = on;
-    if (this.mesh) this.mesh.visible = on;
+    if (this.mesh) this.mesh.visible = on && !this.hidden;
   }
+  hide(on: boolean): void { this.hidden = on; this.show(this.shown); }
 }

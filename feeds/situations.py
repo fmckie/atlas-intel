@@ -34,6 +34,8 @@ BETS = {
     "israel_iran": (r"^Israel x Iran ceasefire continues through ", "Israel and Iran ceasefire holds"),
     "normal": (r"^Strait of Hormuz traffic returns to normal by ", "Hormuz traffic back to normal"),
     "blockade": (r"^US announces end of Iranian blockade by ", "US ends its blockade of Iran"),
+    "leadership": (r"^Iran leadership change by ", "Iran’s leadership changes"),
+    "meeting": (r"^Next US-Iran senior diplomatic meeting by ", "US and Iran hold senior talks"),
 }
 CEASEFIRES = ("us_iran", "israel_iran")
 SIDES = {"us_iran": ("It holds", "It breaks"), "israel_iran": ("It holds", "It breaks")}
@@ -73,11 +75,17 @@ def choose(markets: list[dict[str, Any]], now: float) -> tuple[dict[str, Any] | 
     return max(same or near or live, key=traded, default=None), ended
 
 
+def once_trading(line: list[list[float]]) -> list[list[float]]:
+    """Leave out a bet's first three hours. Its price starts near 50% until people trade, which would look like a big move."""
+    later = [p for p in line if p[0] >= line[0][0] + 3 * 3600] if line else []
+    return later if len(later) > 1 else line
+
+
 def history(market: dict[str, Any]) -> list[list[float]]:
     token = json.loads(market["clobTokenIds"])[0]
     rows = get("https://data-api.polymarket.com/v2/prices-history", tokenId=token, interval="max", bucketSeconds=3600, limit=1000).json()["data"]
-    since = time.time() - KEEP_DAYS * DAY
-    return with_now([[r["timestamp"], round(r["price"] * 100, 1)] for r in rows if r["timestamp"] >= since], market, time.time())
+    since, line = time.time() - KEEP_DAYS * DAY, once_trading([[r["timestamp"], round(r["price"] * 100, 1)] for r in rows])
+    return with_now([p for p in line if p[0] >= since], market, time.time())
 
 
 def with_now(line: list[list[float]], market: dict[str, Any], now: float) -> list[list[float]]:
@@ -114,11 +122,17 @@ def bets() -> list[dict[str, Any]]:
     return out
 
 
+# Questions whose own wording is too short to make sense alone
+ASKS = {"leadership": "Will Iran’s supreme leader lose power by {}?", "meeting": "Will senior US and Iranian officials meet by {}?", "normal": "Will shipping through Hormuz be back to normal by {}?", "blockade": "Will the US end its blockade of Iran by {}?"}
+
+
 def plain(b: dict[str, Any]) -> str:
     """The bet's question in everyday words."""
     if b["theme"] in SIDES:
         who = "the US and Iran" if b["theme"] == "us_iran" else "Israel and Iran"
         return f"Will the ceasefire between {who} last until {b['by']}?"
+    if b["theme"] in ASKS:
+        return ASKS[b["theme"]].format(b["by"])
     q = re.sub(r"\b([A-Z]\w+) x ([A-Z]\w+) ", r"\1 and \2 ", b["question"].strip().rstrip("?"))
     q = re.sub(r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d+), (\d{4})", r"\2 \1 \3", q)
     q = re.sub(r"(\w+ and \w+) effective ceasefire continues through (.+)", r"Will the ceasefire between \1 last until \2", q)

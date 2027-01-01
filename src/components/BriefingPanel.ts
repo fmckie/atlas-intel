@@ -51,14 +51,14 @@ export class BriefingPanel {
   }
 
   /** The stories are fixed when it starts, so nothing moves while you're reading. */
-  open(only: string | null = null): void {
+  open(only: string | null = null, at = 0): void {
     const one = only ? storyFor(only) : null;
     this.stories = one ? [one] : briefing();
     this.el.classList.remove('graphed');
     this.el.classList.add('open');
     void this.past();
     if (!this.stories.length) return replaceChildren(this.el, this.bar(), h('p', { class: 'empty' }, 'The briefing is still being put together. This takes a few minutes the first time.'));
-    this.go(0);
+    this.go(Math.min(at, this.stories.length - 1));
   }
 
   /** Any view you've given in the last day counts, so you're never asked the same thing twice in a morning. */
@@ -90,7 +90,7 @@ export class BriefingPanel {
 
   private bar(): HTMLElement {
     const marks = this.stories.map((s, i) => h('button', { class: i < this.step ? 'done' : i === this.step ? 'now' : '', title: s.name, 'aria-label': `Story ${i + 1}, ${s.name}`, onClick: () => this.go(i) }, h('i', null), h('span', null, s.name)));
-    return h('div', { class: 'bar' }, h('nav', { 'aria-label': 'Stories' }, ...marks), h('button', { class: 'close', 'aria-label': 'Close briefing', onClick: () => this.close() }, '×'));
+    return h('div', { class: 'bar' }, h('nav', { 'aria-label': 'Stories' }, ...marks), h('button', { class: 'skip', onClick: () => window.dispatchEvent(new CustomEvent('atlas:briefing-layout', { detail: { layout: 'new', at: Math.min(this.step, this.stories.length - 1), only: this.stories.length > 1 ? null : this.stories[0]?.id ?? null } })) }, 'New layout'), h('button', { class: 'close', 'aria-label': 'Close briefing', onClick: () => this.close() }, '×'));
   }
 
   // --- One story ------------------------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ export class BriefingPanel {
     const clash = s.clash ? claim('clash', h('button', { class: 'driver clash' }, h('span', { class: 'top' }, h('b', null, 'The sources disagree')), h('span', { class: 'newest' }, s.clash.finding.title)), s.clash.sources, s.clash.finding.text) : null;
     const side = (name: string, list: Side[], kind: string) => h('div', { class: `side ${kind}` }, h('h4', null, name), ...list.map((x, i) => claim(`${kind}-${i}`, h('button', null, x.text), x.sources)));
     const q = s.question, age = s.written ? Math.round((Date.now() / 1000 - s.written.written) / 3600) : 0;
-    const cases = q && s.yes.length ? [h('h3', null, 'The best case for each side', h('small', { title: `From ${s.written!.read} headlines, ${age < 1 ? 'in the last hour' : `${age} ${age === 1 ? 'hour' : 'hours'} ago`}` }, 'written by AI, each sentence checked against its sources')), h('div', { class: 'sides' }, side(q.yes, s.yes, 'yes'), side(q.no, s.no, 'no'))]
+    const cases = q && s.yes.length ? [h('h3', null, 'The best case for each side', h('small', { title: `From ${s.written!.read} headlines, ${age < 1 ? 'in the last hour' : `${age} ${age === 1 ? 'hour' : 'hours'} ago`}` }, 'by AI: facts checked against sources, reasoning its own')), h('div', { class: 'sides' }, side(q.yes, s.yes, 'yes'), side(q.no, s.no, 'no'))]
       : q ? [h('h3', null, 'The best case for each side'), h('p', { class: 'small' }, s.ai ? 'Not written yet. Atlas writes these a couple at a time, and needs at least eight headlines to draw on.' : 'This needs the free Ollama app running on the computer that runs Atlas.')] : [];
     const watch = s.watch.length ? [h('h3', null, 'What to watch next'), h('div', { class: 'watch' }, ...s.watch.map((x, i) => claim(`w-${i}`, h('button', null, x.text.replace(/\.$/, '')), x.sources)))] : [];
 

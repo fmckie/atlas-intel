@@ -31,11 +31,11 @@ Fixed rules choose and word almost everything, so you can read the code and see 
 
 <img src="assets/briefing.webp" width="100%" alt="The first of five stories in the briefing on 1 January 2027, Iran and Hormuz. Small readings show attacks on ships, the oil price, ships through Hormuz and early posts. Below are the subjects most outlets are covering, and the best case for the ceasefire holding and for it breaking. Lines run from one subject to the numbered headlines behind it, in the order they appeared. At the bottom is a slider for your own percentage.">
 
-The briefing takes up to five stories, one screen each. Each shows what changed, what most outlets are covering, the best case for each side and what to watch next. Choose any claim, and lines run to its sources in the order they appeared. That shows what came first, not what caused what.
+The briefing takes up to five stories, each in four steps: what happened, what's driving it, both sides, and your call. Choose any claim, and lines run to the countries that reported it, lighting in the order their reports appeared. The picture above is the older layout, which you can still switch to. That shows what came first, not what caused what.
 
-You then give your own percentage. The betting odds stay hidden until you have, so they can't sway you.
+You then give your own percentage. The betting odds stay hidden until you have, so they can't sway you. It never asks about something already under 5% or over 95%, and writes both sides again when the odds jump.
 
-The AI only sees headlines, and has to name the ones behind each sentence. Atlas drops a sentence if a name or number in it isn't in those headlines, or if a second check says they don't support it. Both sides are shown, or neither. It can still pick a weak argument or miss a better one, so check the sources yourself.
+The AI only sees headlines, and has to name the ones behind each sentence. Atlas drops a sentence if a name or number in it isn't in those headlines, or if a second check says they don't support it or the reasoning doesn't follow. Both sides are shown, or neither. It can still pick a weak argument or miss a better one, so check the sources yourself.
 
 ### Early posts
 

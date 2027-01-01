@@ -6,6 +6,7 @@ import '@/styles/atlas.css';
 import '@/styles/target.css';
 import './styles/panels.css';
 import './styles/briefing.css';
+import './styles/stage.css';
 import { App } from '@/App';
 import { BriefPanel } from '@/components/BriefPanel';
 import { ChokepointPanel } from '@/components/ChokepointPanel';
@@ -14,6 +15,8 @@ import { FeedsPanel } from '@/components/FeedsPanel';
 import { LivePage } from '@/components/LivePage';
 import { MarketsPanel } from '@/components/MarketsPanel';
 import { BriefingPanel } from '@/components/BriefingPanel';
+import { BriefingStage } from '@/components/BriefingStage';
+import { Beams } from '@/hud/Beams';
 import { ConflictsPanel } from '@/components/ConflictsPanel';
 import { OddsPanel } from '@/components/OddsPanel';
 import { ScorePanel } from '@/components/ScorePanel';
@@ -79,9 +82,9 @@ map.init();
 
 // Pages, panels and files
 const brief = new BriefPanel(stage, (id) => { const m = map.getMarkers().find((x) => x.id === id); if (m) void openFile(m); });
-const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage), conflict = new SituationPanel(stage), conflicts = new ConflictsPanel(stage), score = new ScorePanel(stage), briefing = new BriefingPanel(stage), odds = new OddsPanel(stage);
+const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage), conflict = new SituationPanel(stage), conflicts = new ConflictsPanel(stage), score = new ScorePanel(stage), briefing = new BriefingPanel(stage), staged = new BriefingStage(stage, map, new Beams(stage, map.globe)), odds = new OddsPanel(stage);
 const file = new TargetFile(stage, (path) => map.globe.drawPath(path), () => map.closeTarget(), () => map.globe.getSatellites().read());
-const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); conflict.close(); conflicts.close(); score.close(); briefing.close(); odds.close(); };
+const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); conflict.close(); conflicts.close(); score.close(); briefing.close(); staged.close(); odds.close(); };
 const turnTo = (open: () => void) => { file.close(); closePages(); app.all().forEach((x) => x.close()); open(); };
 const page = (p: { open: () => void }) => () => { tour.stop(); turnTo(() => p.open()); };
 const openFile = (m: MapMarker): Promise<void> => { closePages(); void file.open(m); return map.open(m); };
@@ -102,7 +105,7 @@ const search = new Search({
   place: (p) => { tour.stop(); file.close(); closePages(); void map.goTo({ ...p, pitch: p.zoom > 13 ? 60 : 40, bearing: 15 }); },
 });
 app.build(pages, search);
-const hud: Hud | undefined = new Hud(stage, map, () => [brief, stocks, economy, markets, livePage, conflict, conflicts, score, briefing, odds].find((p) => p.isOpen)?.el ?? null, () => (file.isOpen ? file.el : null));
+const hud: Hud | undefined = new Hud(stage, map, () => [brief, stocks, economy, markets, livePage, conflict, conflicts, score, briefing, staged, odds].find((p) => p.isOpen)?.el ?? null, () => (file.isOpen ? file.el : null));
 
 // Feeds → objects
 const store = new Map<string, MapMarker[]>();
@@ -171,10 +174,18 @@ listen<{ name: string; at: [number, number]; loud: boolean }[] | null>('atlas:co
 });
 listen<string | null>('atlas:open-situation', (id) => { tour.stop(); turnTo(() => conflict.open(id ?? IRAN)); });
 listen<null>('atlas:open-conflicts', () => page(conflicts)());
-listen<string | null>('atlas:start-briefing', (id) => { tour.stop(); turnTo(() => briefing.open(id)); });
+// The new layout, unless you've switched back to the old one
+const LAYOUT = 'atlas:briefing-layout', layout = () => { try { return localStorage.getItem(LAYOUT); } catch { return null; } };
+const startBriefing = (only: string | null, at = 0) => { tour.stop(); turnTo(() => (layout() === 'old' ? briefing : staged).open(only, at)); };
+listen<string | null>('atlas:start-briefing', (id) => startBriefing(id));
+listen<{ layout: 'old' | 'new'; at: number; only: string | null }>('atlas:briefing-layout', (d) => { try { localStorage.setItem(LAYOUT, d.layout); } catch { /* it lasts until you reload */ } startBriefing(d.only, d.at); });
 listen<string>('atlas:open-page', (name) => pages.find((p) => p.name === name)?.open());
 listen<string>('atlas:open-odds', (id) => { tour.stop(); turnTo(() => odds.open(id)); });
 listen<{ lat: number; lng: number; alt?: number }>('atlas:fly-to', (c) => { const m = map.getMarkers().find((x) => x.kind === 'chokepoint' && x.lat === c.lat && x.lng === c.lng); if (m) void openFile(m); else void map.flyTo(c); });
+// Mark the page you're on in the top bar
+const open: [string, { isOpen: boolean }][] = [['Brief', brief], ['Brief', briefing], ['Brief', staged], ['Conflicts', conflicts], ['Conflicts', conflict], ['Odds', odds], ['Markets', markets], ['Stocks', stocks], ['Economy', economy], ['Live', livePage], ['Score', score]];
+const markPage = () => { const name = open.find(([, p]) => p.isOpen)?.[0]; document.querySelectorAll('.top-bar nav > button').forEach((b) => b.toggleAttribute('aria-current', b.textContent === name)); };
+new MutationObserver(markPage).observe(stage, { subtree: true, attributes: true, attributeFilter: ['class'] });
 window.addEventListener('keydown', (e) => {
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) return;
   if (e.key === 'Escape') tour.stop(); // pages and files close themselves
@@ -183,4 +194,4 @@ window.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'h' && map.ground.active && !e.metaKey && !e.ctrlKey) { map.setMode(map.ground.mode === 'photo' ? 'hologram' : 'photo'); hud?.nameMode(); }
 });
 
-(window as unknown as Record<string, unknown>).__atlas = { app, map, file, feeds, brief, stocks, economy, markets, livePage, conflict, conflicts, score, briefing, odds, tour, openFile, search };
+(window as unknown as Record<string, unknown>).__atlas = { app, map, file, feeds, brief, stocks, economy, markets, livePage, conflict, conflicts, score, briefing, staged, odds, tour, openFile, search };

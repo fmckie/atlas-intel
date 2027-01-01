@@ -53,6 +53,17 @@ export async function countryList(): Promise<{ name: string; iso: string }[]> {
   }
 }
 
+/** A country's outline, as rings of longitude and latitude. Specks too small to see are left out. */
+export async function countryRings(iso: string): Promise<[number, number][][]> {
+  try {
+    const c = (await (countries ??= load())).find((x) => x.iso === iso), rings = (c?.polygons ?? []).flat().filter((r) => r.length > 3), size = (r: Ring) => Math.max(...r.map((p) => p[0])) - Math.min(...r.map((p) => p[0])), most = Math.max(...rings.map(size), 0);
+    return rings.filter((r) => size(r) > Math.min(0.4, most * 0.5));
+  } catch {
+    countries = null;
+    return [];
+  }
+}
+
 /** The middle of a country's largest piece of land, for placing a label. */
 export async function countryMiddle(iso: string): Promise<{ lat: number; lng: number } | null> {
   try {

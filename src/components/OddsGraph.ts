@@ -9,7 +9,7 @@ import { h, replaceChildren } from '@/utils/dom-utils';
 import { sanitizeURL } from '@/utils/sanitize';
 
 interface Graph { ask: string; question: string; line: Line; headlines: News[]; began: number | null; traded: number; ends: number; settled: { at: number; yes: boolean } | null; disputed: boolean; url: string; by: string; source: string; error?: string }
-const HOUR = 3600, DAY = 86400, LEFT = 44, RIGHT = 74, TOP = 40, FOOT = 46;
+const HOUR = 3600, DAY = 86400, LEFT = 54, RIGHT = 86, TOP = 40, FOOT = 46;
 const fmt = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t * 1000).toLocaleString('en-GB', { ...o, timeZone: 'UTC' });
 const stamp = (t: number) => fmt(t, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const hour = (t: number) => fmt(t, { hour: '2-digit', minute: '2-digit' });
@@ -66,7 +66,7 @@ export class OddsGraph {
     if (!d || d.error || !d.line?.length) { if (!same) replaceChildren(this.reading, h('span', null, 'The betting site didn’t answer. Try again in a minute.')); return false; }
     this.data = d;
     this.onLoad(d.line[d.line.length - 1][1]);
-    if (!same) { const old = (Date.now() / 1000 - d.line[0][0]) / DAY; this.days = old < 2 ? 0 : 7; }
+    if (!same) { const old = (Date.now() / 1000 - d.line[0][0]) / DAY; this.days = old < 6.5 ? 0 : 7; }
     this.span(this.days);
     return true;
   }
@@ -117,7 +117,7 @@ export class OddsGraph {
     // Where it stands, and your own number
     const last = line[line.length - 1], now = this.y(last[1]);
     if (this.mine !== null) {
-      const mine = this.y(this.mine), close = Math.abs(mine - now) < 18, shift = close ? (mine <= now ? -14 : 14) : 0;
+      const mine = this.y(this.mine), off = mine - now, close = Math.abs(off) < 26, shift = close ? (off <= 0 ? -26 : 26) - off : 0;
       out.push(`<path class="mine" d="M${LEFT} ${n1(mine)}H${end}"/><text class="mine-name" x="${end + 8}" y="${n1(mine + 5 + shift)}">You ${this.mine}%</text>`);
       if (!close) out.push(`<path class="apart" d="M${end + 2} ${n1(mine)}V${n1(now)}"/>`);
     }

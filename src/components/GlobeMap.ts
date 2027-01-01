@@ -7,8 +7,9 @@ import * as THREE from 'three';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import type { Coordinates, MapMarker } from '@/types/index';
 import { CableLayer, type Cable } from '@/globe/CableLayer';
-import { RADIUS } from '@/globe/geo';
-import { ObjectLayer } from '@/globe/ObjectLayer';
+import { RADIUS, toVector } from '@/globe/geo';
+import { CountryLayer, type Lit } from '@/globe/CountryLayer';
+import { DRAWN_KINDS, ObjectLayer } from '@/globe/ObjectLayer';
 import { RealEarth } from '@/globe/RealEarth';
 import { SatelliteLayer } from '@/globe/SatelliteLayer';
 import { Sky } from '@/globe/Sky';
@@ -26,6 +27,9 @@ export class GlobeMap {
   private objects!: ObjectLayer;
   private cables!: CableLayer;
   private marks!: MarkLayer;
+  private lit!: CountryLayer;
+  private hush = 0; // how far everything else has faded, while a story has the globe
+  private hushed = false;
   private target!: TargetView;
   private sky!: Sky;
   private satellites!: SatelliteLayer;
@@ -57,6 +61,7 @@ export class GlobeMap {
     this.objects = new ObjectLayer(scene);
     this.cables = new CableLayer(scene);
     this.marks = new MarkLayer(scene);
+    this.lit = new CountryLayer(scene);
     this.satellites = new SatelliteLayer(scene);
     this.target = new TargetView(scene, camera);
     this.globe.globeMaterial(this.earth.material).lights([]);
@@ -107,6 +112,9 @@ export class GlobeMap {
     this.sky.update(camera, dpr);
     this.satellites.update(dpr);
     this.marks.update(camera);
+    this.lit.update();
+    const goal = this.hushed ? 1 : 0;
+    if (this.hush !== goal) { this.hush = Math.abs(goal - this.hush) < 0.02 ? goal : this.hush + (goal - this.hush) * 0.12; for (const k of DRAWN_KINDS) this.objects.reveal(k as Parameters<ObjectLayer['reveal']>[0], 1 - this.hush); }
   };
 
   // --- Framing ---------------------------------------------------------------
@@ -281,6 +289,14 @@ export class GlobeMap {
 
   setCables(cables: Cable[]): void { this.cables.set(cables); }
   setMarks(marks: Mark[], hub: { lat: number; lng: number } | null = null): void { this.marks.set(marks, hub); }
+  light(list: Lit[]): void { void this.lit.set(list); }
+  /** Fade out everything that isn't part of the story on screen. */
+  quiet(on: boolean): void { this.hushed = on; this.satellites.hide(on); this.cables.hide(on); }
+  /** Where a place is on screen, and whether it's on the side facing you. */
+  where(lat: number, lng: number): { x: number; y: number; front: boolean } {
+    const v = toVector(lat, lng), camera = this.camera(), p = v.clone().project(camera);
+    return { x: ((p.x + 1) / 2) * this.container.clientWidth, y: ((1 - p.y) / 2) * this.container.clientHeight, front: v.dot(camera.position) > RADIUS * RADIUS * 1.03 };
+  }
   showCables(on: boolean): void { this.cables.show(on); }
   getEarth(): RealEarth { return this.earth; }
   getObjects(): ObjectLayer { return this.objects; }
