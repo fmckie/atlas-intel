@@ -40,6 +40,7 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "world": ("Prices, odds and alerts", "world_live.json", 60 * MIN),
     "wildfire_tracker": ("Fires", "wildfire_live.json", 60 * MIN),
     "places": ("Displacement, volcanoes and traffic", "places_live.json", 30 * MIN),
+    "situations": ("Iran and Hormuz", "situations_live.json", 10 * MIN),
     "shares": ("Share prices", "shares_live.json", 30 * MIN),
     "index_parts": ("S&P 500", "index_parts.json", 60 * MIN),
     "chokepoint_tracker": ("Shipping routes", "chokepoints_live.json", 720 * MIN),
@@ -51,7 +52,6 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "ports": ("Ports", "ports_live.json", 1440 * MIN),
     "cables": ("Undersea cables", "cables_live.json", 10080 * MIN),
     "cyber_tracker": ("Botnet servers", "cyber_threats_live.json", 360 * MIN),
-    "situations": ("Iran and Hormuz", "situations_live.json", 10 * MIN),
 }
 BRIEF = ("Today’s brief", "brief_live.json")
 BRIEF_NEEDS = {"exposure", "press", "world", "chokepoint_tracker", "ports", "places", "countries"}
@@ -89,6 +89,9 @@ def pick(waiting: list[str], running: set[str]) -> list[str]:
             busy.add(lane)
             out.append(script)
     return out
+
+
+NEEDS = {"situations": "headlines_live.json"}  # waits for this file, which the headlines feed writes
 
 
 def wanted(script: str, background: bool, watched: float) -> bool:
@@ -169,7 +172,7 @@ class Updater:
         now, waiting, watched = time.time(), [], last_watched()
         for script, (_, _, every) in JOBS.items():
             job = self.jobs[script]
-            if script not in self.running and wanted(script, self.background, watched) and due(now - (job["at"] or 0), every, now - self.tried.get(script, 0)):
+            if script not in self.running and wanted(script, self.background, watched) and (script not in NEEDS or (DATA / NEEDS[script]).exists()) and due(now - (job["at"] or 0), every, now - self.tried.get(script, 0)):
                 waiting.append(script)
                 if job["state"] != "waiting":
                     self.tell(script, state="waiting")

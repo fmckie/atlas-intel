@@ -2,7 +2,8 @@
 """One situation on one page: bets, oil, ships, attacks and headlines about Iran and Hormuz, on the same clock.
 
 Each source is kept with its own past, so the page can work out what changed since you last looked. Then three fixed
-rules look for places where the sources disagree. No AI writes any of it, and Atlas never picks a winner.
+rules look for places where the sources disagree. Atlas never picks a winner. The rules word everything except the
+notes in situation_notes.json, which explain an unusual event, are drafted with AI from a linked article, and say so.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from feeds.common import DATA, collect, get
 from feeds.hormuz import attacks, crossings, undercounted, verified
 
 OUT = DATA / "situations_live.json"
-NOTES = Path(__file__).resolve().parent / "situation_notes.json"  # written and checked by hand, each with its source
+NOTES = Path(__file__).resolve().parent / "situation_notes.json"  # added one at a time, each from a linked article
 DAY = 86400
 KEEP_DAYS = 30
 MIN_TRADED = 10_000  # dollars. Below this, a few people can set the odds

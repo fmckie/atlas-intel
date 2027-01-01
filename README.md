@@ -22,7 +22,7 @@ I'm building it to be the one thing I open in the morning to understand what's h
 
 ## How it explains things
 
-Fixed rules choose and word everything. No AI writes any of it, so you can read the code and see exactly why Atlas said something.
+Fixed rules choose and word almost everything, so you can read the code and see exactly why Atlas said something. The only exception is an occasional note explaining an unusual event. It's drafted with AI from one linked article, and labelled.
 
 ### Why a price moved
 
@@ -36,7 +36,11 @@ Atlas splits the week's move into three parts: the wider market, prices the comp
 
 ### When sources disagree
 
-The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour, while the Israel and Iran odds barely moved. No new US strike had been reported. [Part of the drop](https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash) was an argument over the bet's rules, so Atlas marks it on the graph instead of treating it as a warning.
+<img src="assets/iran.webp" width="100%" alt="The Iran and Hormuz timeline for 26 December 2026 to 1 January 2027. Five rows share one clock: the odds of the US and Israel ceasefires with Iran holding, the price of oil, goods ships through Hormuz each day, attacks on ships, and headlines. Each row has a plain title and a label saying how far to trust it. A shaded part of the odds is marked Rules disputed, and striped areas show when the oil market was shut or headlines weren't collected.">
+
+The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour, while the Israel and Iran odds barely moved. No new US strike had been reported. [Part of the drop](https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash) was an argument over the bet's rules, so the graph marks it instead of treating it as a warning.
+
+Each row also says how far to trust it. The ship count, for example, is labelled too low, because some ships hide their signal.
 
 ### How a story is told
 
