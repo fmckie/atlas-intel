@@ -21,6 +21,7 @@ from feeds.common import DATA, collect, get
 from feeds.hormuz import attacks, crossings, undercounted, verified
 
 OUT = DATA / "situations_live.json"
+NOTES = Path(__file__).resolve().parent / "situation_notes.json"  # written and checked by hand, each with its source
 DAY = 86400
 KEEP_DAYS = 30
 MIN_TRADED = 10_000  # dollars. Below this, a few people can set the odds
@@ -115,7 +116,9 @@ def oil() -> list[list[float]]:
 
 def about(rows: list[dict[str, Any]], kept: list[dict[str, Any]], now: float) -> list[dict[str, Any]]:
     """Headlines that name this situation, added to the ones already kept. Outlets drop theirs after a day or two."""
-    seen = {h["url"]: h for h in [*kept, *rows] if now - when(h["published"]) < KEEP_DAYS * DAY and re.search(ABOUT, h["title"], re.I) and re.search(TOPIC, h["title"], re.I)}
+    # `kept` is when Atlas first saved it, so the page can show where its own record begins
+    had = {h["url"] for h in kept}
+    seen = {h["url"]: h for h in [*({**r, "kept": now} for r in rows if r["url"] not in had), *kept] if now - when(h["published"]) < KEEP_DAYS * DAY and re.search(ABOUT, h["title"], re.I) and re.search(TOPIC, h["title"], re.I)}
     return sorted(seen.values(), key=lambda h: h["published"], reverse=True)
 
 
@@ -172,7 +175,7 @@ def bets_and_oil(all_bets: list[dict[str, Any]], price: list[list[float]], now: 
     if not price:
         return []
     odds = [b for b in all_bets if b["theme"] in CEASEFIRES]
-    return [f for f in (while_shut(odds, price[-1][0], now), before_oil(odds, price, now)) if f]
+    return [f for f in (while_shut(odds, price[-1][0], now), one_alone(odds, now), before_oil(odds, price, now)) if f]
 
 
 def name(b: dict[str, Any]) -> str:
@@ -196,13 +199,27 @@ def while_shut(odds: list[dict[str, Any]], last: float, now: float) -> dict[str,
             "text": f"Oil last traded at about {clock(last)} UTC. Since then, the odds of the {name(b)} have {way} from {then:.0f}% to {b['history'][-1][1]:.0f}%. Oil’s price can’t show that until trading starts again."}
 
 
+def one_alone(odds: list[dict[str, Any]], now: float) -> dict[str, Any] | None:
+    """A ceasefire bet whose ruling is contested fell sharply, but the other ceasefire bet didn't follow."""
+    for b in (b for b in odds if b["disputed"] and b["settled"]):
+        fall = sharpest([p for p in b["history"] if p[0] < b["settled"]["at"] - 3 * 3600], now - 3 * DAY)
+        other = next((o for o in odds if o["theme"] != b["theme"] and not o["settled"]), None)
+        if not fall or not other or fall[2] - fall[3] < BIG:
+            continue
+        before, after = at(other["history"], fall[0]), at(other["history"], fall[1])
+        if before is None or after is None or abs(before - after) > BIG / 3:
+            continue
+        return {"id": "alone", "at": fall[1], "title": "One ceasefire bet plunged. The other barely moved", "links": source(b) + source(other),
+                "text": f"{span(fall[0], fall[1])}, the odds of the {name(b)} fell from {fall[2]:.0f}% to {fall[3]:.0f}%. The {name(other)} went from {before:.0f}% to {after:.0f}%. A matching US bet is in dispute, so the plunge may be about the bet’s rules, not news from the ground."}
+    return None
+
+
 def before_oil(odds: list[dict[str, Any]], price: list[list[float]], now: float) -> dict[str, Any] | None:
     """The sharpest fall in the odds over the last three days of trading, if oil hardly moved at the time."""
     last, falls = price[-1][0], []
-    for b in odds:
-        # The last stretch before a bet settles is the answer coming in, not a change of mind
-        line = [p for p in b["history"] if p[0] <= last and not (b["settled"] and p[0] >= b["settled"]["at"] - 3 * 3600)]
-        fall = sharpest(line, now - 3 * DAY)
+    # A bet that ended early, or whose ruling is contested, can fall because of its rules. That says nothing about oil
+    for b in (b for b in odds if not b["settled"] and not b["disputed"]):
+        fall = sharpest([p for p in b["history"] if p[0] <= last], now - 3 * DAY)
         if fall and fall[2] - fall[3] >= BIG:
             falls.append((fall, b))
     if not falls:
@@ -230,8 +247,8 @@ def settled_or_not(all_bets: list[dict[str, Any]], news: list[dict[str, Any]], n
     if len(firsts) < 3:
         return None
     text = (f"At {clock(b['settled']['at'])} UTC, Polymarket settled its bet on the {name(b)} as no. Since then, {len(firsts)} outlets have run headlines saying new US strikes are being considered, denied or not close. "
-            f"{'Another bet on the same question is still in dispute. ' if b['disputed'] else ''}A settled bet is a ruling by the betting site, not proof that it happened.")
-    return {"id": "settled", "at": b["settled"]["at"], "title": "A bet says the ceasefire is over. Headlines don’t", "text": text,
+            f"{'Another bet on the same question is still in dispute. ' if b['disputed'] else ''}The bet counts any US air or missile strike on Iran since it opened, so the ruling may be about earlier strikes, not a new one.")
+    return {"id": "settled", "at": b["settled"]["at"], "title": "A bet says the ceasefire broke. Headlines are about possible new strikes", "text": text,
             "links": [{"text": h["title"], "url": h["url"], "by": h["outlet"]} for h in sorted(firsts, key=lambda h: h["published"], reverse=True)[:3]] + source(b)}
 
 
@@ -254,6 +271,10 @@ def findings() -> list[dict[str, Any]]:
     return [f for f in (settled_or_not(part("bets"), part("headlines"), now), *bets_and_oil(part("bets"), part("oil"), now), ship_counts(route, part("verified"), part("crossings"))) if f]
 
 
+def notes() -> list[dict[str, Any]]:
+    return [{**n, "from": when(n["from"]), "to": when(n["to"])} for n in json.loads(NOTES.read_text(encoding="utf-8"))]
+
+
 def days() -> list[list[Any]]:
     """The tracker only offers 30 days, so keep the earlier ones."""
     new = crossings()
@@ -262,4 +283,4 @@ def days() -> list[list[Any]]:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    collect(OUT, {"verified": (weekly, 350), "crossings": (days, 55), "attacks": (attacks, 25), "bets": (bets, 9), "oil": (oil, 14), "headlines": (headlines, 9), "findings": (findings, 0)})
+    collect(OUT, {"verified": (weekly, 350), "crossings": (days, 55), "attacks": (attacks, 25), "bets": (bets, 9), "oil": (oil, 14), "headlines": (headlines, 9), "notes": (notes, 0), "findings": (findings, 0)})

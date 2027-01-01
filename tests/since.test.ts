@@ -52,6 +52,6 @@ test('a reload keeps the same starting point, and a real gap moves it', () => {
 test('a bet that headlines contradict is never passed on as fact', () => {
   const s = { ...blank(), bets: [bet('a', [[NOW - 9 * H, 61], [NOW - 3 * H, 0]], { at: NOW - 3 * H, yes: false }), bet('b', [[NOW - 2 * H, 50], [NOW - H, 30]])] };
   const all = changes(s, NOW - 8 * H, NOW);
-  assert.match(headline(all, '', true), /settled as no, but headlines since don’t show/);
+  assert.match(headline(all, '', true), /settled as no\. Headlines since are about possible new strikes/);
   assert.equal(all[1].name, 'New bet: Ceasefire holds to 8 January');
 });

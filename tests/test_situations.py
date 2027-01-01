@@ -15,8 +15,8 @@ iso = lambda t: datetime.fromtimestamp(t, timezone.utc).isoformat()
 flat = lambda start, end, v: [[t, v] for t in range(int(start), int(end) + 1, H)]
 
 
-def bet(history, settled=None, theme="us_iran"):
-    return {"theme": theme, "label": "US and Iran ceasefire holds", "question": "?", "by": "8 January", "url": "", "history": history, "settled": settled, "disputed": False}
+def bet(history, settled=None, theme="us_iran", disputed=False):
+    return {"theme": theme, "label": "US and Iran ceasefire holds", "question": "?", "by": "8 January", "url": "", "history": history, "settled": settled, "disputed": disputed}
 
 
 def test_a_sudden_fall_is_timed_to_the_hour_it_happened():
@@ -33,6 +33,17 @@ def test_odds_that_fall_before_oil_moves():
     assert found["id"] == "oil-late" and "fell from 60% to 20%" in found["text"] and "rose 4.7%" in found["text"]
     moved_together = flat(t - 9 * H, t, 85.0) + flat(t + H, NOW - 2 * H, 89.0)
     assert bets_and_oil([bet(odds)], moved_together, NOW) == []
+
+
+def test_a_fall_over_a_bets_rules_is_never_read_as_a_warning_about_oil():
+    t = NOW - 40 * H
+    odds = flat(t - 9 * H, t, 60) + flat(t + H, NOW - 10 * H, 20)
+    price = flat(t - 9 * H, t + H, 85.0) + flat(t + 2 * H, NOW - 2 * H, 89.0)
+    contested = bet(odds, {"at": NOW - 5 * H, "yes": False}, disputed=True)
+    calm = bet(flat(t - 9 * H, NOW, 60), theme="israel_iran")
+    assert [f["id"] for f in bets_and_oil([contested, calm], price, NOW)] == ["alone"]
+    both_fell = bet(flat(t - 9 * H, t, 60) + flat(t + H, NOW, 20), theme="israel_iran")
+    assert "alone" not in [f["id"] for f in bets_and_oil([contested, both_fell], price, NOW)]
 
 
 def test_a_fall_while_oil_is_shut_never_claims_what_oil_did():
@@ -67,7 +78,7 @@ def test_only_headlines_about_the_conflict_are_kept():
 def test_ships_that_carry_goods_are_counted_and_today_is_left_out():
     row = lambda day, kind, n, way="inbound": {"day": day, "direction": way, "ship_category": kind, "count": n}
     rows = [row("2026-12-31", "Crude Oil Tanker", 4), row("2026-12-31", "Bulk Carrier", 3, "outbound"), row("2026-12-31", "Tug", 9), row("2026-12-31", "Crude Oil Tanker", 50, "in_strait"), row("2027-01-01", "Cargo", 5)]
-    assert count_days(rows, "2027-01-01") == [["2026-12-31", 7, 4]]
+    assert count_days(rows, "2027-01-01") == [["2026-12-31", 7, 4, 4]]
 
 
 def test_an_attack_filed_twice_counts_once():
@@ -75,6 +86,8 @@ def test_an_attack_filed_twice_counts_once():
              "s": ["A", "B", "Attack", "Tanker", "Gulf of Oman", "UKMTO has received a report of an incident 9NM north of Sohar. Hit. Vessels are advised to transit with caution."]}
     (only,) = read_attacks(table, 0)  # the third is in the Red Sea
     assert only["text"] == "9 nautical miles north of Sohar. Hit."
+    table["t"]["r"] = [[0, 2, 25.1, 56.4, 100, 3, 4, 5], [1, 2, 25.1, 56.4, 1100, 3, 4, 5], [1, 2, 25.1, 56.4, 99_000, 3, 4, 5], [1, 2, 25.3, 56.4, 1100, 3, 4, 5]]
+    assert len(read_attacks(table, 0)) == 3  # filed again 17 minutes later, then a later attack, then one elsewhere
 
 
 def test_the_verified_count_replaces_one_that_misses_most_ships():

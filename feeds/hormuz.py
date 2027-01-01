@@ -32,14 +32,16 @@ def verified() -> dict[str, Any]:
 
 
 def count_days(rows: list[dict[str, Any]], today: str) -> list[list[Any]]:
-    """[day, ships carrying goods, of which tankers]. Today isn't over, so it's left out."""
-    days: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    """[day, ships carrying goods, of which tankers, of which going into the Gulf]. Today isn't over, so it's left out."""
+    days: dict[str, list[int]] = defaultdict(lambda: [0, 0, 0])
     for r in rows:
         if r["direction"] not in ("inbound", "outbound") or r["day"] >= today:
             continue
         kind = r["ship_category"] or ""
         days[r["day"]][0] += r["count"] if re.search(CARRIES, kind, re.I) else 0
-        days[r["day"]][1] += r["count"] if re.search("tanker", kind, re.I) else 0
+        tankers = r["count"] if re.search("tanker", kind, re.I) else 0
+        days[r["day"]][1] += tankers
+        days[r["day"]][2] += tankers if r["direction"] == "inbound" else 0
     return [[d, *v] for d, v in sorted(days.items())]
 
 
@@ -51,15 +53,17 @@ def crossings() -> list[list[Any]]:
 
 
 def read_attacks(data: dict[str, Any], since: float) -> list[dict[str, Any]]:
-    """Attacks UKMTO reported in and around the Gulf. The same attack can be filed twice, so time and place decide."""
+    """Attacks UKMTO reported in and around the Gulf. The same attack can be filed again
+    under a new number minutes later, so reports from one exact spot within three hours count as one."""
     table, text = data["t"], data["s"]
-    out, seen = [], set()
+    out, seen = [], []
     for row in table["r"]:
         r = {c: text[v] if i in table["k"] and isinstance(v, int) else v for i, (c, v) in enumerate(zip(table["c"], row))}
-        spot = (r["ts"], r["lat"], r["lon"])
-        if r["type"] != "Attack" or r["lat"] is None or r["ts"] < since or spot in seen or not (AREA[0] <= r["lat"] <= AREA[1] and AREA[2] <= r["lon"] <= AREA[3]):
+        if r["type"] != "Attack" or r["lat"] is None or r["ts"] < since or not (AREA[0] <= r["lat"] <= AREA[1] and AREA[2] <= r["lon"] <= AREA[3]):
             continue
-        seen.add(spot)
+        if any((r["lat"], r["lon"]) == (a, b) and abs(r["ts"] - t) < 3 * 3600 for t, a, b in seen):
+            continue
+        seen.append((r["ts"], r["lat"], r["lon"]))
         # Every report opens and closes with the same advice to ships, which isn't about this attack
         said = re.split(r"\s*(?:Vessels are advised|UPDATE \d)", re.sub(r"^.*?UKMTO has received a (?:time-late )?report of an (?:incident|attack)\s*", "", r["text"] or "", flags=re.S))[0].strip()
         said = re.sub(r"(\d)\s?NM\b", r"\1 nautical miles", said)

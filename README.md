@@ -36,7 +36,7 @@ Atlas splits the week's move into three parts: the wider market, prices the comp
 
 ### When sources disagree
 
-The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour. Oil moved 0.4% in that hour, then rose 3.9% over the next twelve. One case doesn't show that betting odds always lead.
+The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour, while the Israel and Iran odds barely moved. No new US strike had been reported. [Part of the drop](https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash) was an argument over the bet's rules, so Atlas marks it on the graph instead of treating it as a warning.
 
 ### How a story is told
 

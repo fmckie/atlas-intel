@@ -7,10 +7,11 @@
 export type Line = [number, number][]; // [seconds since 1970, value], oldest first
 export interface Bet { id: string; theme: string; label: string; question: string; by: string; ends: number; traded: number; settled: { at: number; yes: boolean } | null; disputed: boolean; url: string; history: Line }
 export interface Attack { id: string; at: number; lat: number; lon: number; ship: string; place: string; text: string }
-export interface Headline { title: string; url: string; outlet: string; country: string; control: string; published: string }
+export interface Headline { title: string; url: string; outlet: string; country: string; control: string; published: string; kept?: number }
+export interface Note { theme: string; from: number; to: number; title: string; text: string; url: string; by: string }
 export interface Verified { from: string; to: string; week: number; day: number; below: number | null; source: string; seen: number }
 export interface Finding { id: string; at: number; title: string; text: string; links: { text: string; url: string; by: string }[] }
-export interface Situation { generated_at: string; bets: Bet[]; oil: Line; attacks: Attack[]; crossings: [string, number, number][]; verified: Verified[]; headlines: Headline[]; findings: Finding[] }
+export interface Situation { generated_at: string; bets: Bet[]; oil: Line; attacks: Attack[]; crossings: [string, number, number, number?][]; verified: Verified[]; headlines: Headline[]; findings: Finding[]; notes?: Note[] }
 export interface Change { id: string; name: string; before: string | null; after: string; note: string; tone: 'up' | 'down' | 'plain'; weight: number; url?: string }
 
 const DAY = 86400;
@@ -71,7 +72,7 @@ export function headline(all: Change[], from: string, doubted = false): string {
   if (!top) return `Nothing big has changed ${from}.`;
   const name = top.name.replace('New bet: ', '');
   const low = name.replace(/^(Ships|Goods|Attacks|Hormuz traffic)/, (w) => (w === 'Hormuz traffic' ? w : w.toLowerCase()));
-  if (top.after.startsWith('Settled')) return `The bet on “${name}” was settled as ${top.after.slice(8)}${doubted ? ', but headlines since don’t show that it has broken' : ''}.`;
+  if (top.after.startsWith('Settled')) return `The bet on “${name}” was settled as ${top.after.slice(8)}${doubted ? '. Headlines since are about possible new strikes, not confirmed ones' : ''}.`;
   if (top.id === 'attacks') return `${top.after.replace(' new', '')} ${top.after === '1 new' ? 'attack' : 'attacks'} on ships reported ${from}.`;
   if (top.id === 'oil') return `Brent oil ${top.tone === 'up' ? 'rose' : 'fell'} from ${top.before} to ${top.after}.`;
   if (/%$/.test(top.after)) return `The odds of “${name}” ${top.tone === 'up' ? 'rose' : 'fell'} from ${top.before} to ${top.after}.`;
