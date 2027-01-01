@@ -30,7 +30,7 @@ from feeds.brief import has, patterns
 from feeds.common import DATA, HEADERS, get, save
 from feeds.connect import wording
 from feeds.hormuz import TRACKER, read_attacks
-from feeds.situations import DAY, being_argued, disputes, history, sharpest, span, when
+from feeds.situations import DAY, being_argued, disputes, history, plain, sharpest, span, when
 
 OUT = DATA / "conflicts_live.json"
 KNOWN = json.loads((Path(__file__).resolve().parent / "conflicts.json").read_text(encoding="utf-8"))
@@ -133,7 +133,7 @@ def bet_rows(chosen: list[dict[str, Any]], old: list[dict[str, Any]], contested:
             logger.warning("odds for %s failed (%s): keeping the last ones", m["id"], type(exc).__name__)
             line = before.get(m["id"], {}).get("history", [])
         if line:
-            out.append({"id": m["id"], "theme": m["event"], "event": m["event"], "label": m["question"], "question": m["question"], "by": "", "ends": when(m["endDate"]), "traded": round(float(m.get("volume") or 0)),
+            out.append({"id": m["id"], "theme": m["event"], "event": m["event"], "label": plain({"theme": "", "question": m["question"]}), "question": m["question"], "by": "", "ends": when(m["endDate"]), "traded": round(float(m.get("volume") or 0)),
                         "settled": None, "disputed": m["event"] in contested, "url": f"https://polymarket.com/event/{m['event']}", "history": line})
     return out
 

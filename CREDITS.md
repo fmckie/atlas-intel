@@ -25,7 +25,10 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Verified ships through Hormuz | UKMTO, through [straits.live](https://straits.live) | Free public count, credited |
 | Daily ships through Hormuz | [hormuz.data-tracking.net](https://hormuz.data-tracking.net) | CC BY 4.0 |
 | Attacks on ships | UKMTO, through hormuz.data-tracking.net | Open Government Licence v3.0 |
-| Betting odds | [Polymarket](https://polymarket.com) | Credited and linked, fetched on your own computer |
+| Betting odds | [Polymarket](https://polymarket.com) and [Kalshi](https://kalshi.com) | Credited and linked, fetched on your own computer |
+| Early posts, and three outlets' headlines | Public posts on [Bluesky](https://bsky.app), each with its author and a link | Shown briefly, kept for three days |
+| President Trump's posts | [Trump's Truth](https://www.trumpstruth.org), a public archive of Truth Social | Credited and linked |
+| Best case for each side | Gemma 4 by Google, run on your own computer with [Ollama](https://ollama.com) | Written from headlines, labelled as AI |
 | Conflict events | UCDP Candidate Events Dataset, Uppsala University | CC BY 4.0 |
 | Conflict forecasts | VIEWS, Uppsala University and PRIO | Free public data |
 | Military aircraft | [adsb.lol](https://www.adsb.lol) | Open data |

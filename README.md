@@ -11,6 +11,8 @@ I'm building it to be the one thing I open in the morning to understand what's h
 | Page | What it tells you |
 | :-- | :-- |
 | **Globe** | What's moving and what's happening, from orbit down to street level. Click anything to open a file on it |
+| **Briefing** | Up to five stories, one screen each, with both sides and the sources behind every claim. Then you give your own percentage |
+| **Odds** | Any betting question Atlas follows, on a large graph with headlines beside each sudden move |
 | **Conflicts** | The wars and stand-offs worth following now. For each, what changed since you last looked, where the sources disagree, and the evidence on one timeline |
 | **Score** | Your own percentages against the betting market's, and who turned out to be closer |
 | **Brief** | The five stories covered in the most countries, how each country's press tells them, and what they could affect |
@@ -23,7 +25,29 @@ I'm building it to be the one thing I open in the morning to understand what's h
 
 ## How it explains things
 
-Fixed rules choose and word almost everything, so you can read the code and see exactly why Atlas said something. The only exception is an occasional note explaining an unusual event. It's drafted with AI from one linked article, and labelled.
+Fixed rules choose and word almost everything, so you can read the code and see exactly why Atlas said something. There are two exceptions, both labelled. The best case for each side in the briefing is written by a small AI model on your own computer. An occasional note explaining an unusual event is drafted with AI from one linked article.
+
+### The morning briefing
+
+<img src="assets/briefing.webp" width="100%" alt="The first of five stories in the briefing on 1 January 2027, Iran and Hormuz. Small readings show attacks on ships, the oil price, ships through Hormuz and early posts. Below are the subjects most outlets are covering, and the best case for the ceasefire holding and for it breaking. Lines run from one subject to the numbered headlines behind it, in the order they appeared. At the bottom is a slider for your own percentage.">
+
+The briefing takes up to five stories, one screen each. Each shows what changed, what most outlets are covering, the best case for each side and what to watch next. Choose any claim, and lines run to its sources in the order they appeared. That shows what came first, not what caused what.
+
+You then give your own percentage. The betting odds stay hidden until you have, so they can't sway you.
+
+The AI only sees headlines, and has to name the ones behind each sentence. Atlas drops a sentence if a name or number in it isn't in those headlines, or if a second check says they don't support it. Both sides are shown, or neither. It can still pick a weak argument or miss a better one, so check the sources yourself.
+
+### Early posts
+
+Some news appears on social media before an outlet reports it. Atlas reads a few named accounts on Bluesky, and President Trump's own posts from a public archive. It says whether it found a similar headline and which came first. Nobody has confirmed these posts, and the matching only compares words, so it makes mistakes.
+
+X isn't read directly, because it charges for each post and bans collecting them any other way.
+
+### Odds, drawn large
+
+<img src="assets/odds.webp" width="100%" alt="A graph of the odds that the ceasefire between Israel and Iran lasts until 31 January 2027, over seven days. They fall from about 80% to about 20%. Four sudden moves are numbered, and the last one, down 22 points, lists the headlines published around then.">
+
+The Odds page opens any betting question Atlas follows on a large graph. It marks moves of eight points or more within two hours that lasted, and lists what was published around then.
 
 ### Why a price moved
 
@@ -37,7 +61,7 @@ Atlas splits the week's move into three parts: the wider market, prices the comp
 
 ### Which conflicts to follow
 
-<img src="assets/conflicts.webp" width="100%" alt="The Conflicts page on 1 January 2027, following 16 places. Each has a sentence on what changed in the last 24 hours, how many outlets are covering it, a forecast of deaths where there is one, and a small line showing the odds of one bet. Iran and Hormuz is marked Bet disputed. The places are circled on the globe beside it.">
+<img src="assets/conflicts.webp" width="100%" alt="The Conflicts page on 1 January 2027, following 17 places as a board of cards. Each card says what changed, lights one block for each outlet covering it, and shows a bar for forecast deaths and a line for the odds of one bet. Iran and Hormuz is marked Bet disputed.">
 
 The list changes by itself. A place is added for any of three reasons: fighting there is in headlines from at least four outlets in three places, forecasters expect at least 100 deaths a month there, or people are betting real money on a war starting. It's dropped after two weeks with none of these. Each one says why it's there, so a deadly war that few outlets cover still shows up.
 
@@ -57,7 +81,7 @@ On the Score page you give a percentage before you see the market's. Both are sa
 
 ### How a story is told
 
-The brief puts headlines from 31 outlets in 23 places side by side, each labelled as private, public, state or exile press. It shows where they chose different words, such as "strike" and "aggression".
+The brief puts headlines from 40 outlets in 23 places side by side, each labelled as private, public, state or exile press. It shows where they chose different words, such as "strike" and "aggression".
 
 There's no sentiment score, on purpose. I tried a standard one, and it rated a headline about a prisoner exchange as very negative because it contained "prisoners of war". It was scoring the subject, not the outlet's view.
 
@@ -103,7 +127,7 @@ These counts rely on ships' own signals. In the Strait of Hormuz many ships now 
 
 **What to keep in mind:**
 
-- **It isn't free of bias.** All 31 outlets are in English, and a story few of them cover can be missed.
+- **It isn't free of bias.** All 40 outlets are in English, and a story few of them cover can be missed.
 - **Moving together doesn't prove a cause.** Links between prices and companies come from two years of weekly moves, and can stop. None of this is financial advice.
 - **Some things can't be seen.** Ships and military aircraft can switch their signal off, and live ships only cover the northern Baltic.
 - **Some data is old.** Conflict events run several weeks behind, and the power station list stops at 2021.
@@ -159,7 +183,9 @@ If a source is down, Atlas keeps the last real data and never fills the gap with
 | Growth, inflation and debt | IMF | Yearly, partly estimates |
 | Weather forecast and US gas in storage | Open-Meteo, US Energy Information Administration | Every 6 hours and weekly |
 | **News and pictures** | | |
-| Headlines | 31 outlets in 23 places | Every 20 minutes |
+| Headlines | 40 outlets in 23 places | Every 10 minutes |
+| Early posts | Seven Bluesky accounts, and the [Trump's Truth](https://www.trumpstruth.org) archive | Every 5 minutes |
+| Best case for each side | Written on your computer by a model in [Ollama](https://ollama.com) | Every few hours, if Ollama is running |
 | Photos of aircraft, ships and satellites | Wikimedia Commons | Looked up when opened |
 | News channels | Each broadcaster's own YouTube stream | Live |
 | Street cameras, about 1,600 | Transport for London, Fintraffic | Up to 15 minutes behind |
@@ -202,6 +228,12 @@ bash scripts/background.sh on
 
 Use `off` to stop it and `status` to see how old each source is. What it collects is saved in `dashboard/live`, on your computer only.
 
+The best case for each side needs [Ollama](https://ollama.com), which is free, and about 8 GB for the model. Everything else works without it:
+
+```bash
+ollama pull gemma4:12b
+```
+
 To open Atlas from your other computers, install [Tailscale](https://tailscale.com) on each of them, then run this on the one that has Atlas:
 
 ```bash
@@ -221,6 +253,8 @@ Python scripts collect each source and save it as a file. A small FastAPI server
 | How the brief is chosen | [`feeds/brief.py`](feeds/brief.py), [`feeds/press.py`](feeds/press.py) |
 | What changed, and where sources disagree | [`src/services/since.ts`](src/services/since.ts), [`feeds/situations.py`](feeds/situations.py) |
 | Which conflicts are followed | [`feeds/conflicts.py`](feeds/conflicts.py), [`feeds/conflicts.json`](feeds/conflicts.json) |
+| The briefing, and how the AI is checked | [`feeds/briefing.py`](feeds/briefing.py), [`src/services/briefing.ts`](src/services/briefing.ts) |
+| Early posts, and matching them to headlines | [`feeds/early.py`](feeds/early.py) |
 | How guesses are scored | [`feeds/score.py`](feeds/score.py) |
 | Traffic, and photos of what you open | [`feeds/traffic.py`](feeds/traffic.py), [`feeds/photos.py`](feeds/photos.py) |
 | The shipping check | [`feeds/chokepoint_tracker.py`](feeds/chokepoint_tracker.py) |

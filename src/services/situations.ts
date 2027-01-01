@@ -53,7 +53,7 @@ function conflict(c: Conflict, generated_at: string, began: number): Followed {
   const s: Situation = { generated_at, bets: c.bets, oil: c.price?.line ?? [], attacks: c.attacks ?? [], crossings: [], verified: [], headlines: c.headlines, findings: c.findings, disputes: c.disputes, notes: [], price: c.price && { name: c.price.name, unit: c.price.unit }, waters: 'Red Sea' };
   const view: View = {
     odds: c.bets.length ? { ask: 'What do people betting expect?', how: 'The chance they give each of these, based on the money they’ve bet.', guide: ODDS_GUIDE, high: 'More likely', low: 'Less likely',
-      groups: c.bets.slice(0, 2).map((b, i) => ({ kind: kinds[i], short: `${Math.round(b.history[b.history.length - 1]?.[1] ?? 0)}%`, of: b.question, bets: [b] })) } : null,
+      groups: c.bets.slice(0, 2).map((b, i) => ({ kind: kinds[i], short: `${Math.round(b.history[b.history.length - 1]?.[1] ?? 0)}%`, of: b.label, bets: [b] })) } : null,
     price: c.price?.line.length ? { ask: c.price.ask, name: c.price.name, unit: c.price.unit, per: c.price.per, line: c.price.line, guide: `${c.price.why} Many other things move it too. Striped areas are when the market was shut.` } : null,
     ships: c.ships?.line.length ? { ask: c.ships.ask, how: 'One bar a day. The bright part is tankers.', sure: 'Published about a week late', days: c.ships.line, verified: [], guide: 'Each bar is one day, counted from ships’ own signals. The figures come out about once a week, so the newest days are always missing. Look for weeks that are clearly higher or lower, not single days.' } : null,
     attacks: c.attacks ? { how: 'Each diamond is one attack in or near the Red Sea and the Gulf of Aden.', list: c.attacks } : null,

@@ -58,6 +58,7 @@ const DATA_SOURCES: Record<string, DataSourceConfig> = {
 
   situations:         { endpoint: '/api/data/situations_live.json',     interval: 120_000,  critical: false },
   conflicts:          { endpoint: '/api/data/conflicts_live.json',      interval: 120_000,  critical: false },
+  briefing:           { endpoint: '/api/data/briefing_live.json',       interval: 120_000,  critical: false },
 
   why:                { endpoint: '/api/data/why_live.json',             interval: 300_000,  critical: false },
 

@@ -700,6 +700,23 @@ def intel_traffic(lat: float, lng: float):
     return _feeds("traffic").around(lat, lng)
 
 
+@app.get("/api/intel/odds")
+def intel_odds():
+    """Every betting question that can be opened as a graph."""
+    return {"questions": _feeds("odds").questions()}
+
+
+@app.get("/api/intel/odds/{source}/{ident}")
+def intel_odds_graph(source: str, ident: str):
+    """One question's past prices, and the headlines from around then."""
+    if not re.fullmatch({"polymarket": r"\d{1,12}", "kalshi": r"[A-Z0-9.-]{3,60}"}.get(source, r"(?!)"), ident):
+        raise HTTPException(400)
+    try:
+        return _feeds("odds").graph(source, ident)
+    except Exception:
+        return JSONResponse({"error": "The betting site didn’t answer"}, status_code=502)
+
+
 @app.get("/api/intel/guesses")
 def intel_guesses():
     """Your guesses, how each side has scored, and what you could guess on next."""

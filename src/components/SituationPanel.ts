@@ -67,8 +67,10 @@ export class SituationPanel {
   private link(text: string, url: string): HTMLElement { return h('a', { href: sanitizeURL(url), target: '_blank', rel: 'noopener noreferrer' }, text); }
 
   private row(c: Change): HTMLElement {
-    const name = c.id === 'oil' && c.name === 'Brent oil' ? h('button', { class: 'go', title: 'See why oil moved', onClick: () => openAsset('oil') }, c.name) : c.url ? this.link(c.name, c.url) : h('span', null, c.name);
-    return h('li', { class: c.tone }, name, h('p', null, c.before ? h('span', null, c.before) : null, c.before ? h('i', { 'aria-label': 'to' }, '→') : null, h('b', null, c.after)), h('small', null, c.note));
+    const name = c.id === 'oil' && c.name === 'Brent oil' ? h('button', { class: 'go', title: 'See why oil moved', onClick: () => openAsset('oil') }, c.name) : /^\d+$/.test(c.id) ? h('button', { class: 'go', title: 'Open the graph', onClick: () => send('atlas:open-odds', c.id) }, c.name) : c.url ? this.link(c.name, c.url) : h('span', null, c.name);
+    const from = /^(\d+)%$/.exec(c.before ?? '')?.[1], to = /^(\d+)%$/.exec(c.after)?.[1], moved = h('span', { class: 'moved-line', 'aria-hidden': 'true' });
+    if (from && to) { const a = h('i', { class: 'span' }), z = h('i', { class: 'end' }); a.style.left = `${Math.min(+from, +to)}%`; a.style.width = `${Math.abs(+to - +from)}%`; z.style.left = `${to}%`; moved.append(a, z); }
+    return h('li', { class: c.tone }, name, h('p', null, c.before ? h('span', null, c.before) : null, c.before ? h('i', { 'aria-label': 'to' }, '→') : null, h('b', null, c.after)), h('small', null, c.note), from && to ? moved : null);
   }
 
   /** How deadly it is, and how closely it's being watched. Each figure names who counted it. */
@@ -97,6 +99,7 @@ export class SituationPanel {
 
     replaceChildren(this.el,
       h('header', null, h('div', null, back, h('h2', null, p.name), h('p', null, s.generated_at ? `Updated ${timeAgo(new Date(s.generated_at).getTime())}` : 'Updating now')), close),
+      h('button', { class: 'begin trace-it', onClick: () => send('atlas:start-briefing', p.id) }, h('span', null, h('b', null, 'Weigh it up yourself'), h('span', { class: 'names' }, 'Trace each claim to its sources, read both sides, then give your own percentage.')), h('span', { class: 'go' }, 'Open the evidence')),
       c ? this.scale(c) : '',
       h('div', { class: 'spans' }, this.visit.base ? pick('visit', 'Since you last looked') : null, pick('day', '24 hours'), pick('week', '7 days')),
       h('p', { class: 'answer' }, headline(all, words, doubted(s))),

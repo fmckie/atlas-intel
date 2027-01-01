@@ -36,6 +36,7 @@ BETS = {
     "blockade": (r"^US announces end of Iranian blockade by ", "US ends its blockade of Iran"),
 }
 CEASEFIRES = ("us_iran", "israel_iran")
+SIDES = {"us_iran": ("It holds", "It breaks"), "israel_iran": ("It holds", "It breaks")}
 BIG = 12  # points the odds must move to be worth comparing with oil
 ABOUT = r"\b(?:iran|iranian|tehran|hormuz|irgc|araghchi|khamenei|bandar abbas|qeshm|isfahan|persian gulf)\b"
 # and is about the conflict, shipping or oil, not everything else that happens in Iran
@@ -111,6 +112,21 @@ def bets() -> list[dict[str, Any]]:
     if not out:
         raise ValueError("no open bets found")
     return out
+
+
+def plain(b: dict[str, Any]) -> str:
+    """The bet's question in everyday words."""
+    if b["theme"] in SIDES:
+        who = "the US and Iran" if b["theme"] == "us_iran" else "Israel and Iran"
+        return f"Will the ceasefire between {who} last until {b['by']}?"
+    q = re.sub(r"\b([A-Z]\w+) x ([A-Z]\w+) ", r"\1 and \2 ", b["question"].strip().rstrip("?"))
+    q = re.sub(r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d+), (\d{4})", r"\2 \1 \3", q)
+    q = re.sub(r"(\w+ and \w+) effective ceasefire continues through (.+)", r"Will the ceasefire between \1 last until \2", q)
+    q = re.sub(r"^(\w+ and \w+) ceasefire by (.+)", r"Will \1 agree a ceasefire by \2", q)
+    q = re.sub(r"^(Cuban|Iranian) regime falls by (.+)", r"Will the \1 government fall by \2", q)
+    q = re.sub(r"^(Israel|Russia|China|Iran|Hezbollah|Hamas|Ukraine|Turkey|India|Pakistan|Venezuela|Trump|Putin) (\w+)s (?=\w)", r"Will \1 \2 ", q)
+    q = re.sub(r"^(?:The )?(Houthis) (?=\w)", r"Will the \1 ", q)
+    return f"{re.sub(r'between US and', 'between the US and', q)}?"
 
 
 def disputes(all_markets: list[dict[str, Any]], pattern: str, old: list[dict[str, Any]], now: float) -> list[dict[str, Any]]:

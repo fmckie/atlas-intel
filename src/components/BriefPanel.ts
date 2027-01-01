@@ -5,7 +5,8 @@
 // ============================================================================
 
 import { dial, weeks } from '@/components/dial';
-import { followed, waiting } from '@/services/situations';
+import { briefing } from '@/services/briefing';
+import { followed } from '@/services/situations';
 import { dataBridge } from '@/services/data-bridge';
 import { assets, openAsset, type Asset } from '@/services/why';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
@@ -38,6 +39,7 @@ export class BriefPanel {
   constructor(parent: HTMLElement, private show: (id: string) => void) {
     parent.appendChild(this.el);
     dataBridge.on('brief', () => { if (this.isOpen) this.render(); });
+    dataBridge.on('briefing', () => { if (this.isOpen && !this.el.querySelector('.begin')) this.render(); });
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') this.close(); });
   }
 
@@ -45,25 +47,16 @@ export class BriefPanel {
   close(): void {
     if (!this.isOpen) return;
     this.el.classList.remove('open');
-    window.clearTimeout(this.timer);
     this.reading = null;
     window.dispatchEvent(new CustomEvent('atlas:story', { detail: null }));
   }
   open(): void { this.el.classList.add('open', 'fresh'); this.render(); this.el.scrollTop = 0; }
 
   private reading: string | null = null;
-  private timer = 0;
-  private watch = new IntersectionObserver((seen) => {
-    const story = seen.find((e) => e.isIntersecting) && this.stories.get(seen.find((e) => e.isIntersecting)!.target);
-    window.clearTimeout(this.timer);
-    if (story && story.title !== this.reading) this.timer = window.setTimeout(() => this.follow(story), 380);
-  }, { root: this.el, rootMargin: '-24% 0px -58% 0px' });
-  private stories = new Map<Element, Story>();
-
   /** Turn the globe to a story, and mark the countries whose press reported it. */
   private follow(s: Story): void {
-    if (!this.isOpen || s.lat === null || s.lon === null) return;
     this.reading = s.title;
+    if (!this.isOpen || s.lat === null || s.lon === null) return;
     const from = (s.from ?? []).map(([name, iso]) => ({ name, iso, outlets: s.reports.filter((r) => r.country === name).map((r) => r.outlet) }));
     window.dispatchEvent(new CustomEvent('atlas:story', { detail: { lat: s.lat, lng: s.lon, name: s.spot ?? s.places[0], from } }));
   }
@@ -77,8 +70,6 @@ export class BriefPanel {
 
   private render(): void {
     this.shown.clear();
-    this.watch.disconnect();
-    this.stories.clear();
     const b = dataBridge.getCached<Brief>('brief');
     const close = h('button', { class: 'close', 'aria-label': 'Close brief', onClick: () => this.close() }, '×');
     if (!b) {
@@ -90,8 +81,9 @@ export class BriefPanel {
       h('header', null, h('div', null, h('h2', null, date),
         h('p', null, `${b.press.headlines.toLocaleString('en-GB')} headlines from ${b.press.answered} outlets, updated ${timeAgo(new Date(b.generated_at).getTime())}`)), close),
       h('div', { class: 'money' }, ...(assets().length ? [...assets()].filter((a) => !a.quiet).sort((x, y) => Math.abs(y.week) - Math.abs(x.week)).slice(0, 6).map((a) => this.asset(a)) : b.money.map((m) => this.price(m)))),
-      this.situation(),
-      ...b.stories.map((s) => { const el = this.story(s, b.compared_with); this.stories.set(el, s); this.watch.observe(el); return el; }),
+      this.start(),
+      h('h3', { class: 'rest' }, 'Most widely reported'),
+      ...b.stories.map((s) => this.story(s, b.compared_with, b.press.answered)),
       ...(b.recorded?.length ? [this.list('Other events in the last two days', b.recorded.map((e) => this.fact({ text: e.text, url: e.url, source: `${e.reporter}, listed by Wikipedia’s editors`, date: e.date })))] : []),
       ...(b.elections?.length ? [this.list('Elections in the next six weeks', b.elections.map((e) => this.fact({ text: `${e.country}: ${e.what}`, source: 'Wikipedia', date: e.date })))] : []),
       ...(b.notable.length ? [this.list('Also measured or announced', b.notable.map((n) => this.fact(n)))] : []),
@@ -100,14 +92,14 @@ export class BriefPanel {
       h('footer', null, 'Stories are ranked by how many countries’ press cover them, so events that few outlets report can be missed. Odds show what people are betting, not what will happen.'));
   }
 
-  /** The three conflicts that have changed most, and a way to the rest. */
-  private situation(): HTMLElement | string {
-    const all = followed().map((f) => ({ f, w: waiting(f) }));
+  /** The way into the guided briefing, and to the full list of conflicts. */
+  private start(): HTMLElement | string {
+    const all = briefing();
     if (!all.length) return '';
-    const go = (id: string | null) => () => window.dispatchEvent(new CustomEvent(id ? 'atlas:open-situation' : 'atlas:open-conflicts', { detail: id }));
-    const top = [...all].sort((a, b) => b.w.weight - a.w.weight).slice(0, 3);
-    return h('div', { class: 'followings' }, ...top.map(({ f, w }) => h('button', { class: 'following', onClick: go(f.id) }, h('b', null, f.name), h('span', null, w.count ? `${w.count} ${w.count === 1 ? 'change' : 'changes'} ${w.first ? 'in 24 hours' : 'since you last looked'}` : 'Little has changed'), h('p', null, w.top))),
-      h('button', { class: 'all', onClick: go(null) }, `See all ${all.length} conflicts`));
+    const names = all.map((s) => s.name), minutes = Math.max(2, Math.round(all.length * 1.2));
+    return h('div', null, h('button', { class: 'begin', onClick: () => window.dispatchEvent(new CustomEvent('atlas:start-briefing', { detail: null })) },
+      h('span', null, h('b', null, all.length === 1 ? 'One story to know this morning' : `${['Two', 'Three', 'Four', 'Five'][all.length - 2]} stories to know today`), h('span', { class: 'names' }, `${names.length > 1 ? `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}` : names[0]}. About ${minutes} minutes.`)), h('span', { class: 'go' }, 'Start briefing')),
+      h('button', { class: 'all', onClick: () => window.dispatchEvent(new CustomEvent('atlas:open-conflicts', { detail: null })) }, `See all ${followed().length} conflicts`));
   }
 
   private asset(a: Asset): HTMLElement {
@@ -121,16 +113,16 @@ export class BriefPanel {
       h('span', null, `${signed(m.week, m.kind === 'percent' ? 1 : 2)}${m.kind === 'percent' ? '%' : ''} this week`));
   }
 
-  private story(s: Story, compared: string | null): HTMLElement {
+  private story(s: Story, compared: string | null, answered: number): HTMLElement {
     const where = s.places.slice(0, 3).join(', ');
     const status = s.new === null ? '' : s.new ? 'New' : `Also in the ${compared ? day(compared) : 'last'} brief`;
     const reports = s.reports.map((r) => h('li', null, h('span', { class: 'who' }, h('b', null, r.outlet), `${r.country}, ${r.control}`), this.link(r.title, r.url)));
     const more = reports.slice(4);
-    return h('article', null,
-      h('p', { class: 'meta' }, [s.topic, where, status].filter(Boolean).join(' · ')),
-      h('h3', null, s.title),
+    const of = Math.max(answered, s.outlets), share = h('i', null);
+    share.style.width = `${(s.outlets / of) * 100}%`;
+    const head = h('button', { 'aria-expanded': String(s.title === this.reading) }, h('p', { class: 'meta' }, [s.topic, where, status].filter(Boolean).join(' · ')), h('h3', null, s.title), h('span', { class: 'where' }, h('small', null, `${s.outlets} of ${of} outlets`), h('span', { class: 'share', 'aria-hidden': 'true' }, share)));
+    const el = h('article', { class: `tale${s.title === this.reading ? ' open' : ''}` }, head, h('div', { class: 'inside' },
       h('p', { class: 'reach' }, `Reported in ${s.countries.length} countries`,
-        s.lat !== null && s.lon !== null ? h('button', { onClick: () => this.follow(s) }, 'Show on globe') : null,
         ...s.files.map(([name, iso]) => h('button', { onClick: () => { window.dispatchEvent(new CustomEvent('atlas:country-file', { detail: { iso, name } })); } }, `${name} file`))),
       h('h4', null, 'How it’s being told'), h('ul', { class: 'reports' }, ...reports.slice(0, 4)),
       more.length ? h('details', null, h('summary', null, `${more.length} more`), h('ul', { class: 'reports' }, ...more)) : null,
@@ -138,7 +130,16 @@ export class BriefPanel {
       ...(s.events?.length ? [h('h4', null, 'Real things it names'), h('ul', null, ...s.events.map((e) => h('li', null, h('div', null, h('button', { class: 'go', onClick: () => this.show(e.id) }, e.text), h('small', null, `${e.source}${e.date ? `, ${day(e.date)}` : ''}`)))))] : []),
       ...(s.measured.length ? [h('h4', null, 'Measured in the same countries', h('small', null, 'not necessarily connected')), h('ul', null, ...s.measured.map((f) => this.fact(f)))] : []),
       ...this.supplies(s.supplies ?? []),
-      ...(s.ahead.length ? [h('h4', null, 'What could come next'), h('ul', null, ...s.ahead.map((f) => this.fact(f)))] : []));
+      ...(s.ahead.length ? [h('h4', null, 'What could come next'), h('ul', null, ...s.ahead.map((f) => this.fact(f)))] : [])));
+    head.addEventListener('click', () => {
+      const on = el.classList.toggle('open');
+      head.setAttribute('aria-expanded', String(on));
+      if (!on) { if (this.reading === s.title) this.reading = null; return; }
+      this.el.querySelectorAll('.tale.open').forEach((x) => { if (x !== el) { x.classList.remove('open'); x.querySelector('button')!.setAttribute('aria-expanded', 'false'); } });
+      this.follow(s);
+      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    return el;
   }
 
   /** Goods these countries sell the world, today's price, and who that touches. */
@@ -167,7 +168,7 @@ export class BriefPanel {
   }
 
   private list(title: string, items: HTMLElement[]): HTMLElement {
-    return h('article', null, h('h3', null, title), h('ul', null, ...items));
+    return h('details', { class: 'more-list' }, h('summary', null, title, h('small', null, String(items.length))), h('ul', null, ...items));
   }
 
   private fact(f: Fact): HTMLElement {

@@ -65,7 +65,18 @@ OUTLETS = [
     ("AllAfrica", "Pan-African", "private", "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf"),
     ("MercoPress", "Uruguay", "private", "https://en.mercopress.com/rss/"),
     ("Middle East Eye", "United Kingdom", "private", "https://www.middleeasteye.net/rss"),
+    ("New York Post", "United States", "private", "https://nypost.com/world-news/feed/"),
+    ("Axios", "United States", "private", "https://api.axios.com/feed/"),
+    ("CBS News", "United States", "private", "https://www.cbsnews.com/latest/rss/world"),
+    ("Washington Post", "United States", "private", "https://feeds.washingtonpost.com/rss/world"),
+    ("Financial Times", "United Kingdom", "private", "https://www.ft.com/world?format=rss"),
+    ("The Independent", "United Kingdom", "private", "https://www.independent.co.uk/news/world/rss"),
+    # These have no open feed of their own, but post their headlines on Bluesky, whose public posts anyone can read
+    ("Reuters", "United Kingdom", "private", "bsky:reuters.com"),
+    ("Associated Press", "United States", "private", "bsky:apnews.com"),
+    ("Times of Israel", "Israel", "private", "bsky:timesofisrael.com"),
 ]
+POSTS = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
 STOP = set("""a about after again against all also amid an and any are as at be been before being but by can could day days
 did do does down during first for from had has have he her his how if in into is it its just last latest live may more most
 new news no not now of off on one or our out over people said say says she should since so some still than that the their
@@ -105,6 +116,22 @@ def parse(content: bytes, outlet: tuple[str, str, str, str], now: datetime) -> l
         items.append({"title": title, "summary": re.sub(r"\s+", " ", text)[:240].strip(), "url": link, "outlet": name,
                       "country": country, "control": control, "published": when.astimezone(timezone.utc).isoformat()})
     return items
+
+
+def parse_posts(feed: list[dict[str, Any]], outlet: tuple[str, str, str, str], now: datetime) -> list[dict[str, Any]]:
+    """An outlet's own posts that link to one of its articles. The article's headline is used, not the post's wording."""
+    name, country, control, source = outlet
+    items = []
+    for row in feed:
+        post = row["post"]
+        card = (post["record"].get("embed") or {}).get("external") or {}
+        if "reason" in row or post["author"]["handle"] != source[5:] or not card.get("title") or not card.get("uri", "").startswith("http"):
+            continue
+        when = datetime.fromisoformat(post["record"]["createdAt"].replace("Z", "+00:00"))
+        if timedelta(hours=-1) < now - when < MAX_AGE:
+            items.append({"title": html.unescape(card["title"]).strip(), "summary": re.sub(r"\s+", " ", card.get("description") or "")[:240].strip(), "url": card["uri"], "outlet": name,
+                          "country": country, "control": control, "published": when.astimezone(timezone.utc).isoformat()})
+    return list({i["url"]: i for i in items}.values())
 
 
 def group(items: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
@@ -163,10 +190,14 @@ def main() -> None:
 
     def fetch(outlet: tuple[str, str, str, str]) -> tuple[str, list[dict[str, Any]] | None]:
         try:
+            if outlet[3].startswith("bsky:"):
+                r = requests.get(POSTS, params={"actor": outlet[3][5:], "limit": 100, "filter": "posts_no_replies"}, headers=HEADERS, timeout=25)
+                r.raise_for_status()
+                return outlet[0], parse_posts(r.json()["feed"], outlet, now)
             r = requests.get(outlet[3], headers=HEADERS, timeout=25)
             r.raise_for_status()
             return outlet[0], parse(r.content, outlet, now)
-        except (requests.RequestException, ET.ParseError) as exc:
+        except (requests.RequestException, ET.ParseError, KeyError, ValueError) as exc:
             logger.warning("%s: %s", outlet[0], type(exc).__name__)
             return outlet[0], None
 
