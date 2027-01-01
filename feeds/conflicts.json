@@ -1,0 +1,15 @@
+[
+  {"id": "ukraine", "name": "Russia and Ukraine", "covers": ["Ukraine", "Russia"], "at": [48.6, 36.5],
+   "news": "ukrain\\w*|kyiv|zelensk\\w*|donetsk|kharkiv|crimea\\w*|odesa|zaporizhzhia|dnipro|russia\\w*[^|]*(?:war|front|strike|drone|ceasefire|prisoner)",
+   "bets": "ukrain|crimea|will russia (?:capture|enter|re-enter)|russia x ukraine", "price": {"symbol": "TTF=F", "name": "European gas", "ask": "What does gas cost in Europe?", "unit": "€", "per": "a megawatt-hour", "why": "Europe used to get much of its gas from Russia, so the price can jump when the war threatens supplies."}},
+  {"id": "gaza", "name": "Israel and Gaza", "covers": ["Israel", "Palestine"], "at": [31.4, 34.4], "news": "gaza\\w*|palestin\\w*|hamas|rafah|khan younis|west bank", "bets": "gaza|hamas|palestin"},
+  {"id": "lebanon", "name": "Israel and Lebanon", "covers": ["Lebanon"], "at": [33.3, 35.4], "news": "leban\\w*|hezbollah|beirut|litani", "bets": "lebanon|hezbollah"},
+  {"id": "yemen", "name": "Yemen and the Red Sea", "covers": ["Yemen", "Saudi Arabia"], "at": [14.5, 43.6], "news": "yemen\\w*|houthis?|red sea|bab el-mandeb|aden|taiz|hodeidah|sanaa", "bets": "houthi|yemen|bab el-mandeb|aden\\b|taiz",
+   "price": {"symbol": "BZ=F", "name": "Brent oil", "ask": "What does a barrel of oil cost?", "unit": "$", "per": "a barrel", "why": "Oil and goods between Asia and Europe pass Yemen, so the price can rise when ships are attacked there."},
+   "ships": {"port": "chokepoint4", "name": "Bab el-Mandeb", "ask": "How many ships pass Yemen?"}, "attacks": [10.0, 22.0, 36.0, 52.0]},
+  {"id": "cuba", "name": "United States and Cuba", "covers": ["Cuba"], "at": [22.3, -80.0], "news": "cuba\\w*|havana|d[ií]az-canel|guantanamo", "bets": "cuba|havana|canel"},
+  {"id": "taiwan", "name": "China and Taiwan", "covers": ["Taiwan", "China"], "at": [24.2, 120.0], "news": "taiwan\\w*|taipei", "bets": "(?:invade|blockades?|strike|attack)\\w* taiwan|taiwan strait",
+   "price": {"symbol": "TSM", "name": "TSMC shares", "ask": "What are TSMC shares worth?", "unit": "$", "per": "a share", "why": "TSMC makes most of the world’s most advanced chips in Taiwan, so its shares are one place fear would show up."},
+   "ships": {"port": "chokepoint11", "name": "the Taiwan Strait", "ask": "How many ships use the Taiwan Strait?"}},
+  {"id": "pakistan", "name": "Pakistan and Afghanistan", "covers": ["Pakistan", "Afghanistan"], "at": [32.5, 69.5], "news": "pakistan\\w*|afghan\\w*|taliban|baloch\\w*|ttp|khyber\\w*", "bets": "pakistan military action|afghanistan"}
+]

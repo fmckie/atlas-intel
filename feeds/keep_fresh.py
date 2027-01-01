@@ -41,6 +41,7 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "wildfire_tracker": ("Fires", "wildfire_live.json", 60 * MIN),
     "places": ("Displacement, volcanoes and traffic", "places_live.json", 30 * MIN),
     "situations": ("Iran and Hormuz", "situations_live.json", 10 * MIN),
+    "conflicts": ("Conflicts", "conflicts_live.json", 15 * MIN),
     "shares": ("Share prices", "shares_live.json", 30 * MIN),
     "index_parts": ("S&P 500", "index_parts.json", 60 * MIN),
     "chokepoint_tracker": ("Shipping routes", "chokepoints_live.json", 720 * MIN),
@@ -56,11 +57,11 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
 BRIEF = ("Today’s brief", "brief_live.json")
 BRIEF_NEEDS = {"exposure", "press", "world", "chokepoint_tracker", "ports", "places", "countries"}
 # Kept up all day in the background. The others only run while the page is open
-ALWAYS = BRIEF_NEEDS | {"why", "index_parts", "situations"}
+ALWAYS = BRIEF_NEEDS | {"why", "index_parts", "situations", "conflicts", "military"}
 WATCHING = DATA / "watching"  # the server touches this while a page is open
 WATCHED_FOR = 120
 # Feeds that ask the same service never run at the same time
-LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "why": "yahoo", "situations": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
+LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "why": "yahoo", "situations": "yahoo", "conflicts": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
 AT_ONCE = 5
 TOO_LONG = 900
 
@@ -91,7 +92,7 @@ def pick(waiting: list[str], running: set[str]) -> list[str]:
     return out
 
 
-NEEDS = {"situations": "headlines_live.json"}  # waits for this file, which the headlines feed writes
+NEEDS = {"situations": "headlines_live.json", "conflicts": "headlines_live.json"}  # waits for this file, which the headlines feed writes
 
 
 def wanted(script: str, background: bool, watched: float) -> bool:

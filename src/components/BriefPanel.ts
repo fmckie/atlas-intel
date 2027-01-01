@@ -5,7 +5,7 @@
 // ============================================================================
 
 import { dial, weeks } from '@/components/dial';
-import { waiting } from '@/components/SituationPanel';
+import { followed, waiting } from '@/services/situations';
 import { dataBridge } from '@/services/data-bridge';
 import { assets, openAsset, type Asset } from '@/services/why';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
@@ -100,12 +100,14 @@ export class BriefPanel {
       h('footer', null, 'Stories are ranked by how many countries’ press cover them, so events that few outlets report can be missed. Odds show what people are betting, not what will happen.'));
   }
 
-  /** The situation Atlas is following, and how much of it has changed. */
+  /** The three conflicts that have changed most, and a way to the rest. */
   private situation(): HTMLElement | string {
-    const w = waiting();
-    if (!w) return '';
-    const things = w.count ? `${w.count} ${w.count === 1 ? 'thing has' : 'things have'} changed ${w.first ? 'in the last 24 hours' : 'since you last looked'}` : 'Little has changed';
-    return h('button', { class: 'following', onClick: () => window.dispatchEvent(new CustomEvent('atlas:open-situation')) }, h('b', null, 'Iran and Hormuz'), h('span', null, things), h('p', null, w.top));
+    const all = followed().map((f) => ({ f, w: waiting(f) }));
+    if (!all.length) return '';
+    const go = (id: string | null) => () => window.dispatchEvent(new CustomEvent(id ? 'atlas:open-situation' : 'atlas:open-conflicts', { detail: id }));
+    const top = [...all].sort((a, b) => b.w.weight - a.w.weight).slice(0, 3);
+    return h('div', { class: 'followings' }, ...top.map(({ f, w }) => h('button', { class: 'following', onClick: go(f.id) }, h('b', null, f.name), h('span', null, w.count ? `${w.count} ${w.count === 1 ? 'change' : 'changes'} ${w.first ? 'in 24 hours' : 'since you last looked'}` : 'Little has changed'), h('p', null, w.top))),
+      h('button', { class: 'all', onClick: go(null) }, `See all ${all.length} conflicts`));
   }
 
   private asset(a: Asset): HTMLElement {

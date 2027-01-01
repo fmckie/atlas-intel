@@ -14,6 +14,7 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -78,8 +79,13 @@ def history(market: dict[str, Any]) -> list[list[float]]:
     return [[r["timestamp"], round(r["price"] * 100, 1)] for r in rows if r["timestamp"] >= since]
 
 
+@lru_cache(maxsize=1)  # bets and disputes both need these
+def iran_events() -> list[dict[str, Any]]:
+    return get("https://gamma-api.polymarket.com/events", limit=100, closed="false", tag_slug="iran", order="volume24hr", ascending="false").json()
+
+
 def bets() -> list[dict[str, Any]]:
-    events = get("https://gamma-api.polymarket.com/events", limit=100, closed="false", tag_slug="iran", order="volume24hr", ascending="false").json()
+    events = iran_events()
     now, out = time.time(), []
     for theme, (pattern, label) in BETS.items():
         found = {m["id"]: {**m, "slug_": e["slug"]} for e in events for m in e["markets"] if re.match(pattern, m["question"]) and m.get("endDate") and m.get("clobTokenIds")}
@@ -94,10 +100,39 @@ def bets() -> list[dict[str, Any]]:
                 settled = {"at": when(m["closedTime"]), "yes": float(json.loads(m["outcomePrices"])[0]) > 0.5}
                 line = [p for p in line if p[0] <= settled["at"]]
             out.append({"id": m["id"], "theme": theme, "label": label, "question": m["question"], "by": plain_date(re.sub(pattern, "", m["question"])), "ends": when(m["endDate"]),
-                        "traded": round(float(m.get("volume") or 0)), "settled": settled, "disputed": disputed, "url": f"https://polymarket.com/event/{m['slug_']}", "history": line})
+                        "traded": round(float(m.get("volume") or 0)), "settled": settled, "disputed": disputed, "event": m["slug_"], "url": f"https://polymarket.com/event/{m['slug_']}", "history": line})
     if not out:
         raise ValueError("no open bets found")
     return out
+
+
+def disputes(all_markets: list[dict[str, Any]], pattern: str, old: list[dict[str, Any]], now: float) -> list[dict[str, Any]]:
+    """Bets whose ruling is being argued over. Polymarket publishes that, but not when it began or why.
+
+    So `from` is when Atlas first saw it. `early` means it was already going on then.
+    """
+    had = {d["id"]: d for d in old}
+    live = {m["id"]: m for m in all_markets if m.get("umaResolutionStatus") == "disputed" and re.search(pattern, m["question"], re.I)}
+    out = [had.get(i) or {"id": i, "question": m["question"], "event": m["event"], "url": f"https://polymarket.com/event/{m['event']}", "from": now, "to": None, "early": not old} for i, m in live.items()]
+    out += [{**d, "to": d["to"] or now} for i, d in had.items() if i not in live]
+    return [d for d in out if not d["to"] or now - d["to"] < KEEP_DAYS * DAY]
+
+
+def being_argued(all_disputes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    now_ = [d for d in all_disputes if not d["to"]]
+    if not now_:
+        return []
+    many = len(now_) > 1
+    began = "They were already in dispute when Atlas first looked. " if many else "It was already in dispute when Atlas first looked. "
+    return [{"id": "disputed", "at": max(d["from"] for d in now_), "title": f"{len(now_)} bets’ results are being argued over" if many else "A bet’s result is being argued over",
+             "links": [{"text": d["question"], "url": d["url"], "by": "Polymarket"} for d in now_[:4]],
+             "text": f"Polymarket lists {'these' if many else 'this'} as in dispute, which means people disagree about what happened or what the rules say. {began if all(d['early'] for d in now_) else ''}"
+                     "Atlas can see the dispute but not the reason. Be careful with the odds on related questions until it’s settled."}]
+
+
+def arguing() -> list[dict[str, Any]]:
+    found = [{**m, "event": e["slug"]} for e in iran_events() for m in e["markets"]]
+    return disputes(found, r"iran|hormuz", old_rows("disputes"), time.time())
 
 
 # --- Oil and headlines ----------------------------------------------------------------------------------------------
@@ -248,7 +283,7 @@ def settled_or_not(all_bets: list[dict[str, Any]], news: list[dict[str, Any]], n
     if len(firsts) < 3:
         return None
     text = (f"At {clock(b['settled']['at'])} UTC, Polymarket settled its bet on the {name(b)} as no. Since then, {len(firsts)} outlets have run headlines saying new US strikes are being considered, denied or not close. "
-            f"{'Another bet on the same question is still in dispute. ' if b['disputed'] else ''}The bet counts any US air or missile strike on Iran since it opened, so the ruling may be about earlier strikes, not a new one.")
+            f"The bet counts any US air or missile strike on Iran since it opened, so the ruling may be about earlier strikes, not a new one.")
     return {"id": "settled", "at": b["settled"]["at"], "title": "A bet says the ceasefire broke. Headlines are about possible new strikes", "text": text,
             "links": [{"text": h["title"], "url": h["url"], "by": h["outlet"]} for h in sorted(firsts, key=lambda h: h["published"], reverse=True)[:3]] + source(b)}
 
@@ -269,7 +304,7 @@ def findings() -> list[dict[str, Any]]:
     except (OSError, ValueError, KeyError):
         routes = []
     route = next((r for r in routes if r["name"] == "Strait of Hormuz"), None)
-    return [f for f in (settled_or_not(part("bets"), part("headlines"), now), *bets_and_oil(part("bets"), part("oil"), now), ship_counts(route, part("verified"), part("crossings"))) if f]
+    return [f for f in (*being_argued(part("disputes")), settled_or_not(part("bets"), part("headlines"), now), *bets_and_oil(part("bets"), part("oil"), now), ship_counts(route, part("verified"), part("crossings"))) if f]
 
 
 def notes() -> list[dict[str, Any]]:
@@ -284,4 +319,4 @@ def days() -> list[list[Any]]:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    collect(OUT, {"verified": (weekly, 350), "crossings": (days, 55), "attacks": (attacks, 25), "bets": (bets, 9), "oil": (oil, 14), "headlines": (headlines, 9), "notes": (notes, 0), "findings": (findings, 0)})
+    collect(OUT, {"verified": (weekly, 350), "crossings": (days, 55), "attacks": (attacks, 25), "bets": (bets, 9), "disputes": (arguing, 9), "oil": (oil, 14), "headlines": (headlines, 9), "notes": (notes, 0), "findings": (findings, 0)})

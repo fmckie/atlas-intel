@@ -683,6 +683,30 @@ async def intel_flight(icao24: str, callsign: str = ""):
     return out
 
 
+@app.get("/api/intel/guesses")
+def intel_guesses():
+    """Your guesses, how each side has scored, and what you could guess on next."""
+    return _feeds("score").page()
+
+
+@app.post("/api/intel/guesses")
+async def intel_guess(request: Request):
+    """Save one guess. Only Atlas's own page can do this: another website can't send JSON here without permission."""
+    import asyncio
+    from urllib.parse import urlparse
+    origin = urlparse(request.headers.get("origin", "")).hostname
+    allowed = {"localhost", "127.0.0.1", os.environ.get("ATLAS_HOST")} - {None, ""}
+    if origin not in allowed or not request.headers.get("content-type", "").startswith("application/json"):
+        raise HTTPException(403)
+    try:
+        body = await request.json()
+        return await asyncio.to_thread(_feeds("score").add, str(body["market"]), float(body["mine"]))
+    except (KeyError, TypeError, ValueError) as exc:
+        return JSONResponse({"error": str(exc) if isinstance(exc, ValueError) else "That guess couldn’t be read"}, status_code=400)
+    except Exception:
+        return JSONResponse({"error": "Polymarket didn’t answer, so your guess wasn’t saved. Try again in a minute"}, status_code=502)
+
+
 @app.get("/api/intel/imagery")
 def intel_imagery(lat: float, lng: float):
     """Which photo is on screen at this place, and how fine its detail is."""

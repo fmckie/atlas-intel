@@ -52,14 +52,14 @@ def crossings() -> list[list[Any]]:
     return out
 
 
-def read_attacks(data: dict[str, Any], since: float) -> list[dict[str, Any]]:
+def read_attacks(data: dict[str, Any], since: float, area: tuple[float, ...] = AREA) -> list[dict[str, Any]]:
     """Attacks UKMTO reported in and around the Gulf. The same attack can be filed again
     under a new number minutes later, so reports from one exact spot within three hours count as one."""
     table, text = data["t"], data["s"]
     out, seen = [], []
     for row in table["r"]:
         r = {c: text[v] if i in table["k"] and isinstance(v, int) else v for i, (c, v) in enumerate(zip(table["c"], row))}
-        if r["type"] != "Attack" or r["lat"] is None or r["ts"] < since or not (AREA[0] <= r["lat"] <= AREA[1] and AREA[2] <= r["lon"] <= AREA[3]):
+        if r["type"] != "Attack" or r["lat"] is None or r["ts"] < since or not (area[0] <= r["lat"] <= area[1] and area[2] <= r["lon"] <= area[3]):
             continue
         if any((r["lat"], r["lon"]) == (a, b) and abs(r["ts"] - t) < 3 * 3600 for t, a, b in seen):
             continue
