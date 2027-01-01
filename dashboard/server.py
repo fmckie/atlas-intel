@@ -1008,8 +1008,9 @@ if __name__ == "__main__":
             print("❌ Username and password required")
             sys.exit(1)
     elif len(sys.argv) > 1 and sys.argv[1] == "dev":
-        # Local use: only this computer can connect, so no login is needed for the data
-        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning", timeout_graceful_shutdown=1)  # an open page holds a stream, so don't wait for it
+        # Local use: only this computer can connect, so no login is needed for the data. When scripts/share.sh
+        # is on, Tailscale passes requests on from your own devices, and it decides who gets that far
+        uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8000)), log_level="warning", proxy_headers=False, timeout_graceful_shutdown=1)  # an open page holds a stream, so don't wait for it
     elif len(sys.argv) > 3 and sys.argv[1] == "adduser":
         setup_user(sys.argv[2], sys.argv[3])
     else:

@@ -168,6 +168,14 @@ bash scripts/background.sh on
 
 Use `off` to stop it and `status` to see how old each source is. What it collects is saved in `dashboard/live`, on your computer only.
 
+To open Atlas from your other computers, install [Tailscale](https://tailscale.com) on each of them, then run this on the one that has Atlas:
+
+```bash
+bash scripts/share.sh on
+```
+
+It prints the address to use. Only devices on your own Tailscale network can open it. Run it again after changing the code, and use `off` to stop sharing.
+
 ## How it's built
 
 Python scripts collect each source and save it as a file. A small FastAPI server tells the page as soon as a file changes. The page is TypeScript, with Three.js drawing the view from orbit and MapLibre taking over near the ground.
