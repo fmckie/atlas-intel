@@ -37,6 +37,8 @@ Atlas splits the week's move into three parts: the wider market, prices the comp
 
 ### Which conflicts to follow
 
+<img src="assets/conflicts.webp" width="100%" alt="The Conflicts page on 1 January 2027, following 16 places. Each has a sentence on what changed in the last 24 hours, how many outlets are covering it, a forecast of deaths where there is one, and a small line showing the odds of one bet. Iran and Hormuz is marked Bet disputed. The places are circled on the globe beside it.">
+
 The list changes by itself. A place is added for any of three reasons: fighting there is in headlines from at least four outlets in three places, forecasters expect at least 100 deaths a month there, or people are betting real money on a war starting. It's dropped after two weeks with none of these. Each one says why it's there, so a deadly war that few outlets cover still shows up.
 
 ### When sources disagree
@@ -62,6 +64,8 @@ There's no sentiment score, on purpose. I tried a standard one, and it rated a h
 ## The globe
 
 Scroll, double-click or search to go from space to the street without stopping. Day and night, the stars, the Sun and Moon, and about 14,000 satellites are all where they really are at that moment. On the ground there are real photos, terrain and buildings, and **Hologram** draws the same map as light.
+
+<img src="assets/tokyo.webp" width="100%" alt="Central Tokyo from about 580 metres up, looking over Tokyo Station. The office towers are 3D models with photographed walls. Trains and buses are small coloured shapes on the tracks and streets, and a panel says there are 45 trains, 42 underground trains and 7 buses, placed by the timetable.">
 
 Close to a city, buildings stand at their heights and public transport moves between stops. What you see depends on what each place publishes:
 
