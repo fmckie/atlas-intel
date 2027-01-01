@@ -19,10 +19,10 @@ from statistics import mean
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from feeds.common import collect, get
+from feeds.common import DATA, collect, get
 
 logger = logging.getLogger("atlas_intel.world")
-OUT = Path(__file__).resolve().parent.parent / "dashboard" / "data" / "world_live.json"
+OUT = DATA / "world_live.json"
 
 MONEY = {  # FRED series: name, unit, whether to show the change in percent or in points
     "DCOILBRENTEU": ("Brent oil", "$ a barrel", "percent"),

@@ -8,6 +8,7 @@ Outputs to earthquake_live.json with frontend-compatible schema
 from pathlib import Path
 import json
 import logging
+import sys
 import time
 from datetime import datetime, timezone
 from typing import Dict, List, Any
@@ -17,7 +18,10 @@ from urllib.error import URLError, HTTPError
 # Configuration
 USGS_ALL_DAY = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson"
 USGS_SIGNIFICANT_MONTH = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson"
-OUTPUT_PATH = str(Path(__file__).resolve().parent.parent / "dashboard/data/earthquake_live.json")
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
+
+OUTPUT_PATH = str(DATA / "earthquake_live.json")
 
 logging.basicConfig(
     level=logging.INFO,

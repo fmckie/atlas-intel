@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Keeps every feed up to date while the app is running, and says what it is doing. Started by scripts/dev.sh.
+"""Keeps every feed up to date, and says what it is doing. Started by scripts/dev.sh, or by scripts/background.sh.
+
+In the background it runs all day, but only keeps up what the brief and the situation pages need. The rest, such as
+aircraft, wait until someone has the page open. Only one of these can run at a time, so nothing is fetched twice.
 
 Each interval respects the service's limits: OpenSky, for example, allows about 100 full requests a day.
 A feed that fails keeps its last real data and is tried again at its next turn. Progress goes to
@@ -8,6 +11,7 @@ feed_status.json, which the server streams to the open page.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import re
@@ -21,7 +25,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "dashboard" / "data"
+sys.path.insert(0, str(ROOT))
+from feeds.common import DATA
+
 STATUS = DATA / "feed_status.json"
 MIN = 60
 JOBS = {  # script: (name on screen, file it writes, seconds between runs). Loaded in this order
@@ -45,11 +51,16 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "ports": ("Ports", "ports_live.json", 1440 * MIN),
     "cables": ("Undersea cables", "cables_live.json", 10080 * MIN),
     "cyber_tracker": ("Botnet servers", "cyber_threats_live.json", 360 * MIN),
+    "situations": ("Iran and Hormuz", "situations_live.json", 10 * MIN),
 }
 BRIEF = ("Today’s brief", "brief_live.json")
 BRIEF_NEEDS = {"exposure", "press", "world", "chokepoint_tracker", "ports", "places", "countries"}
+# Kept up all day in the background. The others only run while the page is open
+ALWAYS = BRIEF_NEEDS | {"why", "index_parts", "situations"}
+WATCHING = DATA / "watching"  # the server touches this while a page is open
+WATCHED_FOR = 120
 # Feeds that ask the same service never run at the same time
-LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "why": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
+LANES = {"shares": "yahoo", "index_parts": "yahoo", "economy": "yahoo", "exposure": "yahoo", "why": "yahoo", "situations": "yahoo", "chokepoint_tracker": "portwatch", "ports": "portwatch"}
 AT_ONCE = 5
 TOO_LONG = 900
 
@@ -80,6 +91,18 @@ def pick(waiting: list[str], running: set[str]) -> list[str]:
     return out
 
 
+def wanted(script: str, background: bool, watched: float) -> bool:
+    """`watched` is how many seconds ago a page was last open."""
+    return not background or script in ALWAYS or watched < WATCHED_FOR
+
+
+def last_watched() -> float:
+    try:
+        return time.time() - WATCHING.stat().st_mtime
+    except OSError:
+        return float("inf")
+
+
 def progress(line: str) -> tuple[int, int] | None:
     """Feeds with several sources print "@ 3 10" when three of the ten are done."""
     m = re.fullmatch(r"@ (\d+) (\d+)", line.strip())
@@ -87,7 +110,8 @@ def progress(line: str) -> tuple[int, int] | None:
 
 
 class Updater:
-    def __init__(self) -> None:
+    def __init__(self, background: bool = False) -> None:
+        self.background = background
         self.lock = threading.RLock()
         self.running: dict[str, subprocess.Popen[str] | None] = {}
         self.tried: dict[str, float] = {}
@@ -142,10 +166,10 @@ class Updater:
         self.tell(script, state="fresh" if ok else "failed", at=fetched_at(DATA / file) or None, note=None if ok else last[:140])
 
     def step(self) -> None:
-        now, waiting = time.time(), []
+        now, waiting, watched = time.time(), [], last_watched()
         for script, (_, _, every) in JOBS.items():
             job = self.jobs[script]
-            if script not in self.running and due(now - (job["at"] or 0), every, now - self.tried.get(script, 0)):
+            if script not in self.running and wanted(script, self.background, watched) and due(now - (job["at"] or 0), every, now - self.tried.get(script, 0)):
                 waiting.append(script)
                 if job["state"] != "waiting":
                     self.tell(script, state="waiting")
@@ -164,8 +188,31 @@ class Updater:
         STATUS.unlink(missing_ok=True)
 
 
+def running() -> bool:
+    try:
+        with open(DATA / "collector.lock", "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return False
+    except OSError:
+        return (DATA / "collector.lock").exists()
+
+
+def report() -> None:
+    print("Collecting now" if running() else "Not collecting")
+    for script, (name, file, every) in {**JOBS, "brief": (*BRIEF, 0)}.items():
+        at = fetched_at(DATA / file)
+        age = f"{(time.time() - at) / 60:,.0f} minutes old" if at else "nothing yet"
+        print(f"  {name:36} {age}{'' if script in ALWAYS or script == 'brief' else ', only updates while Atlas is open'}")
+
+
 def main() -> None:
-    updater, app, beat = Updater(), os.getppid(), 0.0
+    DATA.mkdir(parents=True, exist_ok=True)
+    alone = open(DATA / "collector.lock", "w")  # held until this stops
+    try:
+        fcntl.flock(alone, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise SystemExit("Another collector is already running")
+    updater, app, beat = Updater("--background" in sys.argv), os.getppid(), 0.0
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         while os.getppid() == app:  # stop when the app that started this has gone
@@ -179,6 +226,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    if "--running" in sys.argv:
+        raise SystemExit(0 if running() else 1)
+    if "--status" in sys.argv:
+        raise SystemExit(report())
     try:
         main()
     except KeyboardInterrupt:

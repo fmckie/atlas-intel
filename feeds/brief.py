@@ -19,11 +19,12 @@ from typing import Any
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
 from feeds.connect import events, supplies, wording
+from feeds.hormuz import sentence, undercounted
 from feeds.news_tracker import LOCATION_MAP
 from feeds.press import words
 
-DATA = Path(__file__).resolve().parent.parent / "dashboard" / "data"
 HISTORY = DATA / "history"
 STORIES = 5
 
@@ -49,6 +50,9 @@ ALIASES = {
 # Routes whose traffic matters to a story about these countries
 ROUTES = {"Strait of Hormuz": ["Iran", "Oman", "United Arab Emirates"], "Bab el-Mandeb Strait": ["Yemen", "Djibouti", "Eritrea"],
           "Suez Canal": ["Egypt"], "Bosporus Strait": ["Turkey"], "Panama Canal": ["Panama"], "Malacca Strait": ["Malaysia", "Singapore", "Indonesia"]}
+
+# While ships hide their signal around Hormuz, counts of visits to these countries' ports are far too low to quote
+GULF_PORTS = {"IRN", "IRQ", "KWT", "BHR", "QAT", "ARE", "SAU", "OMN"}
 
 
 def has(text: str, names: str) -> bool:
@@ -92,6 +96,10 @@ def context(where: list[str], terms: list[str], world: dict[str, Any], routes: l
     focus = ([c for c in where if c != "United States"] or where)[:2]
     for r in routes:
         if any(c in ROUTES.get(r["name"], []) for c in focus) and r["status"] != "normal" and r.get("ships_year_ago"):
+            if r["name"] == "Strait of Hormuz":
+                v = r.get("verified")
+                measured.append({"text": sentence(r), "source": f"{v['source']}, a verified minimum" if v else "IMF PortWatch", "date": v["to"] if v else r["as_of"], "lat": r["lat"], "lon": r["lon"]})
+                continue
             measured.append({"text": f"{r['name']}: {r['ships_week']:.0f} ships a day, against {r['ships_year_ago']:.0f} a year ago", "source": "IMF PortWatch", "date": r["as_of"], "lat": r["lat"], "lon": r["lon"]})
     for o in rows(world, "outages"):
         if o["country"] in focus:
@@ -137,10 +145,12 @@ def also_recorded(events: list[dict[str, Any]], stories: list[dict[str, Any]]) -
     return out[:8]
 
 
-def port_changes(where: list[str], isos: dict[str, str], harbours: dict[str, Any]) -> list[dict[str, Any]]:
+def port_changes(where: list[str], isos: dict[str, str], harbours: dict[str, Any], hidden: bool = False) -> list[dict[str, Any]]:
     """Countries whose ports are at least a third quieter or busier than the same weeks last year."""
     out = []
     for c in where:
+        if hidden and isos.get(c) in GULF_PORTS:
+            continue
         ports = [p for p in harbours.get("rows", []) if p["iso"] == isos.get(c)]
         for key, what in (("ships", "ship"), ("tankers", "tanker")):
             now, before = sum(p[key] for p in ports), sum(p[key + "_year_ago"] for p in ports)
@@ -175,6 +185,7 @@ def notable(world: dict[str, Any], routes: list[dict[str, Any]], now: datetime) 
 def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, Any]], last: dict[str, Any] | None, now: datetime, harbours: dict[str, Any] | None = None, facts: dict[str, Any] | None = None, spots: dict[str, Any] | None = None, exposure: dict[str, Any] | None = None, quakes: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     names = patterns([f["country"] for f in rows(world, "forecasts")])
     isos = {f["country"]: f["iso"] for f in rows(world, "forecasts")}
+    hidden = undercounted(next((r for r in routes if r["name"] == "Strait of Hormuz"), None))
     stories: list[dict[str, Any]] = []
     for s in press["stories"]:
         texts = [r["title"] for r in s["reports"]]
@@ -185,7 +196,7 @@ def build(press: dict[str, Any], world: dict[str, Any], routes: list[dict[str, A
         focus = [c for c in where if c != "United States"][:2] or where[:1]
         measured, ahead = context(where, s["terms"], world, routes, names, now)
         measured += newly_displaced([c for c in where if c != "United States"][:2] or where[:1], isos, spots or {}, now)
-        measured += port_changes([c for c in where if c != "United States"][:2] or where[:1], isos, harbours or {})
+        measured += port_changes([c for c in where if c != "United States"][:2] or where[:1], isos, harbours or {}, hidden)
         centre = next((c for c in sorted(where, key=lambda c: c == "United States") if c.lower() in LOCATION_MAP), None)
         spot = LOCATION_MAP[centre.lower()] if centre else None
         stories.append({**s, "topic": kind, "places": where, "files": [[c, isos[c]] for c in where[:3] if c in isos], "from": [[c, isos[c]] for c in s["countries"] if c in isos], "spot": centre, "lat": spot and spot[0], "lon": spot and spot[1], "measured": measured, "ahead": ahead,

@@ -8,6 +8,7 @@ import requests
 import csv
 import json
 import logging
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Dict, Any
@@ -29,7 +30,10 @@ DATA_SOURCES = [
 ]
 
 # Configuration
-OUTPUT_PATH = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/wildfire_live.json"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
+
+OUTPUT_PATH = DATA / "wildfire_live.json"
 MAX_FIRES = 2000
 CLUSTER_THRESHOLD = 0.5  # degrees
 

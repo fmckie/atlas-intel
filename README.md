@@ -11,6 +11,7 @@ I'm building it to be the one thing I open in the morning to understand what's h
 | Page | What it tells you |
 | :-- | :-- |
 | **Globe** | What's moving and what's happening, from orbit down to street level. Click anything to open a file on it |
+| **Iran and Hormuz** | What changed since you last looked, where the sources disagree, and the odds, oil price, ships, attacks and headlines on one timeline |
 | **Brief** | The five stories covered in the most countries, how each country's press tells them, and what they could affect |
 | **Markets** | Why the prices of oil, gas, gold, copper, wheat, the dollar and US shares moved, and which companies feel it |
 | **Stocks** | What's inside the S&P 500, and a file on almost any listed company |
@@ -32,6 +33,10 @@ A headline only counts as a reason if it's about that price, says it moved the w
 ### Why a company's shares moved
 
 Atlas splits the week's move into three parts: the wider market, prices the company usually follows, such as oil, and everything else. It then checks whether the companies whose shares usually move most like it did the same. If they did, the cause is probably bigger than one company.
+
+### When sources disagree
+
+The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour. Oil moved 0.4% in that hour, then rose 3.9% over the next twelve. One case doesn't show that betting odds always lead.
 
 ### How a story is told
 
@@ -64,6 +69,8 @@ Scroll, double-click or search to go from space to the street without stopping. 
 
 It flagged 23 drops in total, and some are just ordinary dips. I tried using news coverage to confirm them, but that isn't strong enough yet. News had jumped for 13 of the 22 drops I could check, and also on 31% of ordinary days in 2025 and 2026.
 
+These counts rely on ships' own signals. In the Strait of Hormuz many ships now switch theirs off, so the 1 a day above is probably too low. For traffic there now, Atlas uses the weekly count of verified ships from UKMTO, the UK's maritime agency. In the week to 23 December 2026 it was at least 25 a day, when signals alone showed about 4.
+
 **What to keep in mind:**
 
 - **It isn't free of bias.** All 31 outlets are in English, and a story few of them cover can be missed.
@@ -90,6 +97,9 @@ If a source is down, Atlas keeps the last real data and never fills the gap with
 | Traffic delays | US airports, US land borders and London roads | Every 30 to 60 minutes |
 | **Trade and industry** | | |
 | Six shipping routes and 1,926 ports | IMF PortWatch | Daily counts, published weekly |
+| Verified ships through Hormuz | UKMTO, through straits.live | Weekly, about two days behind |
+| Ships through Hormuz by type | hormuz.data-tracking.net | Daily |
+| Attacks on ships near the Gulf | UKMTO, through hormuz.data-tracking.net | Every 30 minutes |
 | 1,139 company sites | Wikidata | Fixed list |
 | 3,234 power stations | Global Power Plant Database | Fixed list, to 2021 |
 | 715 undersea cables | TeleGeography | Checked weekly |
@@ -150,6 +160,14 @@ bash scripts/dev.sh
 
 If your browser doesn't open by itself, go to `http://localhost:5173`. The first load takes a few minutes, and the top bar shows each source arriving. After that, everything updates by itself while Atlas is running.
 
+On a Mac, Atlas can also keep collecting while it's closed, so it can tell you what changed since you last looked:
+
+```bash
+bash scripts/background.sh on
+```
+
+Use `off` to stop it and `status` to see how old each source is. What it collects is saved in `dashboard/live`, on your computer only.
+
 ## How it's built
 
 Python scripts collect each source and save it as a file. A small FastAPI server tells the page as soon as a file changes. The page is TypeScript, with Three.js drawing the view from orbit and MapLibre taking over near the ground.
@@ -159,6 +177,7 @@ Python scripts collect each source and save it as a file. A small FastAPI server
 | How a price move is explained | [`feeds/why.py`](feeds/why.py) |
 | How a company's move is explained | [`feeds/stock.py`](feeds/stock.py), [`feeds/company_why.py`](feeds/company_why.py) |
 | How the brief is chosen | [`feeds/brief.py`](feeds/brief.py), [`feeds/press.py`](feeds/press.py) |
+| What changed, and where sources disagree | [`src/services/since.ts`](src/services/since.ts), [`feeds/situations.py`](feeds/situations.py) |
 | The shipping check | [`feeds/chokepoint_tracker.py`](feeds/chokepoint_tracker.py) |
 | What keeps every source up to date | [`feeds/keep_fresh.py`](feeds/keep_fresh.py) |
 | The globe and the ground view | [`src/globe`](src/globe), [`src/ground`](src/ground) |

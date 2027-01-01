@@ -12,6 +12,7 @@ import { EconomyPanel } from '@/components/EconomyPanel';
 import { FeedsPanel } from '@/components/FeedsPanel';
 import { LivePage } from '@/components/LivePage';
 import { MarketsPanel } from '@/components/MarketsPanel';
+import { SituationPanel } from '@/components/SituationPanel';
 import { livePanels } from '@/components/LivePanels';
 import { MapContainer } from '@/components/MapContainer';
 import { StocksPanel } from '@/components/StocksPanel';
@@ -55,7 +56,7 @@ const OBJECTS: Record<string, (d: Rec) => MapMarker[]> = {
   ports: (d) => { const p = d.ports as Rec; return rows(d, 'ports').map((r) => make('port', `port-${r.id}`, { ...r, to: p.to, days: p.days }, `${r.name} port`)); },
   company_sites: (d) => rows(d, 'sites').map((r) => make('site', `site-${r.id}`, r, `${r.name}, ${r.company}`)),
   power_stations: (d) => rows(d, 'stations').map((r) => make('power', `power-${r.id}`, { ...r, to: d.to }, `${r.name} power station`)),
-  chokepoints: (d) => rows(d, 'chokepoints').map((c) => make('chokepoint', `choke-${c.name}`, c, `${c.name}: ${Math.round(num(c.ships_week))} ships a day`)),
+  chokepoints: (d) => rows(d, 'chokepoints').map((c) => make('chokepoint', `choke-${c.name}`, c, c.verified ? `${c.name}: at least ${Math.round(num((c.verified as Rec).day))} ships a day` : `${c.name}: ${Math.round(num(c.ships_week))} ships a day`)),
   cyber: (d) => rows(d, 'threats').filter((t) => t.lat).map((t, i) => make('cyber', `cyber-${t.ip ?? i}`, t, `Botnet server, ${t.country ?? 'place unknown'}`)),
   cameras: (d) => [...rows(d, 'london'), ...rows(d, 'finland')].map((c) => make('camera', `camera-${c.id}`, c, String(c.name))),
   places: (d) => [
@@ -72,9 +73,9 @@ map.init();
 
 // Pages, panels and files
 const brief = new BriefPanel(stage, (id) => { const m = map.getMarkers().find((x) => x.id === id); if (m) void openFile(m); });
-const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage);
+const stocks = new StocksPanel(stage), economy = new EconomyPanel(stage), markets = new MarketsPanel(stage), livePage = new LivePage(stage), hormuz = new SituationPanel(stage);
 const file = new TargetFile(stage, (path) => map.globe.drawPath(path), () => map.closeTarget(), () => map.globe.getSatellites().read());
-const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); };
+const closePages = () => { brief.close(); stocks.close(); economy.close(); markets.close(); livePage.close(); hormuz.close(); };
 const turnTo = (open: () => void) => { file.close(); closePages(); app.all().forEach((x) => x.close()); open(); };
 const page = (p: { open: () => void }) => () => { tour.stop(); turnTo(() => p.open()); };
 const openFile = (m: MapMarker): Promise<void> => { closePages(); void file.open(m); return map.open(m); };
@@ -87,7 +88,7 @@ const tour: Tour = new Tour(stage, map, feeds, {
   markets: (id) => turnTo(() => markets.open(id)), company: (symbol, name) => { map.closeTarget(); void file.openStock(symbol, name); }, country: (iso, name) => { map.closeTarget(); void file.openCountry(iso, name); },
   close: () => { file.close(); closePages(); },
 });
-const pages = [{ name: 'Brief', open: page(brief) }, { name: 'Markets', open: page(markets) }, { name: 'Stocks', open: page(stocks) }, { name: 'Economy', open: page(economy) }, { name: 'Live', open: page(livePage) }];
+const pages = [{ name: 'Brief', open: page(brief) }, { name: 'Iran', open: page(hormuz) }, { name: 'Markets', open: page(markets) }, { name: 'Stocks', open: page(stocks) }, { name: 'Economy', open: page(economy) }, { name: 'Live', open: page(livePage) }];
 const search = new Search({
   markers: () => map.getMarkers(), satellites: (q) => map.globe.getSatellites().find(q, 4),
   pages: [...pages.map((p) => ({ name: p.name, note: 'Page', go: p.open })), ...app.all().map((p) => ({ name: p.config.title, note: 'Panel', go: () => p.open() }))],
@@ -95,7 +96,7 @@ const search = new Search({
   place: (p) => { tour.stop(); file.close(); closePages(); void map.goTo({ ...p, pitch: p.zoom > 13 ? 60 : 40, bearing: 15 }); },
 });
 app.build(pages, search);
-const hud: Hud | undefined = new Hud(stage, map, () => [brief, stocks, economy, markets, livePage].find((p) => p.isOpen)?.el ?? null, () => (file.isOpen ? file.el : null));
+const hud: Hud | undefined = new Hud(stage, map, () => [brief, stocks, economy, markets, livePage, hormuz].find((p) => p.isOpen)?.el ?? null, () => (file.isOpen ? file.el : null));
 
 // Feeds → objects
 const store = new Map<string, MapMarker[]>();
@@ -148,6 +149,14 @@ listen<{ lat: number; lng: number; name: string; from: { name: string; iso: stri
   const place: Mark = { lat: s.lat, lng: s.lng, name: s.name, note: 'in the story', fill: 5, ring: 0, color: '#ffb347' };
   mark(Promise.all([place, ...s.from.filter((r) => r.name !== s.name).map(async (r) => { const at = await countryMiddle(r.iso); return at && { ...at, name: r.name, note: r.outlets.slice(0, 2).join(', '), fill: 0, ring: 2 }; })]), { lat: s.lat, lng: s.lng }, ask);
 });
+listen<{ attacks: { lat: number; lon: number }[] } | null>('atlas:situation', (s) => {
+  const ask = ++marksAsked;
+  if (!s) return map.globe.setMarks([]);
+  const route = rows(dataBridge.getCached<Rec>('chokepoints') ?? {}, 'chokepoints').find((r) => r.name === 'Strait of Hormuz'), day = num((route?.verified as Rec | undefined)?.day);
+  const strait: Mark = { lat: 26.6, lng: 56.3, name: 'Strait of Hormuz', note: day ? `at least ${Math.round(day)} ships a day` : '', fill: 0, ring: 7, color: '#ffb347' };
+  mark(Promise.resolve([strait, ...s.attacks.map((a): Mark => ({ lat: a.lat, lng: a.lon, name: '', note: '', fill: 0.12, ring: 0, color: '#ff8069' }))]), null, ask);
+});
+listen<void>('atlas:open-situation', () => page(hormuz)());
 listen<{ lat: number; lng: number; alt?: number }>('atlas:fly-to', (c) => { const m = map.getMarkers().find((x) => x.kind === 'chokepoint' && x.lat === c.lat && x.lng === c.lng); if (m) void openFile(m); else void map.flyTo(c); });
 window.addEventListener('keydown', (e) => {
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) return;
@@ -157,4 +166,4 @@ window.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'h' && map.ground.active && !e.metaKey && !e.ctrlKey) { map.setMode(map.ground.mode === 'photo' ? 'hologram' : 'photo'); hud?.nameMode(); }
 });
 
-(window as unknown as Record<string, unknown>).__atlas = { app, map, file, feeds, brief, stocks, economy, markets, livePage, tour, openFile, search };
+(window as unknown as Record<string, unknown>).__atlas = { app, map, file, feeds, brief, stocks, economy, markets, livePage, hormuz, tour, openFile, search };

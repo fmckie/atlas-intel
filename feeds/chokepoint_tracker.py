@@ -9,6 +9,9 @@ A match needs BOTH to move away from what is normal for that chokepoint. A lot o
 news about a place that is always in the news is not enough, and nor is a dip in
 ships on its own. Results carry their evidence, not a confidence percentage.
 
+PortWatch reads ships' own signals, so it misses ships that switch them off. In the Strait
+of Hormuz that is most of them, so its row also carries the UK maritime agency's count.
+
 Usage: python feeds/chokepoint_tracker.py
 """
 
@@ -16,6 +19,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -24,8 +28,11 @@ from typing import Any
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA as DATA_DIR
+from feeds.hormuz import verified
+
 logger = logging.getLogger("atlas_intel.chokepoints")
-DATA_DIR = Path(__file__).resolve().parent.parent / "dashboard" / "data"
 
 PORTWATCH = (
     "https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/"
@@ -159,8 +166,21 @@ def fetch_news(query: str, start: str) -> Series:
     return [(f"{r['date'][:4]}-{r['date'][4:6]}-{r['date'][6:8]}", r["value"]) for r in rows]
 
 
+def last_verified() -> dict[str, Any] | None:
+    """The newest verified count for Hormuz, or the last one fetched if it can't be reached now."""
+    try:
+        return verified()
+    except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
+        logger.warning("Verified Hormuz count unavailable (%s): keeping the last one", type(exc).__name__)
+    try:
+        old = json.loads((DATA_DIR / "chokepoints_live.json").read_text(encoding="utf-8"))["chokepoints"]
+        return next((c.get("verified") for c in old if c["name"] == "Strait of Hormuz"), None)
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def run() -> bool:
-    """Refresh dashboard/data/chokepoints_live.json. Keeps the last real file if ship data fails."""
+    """Refresh chokepoints_live.json. Keeps the last real file if ship data fails."""
     results = []
     for port, info in CHOKEPOINTS.items():
         try:
@@ -176,11 +196,13 @@ def run() -> bool:
                 row = assess(ships, fetch_news(info["query"], row["drop"]["start"]))
             except RuntimeError as exc:
                 logger.warning("%s: news check unavailable (%s)", info["name"], exc)
+        if info["name"] == "Strait of Hormuz":
+            row["verified"] = last_verified()
         results.append({"name": info["name"], "lat": info["lat"], "lon": info["lon"], **row})
         logger.info("%s: %s, %.0f ships a day", info["name"], row["status"], row["ships_week"])
         time.sleep(5)
     out = {"generated_at": datetime.now(timezone.utc).isoformat(), "chokepoints": results,
-           "sources": {"ships": "IMF PortWatch", "news": "GDELT"}}
+           "sources": {"ships": "IMF PortWatch", "verified": "UKMTO, through straits.live", "news": "GDELT"}}
     (DATA_DIR / "chokepoints_live.json").write_text(json.dumps(out, indent=2))
     return True
 

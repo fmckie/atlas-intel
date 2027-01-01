@@ -75,3 +75,6 @@ dashboard/data/exposure_live.json
 dashboard/data/feed_status.json
 dashboard/data/*.part
 dashboard/data/why_live.json
+
+# Everything Atlas collects while it runs, kept apart from the data that comes with it
+dashboard/live/

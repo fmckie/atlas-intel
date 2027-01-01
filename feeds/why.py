@@ -24,6 +24,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from feeds.common import DATA, collect, get
+from feeds.hormuz import sentence as hormuz
 from feeds.shares import closes, moves
 
 OUT = DATA / "why_live.json"
@@ -201,8 +202,9 @@ def measured() -> dict[str, list[dict[str, Any]]]:
         pass
     try:
         for c in json.loads((DATA / "chokepoints_live.json").read_text(encoding="utf-8"))["chokepoints"]:
-            if c["name"] == "Strait of Hormuz" and c.get("ships_year_ago"):
-                fact = {"text": f"{c['ships_week']:.0f} ships a day are passing through the Strait of Hormuz, against {c['ships_year_ago']:.0f} a year ago. Ships with their signal off aren’t counted", "source": "IMF PortWatch", "date": c["as_of"]}
+            if c["name"] == "Strait of Hormuz" and hormuz(c):
+                v = c.get("verified")
+                fact = {"text": hormuz(c), "source": f"{v['source']}, a verified minimum" if v else "IMF PortWatch", "date": v["to"] if v else c["as_of"]}
                 for key in ("oil", "gas_eu"):
                     out.setdefault(key, []).append(fact)
     except (OSError, ValueError, KeyError):

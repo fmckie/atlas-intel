@@ -54,7 +54,8 @@ export class Tour {
     visit('cameras', all('camera').find((m) => /tower br/i.test(m.label ?? '')) ?? all('camera')[0], 'Down to the street', 'You can zoom in anywhere. This is a street camera, showing its latest clip.', 12500);
 
     const route = all('chokepoint').filter((m) => num(m.data?.ships_year_ago) > 0).sort((a, b) => num(a.data?.ships_week) / num(a.data?.ships_year_ago) - num(b.data?.ships_week) / num(b.data?.ships_year_ago))[0];
-    visit('chokepoints', route, String(route?.data?.name ?? ''), `${f(num(route?.data?.ships_week))} ships a day, against ${f(num(route?.data?.ships_year_ago))} a year ago. Ships with their signal off aren’t counted.`, 8200);
+    const sure = route?.data?.verified as { day: number; below: number | null } | undefined;
+    visit('chokepoints', route, String(route?.data?.name ?? ''), sure ? `At least ${f(sure.day)} ships a day, checked by the UK’s maritime agency${sure.below ? `. That’s about ${sure.below}% fewer than before the war` : ''}.` : `${f(num(route?.data?.ships_week))} ships a day, against ${f(num(route?.data?.ships_year_ago))} a year ago. Ships with their signal off aren’t counted.`, 8200);
 
     // The biggest move that someone has explained and that reaches companies
     const moved = [...assets()].sort((a, b) => Math.abs(b.week) - Math.abs(a.week)), pick: Asset | undefined = moved.find((a) => a.why.length && a.companies.length) ?? moved.find((a) => a.companies.length) ?? moved[0];

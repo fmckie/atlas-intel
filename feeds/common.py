@@ -4,13 +4,16 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
 import requests
 
-DATA = Path(__file__).resolve().parent.parent / "dashboard" / "data"
+# Live data goes in dashboard/live once scripts/env.sh has made it, so updates never change the files in the repository
+_HOME = Path(__file__).resolve().parent.parent / "dashboard"
+DATA = Path(os.environ.get("ATLAS_DATA") or (_HOME / "live" if (_HOME / "live").exists() else _HOME / "data"))
 HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}
 logger = logging.getLogger("atlas_intel.feeds")
 

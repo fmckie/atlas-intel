@@ -14,6 +14,7 @@ import json
 import logging
 import math
 import re
+import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -23,8 +24,12 @@ from typing import Any
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
+
 logger = logging.getLogger("atlas_intel.press")
-OUT = Path(__file__).resolve().parent.parent / "dashboard" / "data" / "press_live.json"
+OUT = DATA / "press_live.json"
+ALL = DATA / "headlines_live.json"  # every headline, for the situation pages
 HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}
 
 # name, country, control, feed. "exile" means run by journalists working from outside the country.
@@ -173,6 +178,7 @@ def main() -> None:
     stories = rank(group(items))
     OUT.write_text(json.dumps({"generated_at": now.isoformat(), "headlines": len(items), "times": [i["published"] for i in items], "stories": stories[:60],
                                "outlets": {n: (len(r) if r is not None else None) for n, r in results.items()}}, ensure_ascii=False))
+    ALL.write_text(json.dumps({"generated_at": now.isoformat(), "rows": [{k: i[k] for k in ("title", "url", "outlet", "country", "control", "published")} for i in items]}, ensure_ascii=False), encoding="utf-8")
     print(f"{len(items)} headlines, {len(stories)} stories covered in two or more countries")
     print("no usable headlines from:", [n for n, r in results.items() if not r])
 

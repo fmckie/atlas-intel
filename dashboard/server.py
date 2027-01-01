@@ -25,7 +25,7 @@ from jose import jwt
 # ---------------------------------------------------------------------------
 
 DASHBOARD_DIR = Path(__file__).parent
-DATA_DIR = DASHBOARD_DIR / "data"
+DATA_DIR = Path(os.environ.get("ATLAS_DATA") or (DASHBOARD_DIR / "live" if (DASHBOARD_DIR / "live").exists() else DASHBOARD_DIR / "data"))
 CONFIG_FILE = DASHBOARD_DIR / ".auth_config.json"
 
 # JWT settings
@@ -717,7 +717,7 @@ async def stream(request: Request):
     status = DATA_DIR / "feed_status.json"
 
     async def events():
-        seen, quiet = -1, 0
+        seen, quiet, told = -1, 0, 0.0
         yield "retry: 2000\n\n"
         while not await request.is_disconnected():
             try:
@@ -731,6 +731,9 @@ async def stream(request: Request):
             elif quiet >= 60:
                 quiet = 0
                 yield ": still here\n\n"
+            if time.time() - told >= 15:  # lets the background collector know someone is looking
+                told = time.time()
+                (DATA_DIR / "watching").touch()
             quiet += 1
             await asyncio.sleep(0.25)
 

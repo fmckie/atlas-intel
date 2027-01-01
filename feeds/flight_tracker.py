@@ -30,7 +30,10 @@ except ImportError:
 OPENSKY_API_URL = "https://opensky-network.org/api/states/all"
 RATE_LIMIT_SECONDS = 10  # OpenSky anonymous rate limit
 
-OUTPUT_DIR = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
+
+OUTPUT_DIR = DATA
 OUTPUT_LIVE = OUTPUT_DIR / "flight_live.json"
 OUTPUT_STATUS = OUTPUT_DIR / "flight_status.json"
 

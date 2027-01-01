@@ -20,12 +20,16 @@ Output location: ../dashboard/data/cyber_threats_live.json
 """
 
 import json
+import sys
 import time
 import re
 import requests
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
 
 # Rate limiting for ip-api.com (45 requests per minute)
 class RateLimiter:
@@ -408,7 +412,7 @@ def main():
     output = process_threats()
     
     # Write output
-    output_path = Path(str(Path(__file__).resolve().parent.parent / "dashboard/data/cyber_threats_live.json"))
+    output_path = DATA / "cyber_threats_live.json"
     output_path.parent.mkdir(parents=True, exist_ok=True)
     
     with open(output_path, 'w') as f:

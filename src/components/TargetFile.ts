@@ -257,7 +257,19 @@ export class TargetFile {
 
   private route(m: MapMarker, d: Data): void {
     const now = n(d.ships_week) ?? 0, before = n(d.ships_year_ago), weekly = (d.weekly ?? []) as [string, number][];
-    const change = before ? Math.round((now / before - 1) * 100) : null;
+    const change = before ? Math.round((now / before - 1) * 100) : null, v = d.verified as { day: number; week: number; below: number | null; from: string; to: string; source: string } | null | undefined;
+    if (v) {
+      const date = (t: string) => when(`${t}T00:00Z`)?.split(',')[0] ?? t;
+      this.show('Shipping route', String(d.name), h('div', { class: 'figures' },
+        h('div', { class: 'bad' }, h('b', null, `${f(v.day)}+`), h('span', null, 'ships a day, verified')),
+        h('div', null, h('b', null, v.below ? `−${v.below}%` : '–'), h('span', null, 'against before the war'))), [
+        ['Counted', `${date(v.from)} to ${date(v.to)}`],
+        ['Ships that week', `At least ${f(v.week)}`],
+        ['With their signal on', `${f(now)} a day`],
+        ['Position', position(m)],
+      ], weekly.length > 8 ? this.chart(weekly) : null, `${v.source}. The chart is IMF PortWatch, which only sees ships that broadcast a signal, so its latest weeks are far too low`);
+      return;
+    }
     this.show('Shipping route', String(d.name), h('div', { class: 'figures' },
       h('div', null, h('b', null, before === null ? '–' : f(before)), h('span', null, 'ships a day, a year ago')),
       h('div', { class: change !== null && change < -30 ? 'bad' : '' }, h('b', null, f(now)), h('span', null, 'ships a day now'))), [

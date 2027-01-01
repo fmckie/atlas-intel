@@ -8,6 +8,7 @@ Usage: python feeds/ship_tracker.py
 from __future__ import annotations
 
 import json
+import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,7 +16,10 @@ from typing import Any
 
 import requests
 
-OUT = Path(__file__).resolve().parent.parent / "dashboard" / "data" / "vessel_live.json"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from feeds.common import DATA
+
+OUT = DATA / "vessel_live.json"
 API = "https://meri.digitraffic.fi/api/ais/v1"
 HEADERS = {"Digitraffic-User": "fmckie/atlas-intel", "Accept-Encoding": "gzip"}
 MAX_AGE = 3600  # seconds: ignore ships not heard from in the last hour
