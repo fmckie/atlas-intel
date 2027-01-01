@@ -16,6 +16,7 @@
   "dependencies": {
     "@deck.gl/geo-layers": "^9.2.6",
     "@deck.gl/mapbox": "^9.2.6",
+    "3d-tiles-renderer": "0.5.5",
     "dompurify": "3.5.2",
     "globe.gl": "^2.35.0",
     "maplibre-gl": "^5.1.0",

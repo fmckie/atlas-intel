@@ -20,6 +20,8 @@ export class Hud {
   private compass = h('canvas', { class: 'compass', width: '720', height: '72', 'aria-hidden': 'true' }) as HTMLCanvasElement;
   private lock = document.createElementNS(NS, 'svg');
   private credit = h('p', { class: 'imagery-credit' });
+  private streets = h('aside', { class: 'streets', hidden: 'hidden', 'aria-label': 'Traffic here now' });
+  private trafficButton: HTMLElement;
   private label = h('div', { class: 'hover-label' });
   private photo = { source: 'Sentinel-2, 2016', metres: 10 };
   private asked = '';
@@ -34,12 +36,14 @@ export class Hud {
     this.lock.innerHTML = '<g><circle r="46"/><path d="M-62 -40V-62H-40M62 -40V-62H40M-62 40V62H-40M62 40V62H40"/></g><polyline/>';
     this.modeButton = h('button', { class: 'mode', onClick: () => { map.setMode(map.ground.mode === 'photo' ? 'hologram' : 'photo'); this.nameMode(); } }, 'Hologram');
     this.lightButton = h('button', { class: 'light', onClick: () => { map.ground.setAsNow(!map.ground.asNow); } }, '');
+    this.trafficButton = h('button', { class: 'traffic-on', hidden: 'hidden', onClick: () => { map.ground.setTraffic(!map.ground.traffic.on); this.showStreets(); } }, 'Hide traffic');
     const controls = h('div', { class: 'view-controls', role: 'group', 'aria-label': 'View' },
       h('button', { 'aria-label': 'Zoom in', title: 'Zoom in', onClick: () => map.zoomBy(1) }, '+'), h('button', { 'aria-label': 'Zoom out', title: 'Zoom out', onClick: () => map.zoomBy(-1) }, '−'),
-      this.lightButton, this.modeButton, h('button', { class: 'orbit', onClick: () => { const v = map.read(); void map.flyTo({ lat: v.lat * 0.7, lng: v.lng, alt: 2.2 }); } }, 'Orbit'));
+      this.lightButton, this.trafficButton, this.modeButton, h('button', { class: 'orbit', onClick: () => { const v = map.read(); void map.flyTo({ lat: v.lat * 0.7, lng: v.lng, alt: 2.2 }); } }, 'Orbit'));
     const key = h('p', { class: 'dial-key' }, 'Last 24 hours, UTC', h('span', { class: 'quake' }, 'Earthquakes'), h('span', { class: 'news' }, 'Headlines'), h('span', { class: 'fire' }, 'Fires'));
-    stage.append(this.readings, this.compass, this.lock, this.credit, this.label, controls, key);
-    map.onMoved = () => void this.whichPhoto();
+    stage.append(this.readings, this.compass, this.lock, this.credit, this.label, this.streets, controls, key);
+    map.onMoved = () => { void this.whichPhoto(); this.showStreets(); };
+    window.setInterval(() => { if (map.ground.active) this.showStreets(); }, 3000);
     void this.whichPhoto();
     this.frame();
   }
@@ -63,7 +67,7 @@ export class Hud {
 
   /** Name the photo on screen, and credit whoever took it. */
   private async whichPhoto(): Promise<void> {
-    const v = this.map.read(), holo = this.map.ground.mode === 'hologram', spot = `${v.mode}${v.lat.toFixed(1)}${v.lng.toFixed(1)}${v.zoom >= 13}${holo}`;
+    const v = this.map.read(), holo = this.map.ground.mode === 'hologram', city = this.map.ground.city, spot = `${city.on}${city.by}${city.roofs}${v.mode}${v.lat.toFixed(1)}${v.lng.toFixed(1)}${v.zoom >= 13}${holo}`;
     if (spot === this.asked) return;
     this.asked = spot;
     if (v.mode === 'ground' && v.zoom >= 13) {
@@ -74,7 +78,27 @@ export class Hud {
       this.map.ground.setCoarse(this.photo.metres >= 10);
     } else this.photo = { source: 'Sentinel-2, 2016', metres: 10 };
     const sentinel = 'Sentinel-2 cloudless 2016 by EOX (modified Copernicus Sentinel data 2016 & 2017)';
-    this.credit.textContent = v.mode === 'ground' ? `${holo ? '' : `Photo: ${this.photo.source.startsWith('Sentinel') ? sentinel : `${this.photo.source}. Wider view: ${sentinel}`}. `}Heights: Mapzen, AWS. Buildings and names: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap` : `Earth and Milky Way: NASA. Clouds: EUMETSAT. Orbits: CelesTrak. Aurora: NOAA. Close up: ${sentinel}`;
+    this.credit.textContent = v.mode === 'ground' ? `${holo ? '' : `Photo: ${this.photo.source.startsWith('Sentinel') ? sentinel : `${this.photo.source}. Wider view: ${sentinel}`}. `}Heights: ${v.lng > 122 && v.lng < 146 && v.lat > 24 && v.lat < 46 ? 'Geospatial Information Authority of Japan' : 'Mapzen, AWS'}. ${city.by ? `3D buildings: ${city.by}. ` : ''}${city.by ? 'Names' : 'Buildings and names'}: © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap${city.on && !holo && !city.by ? `. Buildings with no recorded height are drawn low. ${city.roofs ? 'Roofs are aerial photos, and walls' : 'Walls and roofs'} are plain, with a line every 3 m to show scale` : ''}` : `Earth and Milky Way: NASA. Clouds: EUMETSAT. Orbits: CelesTrak. Aurora: NOAA. Close up: ${sentinel}`;
+  }
+
+  /** What's moving around here, how Atlas knows, and what it can't see. */
+  private showStreets(): void {
+    const g = this.map.ground, near = g.active && this.map.read().zoom >= 13.4, a = near ? g.traffic.around : null, now = Date.now() / 1000;
+    this.trafficButton.hidden = !near;
+    this.trafficButton.textContent = g.traffic.on ? 'Hide traffic' : 'Show traffic';
+    this.streets.hidden = !a;
+    if (!a) return;
+    const going = g.traffic.vehicles.filter((v) => v.start <= now && now < v.end), count = new Map<string, number>(), live = going.filter((v) => v.live).length;
+    for (const v of going) count.set(v.kind, (count.get(v.kind) ?? 0) + 1);
+    const plural = (k: string, n: number) => (k === 'Underground' ? `${n} underground ${n === 1 ? 'train' : 'trains'}` : `${n} ${k.toLowerCase()}${n === 1 ? '' : k === 'Bus' || k === 'Coach' ? 'es' : k === 'Ferry' ? '' : 's'}`).replace(/(\d+) ferry$/, (_, n: string) => (n === '1' ? '1 ferry' : `${n} ferries`));
+    const r = a.roads, link = (name: string, url: string) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, name);
+    replaceChildren(this.streets, ...[
+      h('h2', null, 'Moving around here now'),
+      going.length ? h('p', { class: 'going' }, [...count].sort((x, y) => y[1] - x[1]).map(([k, n]) => plural(k, n)).join(', ')) : h('p', { class: 'going' }, a.vehicles ? 'No public transport moving just now' : 'Public transport didn’t load. Trying again soon'),
+      going.length ? h('p', null, live === going.length ? 'Placed between stops using live arrival times.' : live ? `${live} of ${going.length} use live times. The rest follow the timetable.` : 'Placed by the timetable. This city’s live times aren’t published openly.') : null,
+      r ? h('ul', { class: 'road-key' }, h('li', { class: 'clear' }, 'Clear'), h('li', { class: 'slow' }, 'Slow'), h('li', { class: 'jam' }, r.kind === 'Closures and delays' ? 'Serious delay' : 'Jammed'), h('li', { class: 'closed' }, 'Closed')) : null,
+      h('p', null, r ? `Roads: ${r.kind.toLowerCase()} from ` : 'Road conditions aren’t published openly here.', r ? link(r.by, r.url) : null, r ? (r.kind === 'Closures and delays' ? '. London doesn’t publish road speeds.' : '.') : null),
+      h('p', { class: 'from' }, 'Cars aren’t shown, because nobody publishes where they are. ', a.vehicles?.sources.length ? 'Vehicles: ' : null, ...(a.vehicles?.sources ?? []).flatMap((x, i) => [i ? ', ' : '', link(x.name, x.url)]))].filter((x): x is HTMLElement => !!x));
   }
 
   private frame = (): void => {

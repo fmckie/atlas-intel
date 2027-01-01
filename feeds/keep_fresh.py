@@ -41,7 +41,7 @@ JOBS = {  # script: (name on screen, file it writes, seconds between runs). Load
     "wildfire_tracker": ("Fires", "wildfire_live.json", 60 * MIN),
     "places": ("Displacement, volcanoes and traffic", "places_live.json", 30 * MIN),
     "situations": ("Iran and Hormuz", "situations_live.json", 10 * MIN),
-    "conflicts": ("Conflicts", "conflicts_live.json", 15 * MIN),
+    "conflicts": ("Conflicts", "conflicts_live.json", 10 * MIN),
     "shares": ("Share prices", "shares_live.json", 30 * MIN),
     "index_parts": ("S&P 500", "index_parts.json", 60 * MIN),
     "chokepoint_tracker": ("Shipping routes", "chokepoints_live.json", 720 * MIN),

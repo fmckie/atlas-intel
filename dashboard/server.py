@@ -683,6 +683,23 @@ async def intel_flight(icao24: str, callsign: str = ""):
     return out
 
 
+@app.get("/api/intel/photo/{kind}/{ident}")
+def intel_photo(kind: str, ident: str, extra: str = ""):
+    """A photo of this aircraft, ship or satellite, or a typical one, with its photographer."""
+    shape = {"aircraft": r"[0-9a-f]{6}", "ship": r"\d{1,7}", "satellite": r"\d{1,6}"}.get(kind)
+    if not shape or not re.fullmatch(shape, ident):
+        raise HTTPException(400)
+    return {"photo": _feeds("photos").find(kind, ident, extra[:60])}
+
+
+@app.get("/api/intel/traffic")
+def intel_traffic(lat: float, lng: float):
+    """Public transport and road conditions around a place."""
+    if not (-85 <= lat <= 85 and -180 <= lng <= 180):
+        raise HTTPException(400)
+    return _feeds("traffic").around(lat, lng)
+
+
 @app.get("/api/intel/guesses")
 def intel_guesses():
     """Your guesses, how each side has scored, and what you could guess on next."""

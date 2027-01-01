@@ -204,7 +204,7 @@ class AircraftTracker:
         for attempt in range(1, max_retries + 1):
             try:
                 logger.info(f"Fetching aircraft data from {OPENSKY_API_URL} (attempt {attempt}/{max_retries})")
-                response = requests.get(OPENSKY_API_URL, timeout=15)
+                response = requests.get(OPENSKY_API_URL, params={"extended": 1}, timeout=20)  # extended adds each aircraft's size class
                 
                 if response.status_code == 429:
                     logger.warning("Rate limit hit (429) - OpenSky Network is throttling requests")
@@ -450,6 +450,8 @@ class AircraftTracker:
             
             if aircraft_type:
                 aircraft["aircraft_type"] = aircraft_type
+            if len(state) > 17 and state[17] and state[17] > 1:
+                aircraft["class"] = state[17]  # what it says about itself: 2 light, 7 high performance, 8 helicopter, 9 glider
             
             aircraft_list.append(aircraft)
             

@@ -11,7 +11,8 @@ I'm building it to be the one thing I open in the morning to understand what's h
 | Page | What it tells you |
 | :-- | :-- |
 | **Globe** | What's moving and what's happening, from orbit down to street level. Click anything to open a file on it |
-| **Iran and Hormuz** | What changed since you last looked, where the sources disagree, and the odds, oil price, ships, attacks and headlines on one timeline |
+| **Conflicts** | The wars and stand-offs worth following now. For each, what changed since you last looked, where the sources disagree, and the evidence on one timeline |
+| **Score** | Your own percentages against the betting market's, and who turned out to be closer |
 | **Brief** | The five stories covered in the most countries, how each country's press tells them, and what they could affect |
 | **Markets** | Why the prices of oil, gas, gold, copper, wheat, the dollar and US shares moved, and which companies feel it |
 | **Stocks** | What's inside the S&P 500, and a file on almost any listed company |
@@ -34,6 +35,10 @@ A headline only counts as a reason if it's about that price, says it moved the w
 
 Atlas splits the week's move into three parts: the wider market, prices the company usually follows, such as oil, and everything else. It then checks whether the companies whose shares usually move most like it did the same. If they did, the cause is probably bigger than one company.
 
+### Which conflicts to follow
+
+The list changes by itself. A place is added for any of three reasons: fighting there is in headlines from at least four outlets in three places, forecasters expect at least 100 deaths a month there, or people are betting real money on a war starting. It's dropped after two weeks with none of these. Each one says why it's there, so a deadly war that few outlets cover still shows up.
+
 ### When sources disagree
 
 <img src="assets/iran.webp" width="100%" alt="The Iran and Hormuz timeline for 26 December 2026 to 1 January 2027. Five rows share one clock: the odds of the US and Israel ceasefires with Iran holding, the price of oil, goods ships through Hormuz each day, attacks on ships, and headlines. Each row has a plain title and a label saying how far to trust it. A shaded part of the odds is marked Rules disputed, and striped areas show when the oil market was shut or headlines weren't collected.">
@@ -41,6 +46,12 @@ Atlas splits the week's move into three parts: the wider market, prices the comp
 The Iran and Hormuz page puts betting odds, the oil price, ship counts, attacks and headlines on one timeline. Fixed rules then look for places where they don't agree. On 31 December 2026, for example, the odds of the US and Iran ceasefire lasting to 8 January fell from 60% to 17% in an hour, while the Israel and Iran odds barely moved. No new US strike had been reported. [Part of the drop](https://www.jfeed.com/news-world/polymarket-iran-ceasefire-odds-crash) was an argument over the bet's rules, so the graph marks it instead of treating it as a warning.
 
 Each row also says how far to trust it. The ship count, for example, is labelled too low, because some ships hide their signal.
+
+When people argue over how a bet should be settled, Polymarket marks it as in dispute. Atlas flags that by itself and shades the graph from when it first saw it. It can't see the reason.
+
+### Who was closer
+
+On the Score page you give a percentage before you see the market's. Both are saved at that moment and can't be changed. Once the question is settled, each side is scored by how far off it was, and being sure and wrong costs the most. It takes about 20 settled questions before the average says much. Your guesses stay on your computer.
 
 ### How a story is told
 
@@ -52,9 +63,20 @@ There's no sentiment score, on purpose. I tried a standard one, and it rated a h
 
 Scroll, double-click or search to go from space to the street without stopping. Day and night, the stars, the Sun and Moon, and about 14,000 satellites are all where they really are at that moment. On the ground there are real photos, terrain and buildings, and **Hologram** draws the same map as light.
 
+Close to a city, buildings stand at their heights and public transport moves between stops. What you see depends on what each place publishes:
+
+| Place | Buildings | Roads |
+| :-- | :-- | :-- |
+| **Helsinki, and 308 areas of Japan** | 3D models with photographed walls | Speeds around Helsinki |
+| **Switzerland** | Detailed 3D models, with aerial photos on the roofs | Not published openly |
+| **France, Spain, the Netherlands and others with sharp aerial photos** | OpenStreetMap shapes, with aerial photos on the roofs | Madrid, Bordeaux and Rennes |
+| **London and everywhere else** | OpenStreetMap shapes, with plain walls and roofs | London's closures and delays, and Hong Kong's speeds |
+
+Buses, trams and trains are placed between two stops using live arrival times where there are any, and the timetable where there aren't. Cars aren't drawn, because nobody publishes where they are.
+
 | Click | What you see |
 | :-- | :-- |
-| **Aircraft or ship** | Where it's going, its speed, and the path an aircraft has flown |
+| **Aircraft, ship or satellite** | Where it's going and how fast, with a photo of that exact one or, if there isn't one, a typical one labelled as such |
 | **Port or shipping route** | Traffic now against a year ago |
 | **Company site or power station** | What it is and who owns it, with the owner's share price for company sites |
 | **Conflict event or US Navy group** | Who was involved or which ships were reported, and when |
@@ -98,6 +120,8 @@ If a source is down, Atlas keeps the last real data and never fills the gap with
 | Ships | Fintraffic, northern Baltic only | Every 5 minutes |
 | Satellites | CelesTrak | Position worked out every second, orbits fetched twice a day |
 | Airspace hazards | US Aviation Weather Center, FAA | Every 30 minutes |
+| Buses, trams, trains and ferries | Transitous, and Transport for London for buses | Every 75 seconds, when you're looking at a city |
+| City roads | Madrid, Rennes, Bordeaux, Hong Kong, Finland and London | Every few minutes, when you're looking at one |
 | Traffic delays | US airports, US land borders and London roads | Every 30 to 60 minutes |
 | **Trade and industry** | | |
 | Six shipping routes and 1,926 ports | IMF PortWatch | Daily counts, published weekly |
@@ -132,10 +156,12 @@ If a source is down, Atlas keeps the last real data and never fills the gap with
 | Weather forecast and US gas in storage | Open-Meteo, US Energy Information Administration | Every 6 hours and weekly |
 | **News and pictures** | | |
 | Headlines | 31 outlets in 23 places | Every 20 minutes |
+| Photos of aircraft, ships and satellites | Wikimedia Commons | Looked up when opened |
 | News channels | Each broadcaster's own YouTube stream | Live |
 | Street cameras, about 1,600 | Transport for London, Fintraffic | Up to 15 minutes behind |
 | Satellite photos | Copernicus Sentinel-2, NASA | Every few days, if the sky is clear |
 | Aerial photos, buildings and roads | National mapping agencies, OpenStreetMap | Varies by country |
+| 3D city models | City of Helsinki, Japan's Project PLATEAU, swisstopo | Helsinki is from 2024, Japan varies by city |
 
 </details>
 
@@ -190,6 +216,9 @@ Python scripts collect each source and save it as a file. A small FastAPI server
 | How a company's move is explained | [`feeds/stock.py`](feeds/stock.py), [`feeds/company_why.py`](feeds/company_why.py) |
 | How the brief is chosen | [`feeds/brief.py`](feeds/brief.py), [`feeds/press.py`](feeds/press.py) |
 | What changed, and where sources disagree | [`src/services/since.ts`](src/services/since.ts), [`feeds/situations.py`](feeds/situations.py) |
+| Which conflicts are followed | [`feeds/conflicts.py`](feeds/conflicts.py), [`feeds/conflicts.json`](feeds/conflicts.json) |
+| How guesses are scored | [`feeds/score.py`](feeds/score.py) |
+| Traffic, and photos of what you open | [`feeds/traffic.py`](feeds/traffic.py), [`feeds/photos.py`](feeds/photos.py) |
 | The shipping check | [`feeds/chokepoint_tracker.py`](feeds/chokepoint_tracker.py) |
 | What keeps every source up to date | [`feeds/keep_fresh.py`](feeds/keep_fresh.py) |
 | The globe and the ground view | [`src/globe`](src/globe), [`src/ground`](src/ground) |

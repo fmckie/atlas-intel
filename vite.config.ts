@@ -5,6 +5,7 @@ const api = `http://127.0.0.1:${process.env.API_PORT || 8000}`; // where dashboa
 
 export default defineConfig({
   resolve: {
+    dedupe: ['three'],
     alias: {
       '@': resolve(__dirname, 'src'),
     },
@@ -49,7 +50,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    include: ['globe.gl', 'three', 'maplibre-gl'],
+    include: ['globe.gl', 'three', 'maplibre-gl', '3d-tiles-renderer', '3d-tiles-renderer/three/plugins'],
     esbuildOptions: { target: 'es2022' }, // satellite.js needs it
   },
 });

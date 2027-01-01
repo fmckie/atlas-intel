@@ -14,7 +14,7 @@ import requests
 # Live data goes in dashboard/live once scripts/env.sh has made it, so updates never change the files in the repository
 _HOME = Path(__file__).resolve().parent.parent / "dashboard"
 DATA = Path(os.environ.get("ATLAS_DATA") or (_HOME / "live" if (_HOME / "live").exists() else _HOME / "data"))
-HEADERS = {"User-Agent": "atlas-intel (+https://github.com/fmckie/atlas-intel)"}
+HEADERS = {"User-Agent": "atlas-intel/2.0.0 (+https://github.com/fmckie/atlas-intel)"}
 logger = logging.getLogger("atlas_intel.feeds")
 
 

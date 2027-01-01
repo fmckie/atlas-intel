@@ -6,6 +6,8 @@ import * as THREE from 'three';
 import { gstime, json2satrec, propagate, type SatRec } from 'satellite.js';
 import type { MapMarker } from '@/types/index';
 import { KM_PER_UNIT, RADIUS } from './geo';
+import { art, cell } from './ObjectLayer';
+import { GRID } from './symbols';
 
 export const SATELLITE_COLORS: Record<string, string> = { 'Space station': '#ffffff', Navigation: '#7dffb0', Military: '#ff4d5e', Weather: '#ffd98a', 'Earth observation': '#c8a2ff', Science: '#ffb347', Internet: '#4f86a8', Communications: '#5fd4ff' };
 type Row = (string | number)[];
@@ -26,10 +28,12 @@ export class SatelliteLayer {
 
   constructor(scene: THREE.Scene) {
     this.points = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { mixed: { value: 0 }, dpr: { value: 1 } },
-      vertexShader: `attribute vec3 next; attribute vec3 tint; attribute float size; uniform float mixed; uniform float dpr; varying vec3 vC;
-        void main() { vC = tint; vec4 p = viewMatrix * vec4(mix(position, next, mixed), 1.0); gl_Position = projectionMatrix * p; gl_PointSize = size * dpr * clamp(190.0 / -p.z, 0.65, 2.6); }`,
-      fragmentShader: 'varying vec3 vC; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * (1.0 - smoothstep(0.2, 1.0, r)), 1.0); }',
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { mixed: { value: 0 }, dpr: { value: 1 }, art: { value: art('icons') } },
+      vertexShader: `attribute vec3 next; attribute vec3 tint; attribute float size; attribute vec2 iCell; uniform float mixed; uniform float dpr; varying vec3 vC; varying vec2 vCell; varying float vPx;
+        void main() { vC = tint; vec4 p = viewMatrix * vec4(mix(position, next, mixed), 1.0); gl_Position = projectionMatrix * p; vCell = iCell; vPx = size * clamp(190.0 / -p.z, 0.65, 2.6); gl_PointSize = vPx * dpr; }`,
+      // Big enough to make out, it's drawn as a satellite. Otherwise it's a point of light
+      fragmentShader: `uniform sampler2D art; varying vec3 vC; varying vec2 vCell; varying float vPx;
+        void main() { float r = length(gl_PointCoord - 0.5) * 2.0, glow = 1.0 - smoothstep(0.2, 1.0, r), ink = texture2D(art, (vCell + gl_PointCoord) / ${GRID}.0).a; gl_FragColor = vec4(vC * mix(glow, ink, smoothstep(5.5, 7.5, vPx)), 1.0); }`,
     }));
     this.points.frustumCulled = false;
     this.points.renderOrder = 9;
@@ -54,13 +58,15 @@ export class SatelliteLayer {
     if (rows.length === this.rows.length && rows[0]?.[2] === this.rows[0]?.[2]) return; // the same orbits as before
     this.fields = fields;
     this.rows = rows;
-    const tint: number[] = [], size: number[] = [], c = new THREE.Color(), kind = fields.indexOf('KIND');
+    const tint: number[] = [], size: number[] = [], cells: number[] = [], c = new THREE.Color(), kind = fields.indexOf('KIND');
     for (const r of rows) {
       const k = String(r[kind]), busy = k === 'Internet';
       c.set(SATELLITE_COLORS[k] ?? '#ffffff').multiplyScalar(busy ? 0.62 : 1).toArray(tint, tint.length);
-      size.push(k === 'Space station' ? 4.4 : busy ? 1.7 : 2.8);
+      size.push(k === 'Space station' ? 19 : busy ? 1.7 : 9.5);
+      cells.push(...cell('icons', k === 'Space station' ? 'station' : 'satellite'));
     }
     this.points.geometry.setAttribute('tint', new THREE.Float32BufferAttribute(tint, 3));
+    this.points.geometry.setAttribute('iCell', new THREE.Float32BufferAttribute(cells, 2));
     this.points.geometry.setAttribute('size', new THREE.Float32BufferAttribute(size, 1));
     this.points.geometry.setDrawRange(0, rows.length);
     this.worker.postMessage({ fields, rows });

@@ -94,7 +94,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .view-controls button { min-width: 38px; height: 38px; padding: 0 12px; font-size: 14px; background: var(--glass); border: 1px solid var(--line); cursor: pointer; }
 .view-controls button:nth-child(-n + 2) { padding: 0; font-size: 20px; }
 .view-controls button:hover { border-color: var(--cyan); color: var(--cyan); }
-.view-controls .mode, .view-controls .orbit, .view-controls .light[hidden] { display: none; }
+.view-controls .mode, .view-controls .orbit, .view-controls :is(.light, .traffic-on)[hidden] { display: none; }
 .stage[data-mode='ground'] .view-controls :is(.mode, .orbit) { display: block; }
 .stage:has(.target-file.open) .view-controls { right: 366px; }
 .imagery-credit { position: absolute; left: 266px; right: 14px; bottom: 7px; z-index: 30; font-size: 10.5px; line-height: 1.3; color: rgba(222, 236, 243, 0.82); text-shadow: 0 0 4px #000, 0 0 2px #000; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -152,3 +152,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .stage:has(.tour-bar.open) :is(.readings, .dial-key, .view-controls) { visibility: hidden; }
 @media (max-width: 720px) { :root { --tour-h: 164px; } .tour-bar { grid-template-columns: 1fr 1fr; padding: 0 14px 12px; } .tour-bar .track { margin: 0 -14px 8px; } .tour-bar .says { grid-column: 1 / -1; margin-bottom: 6px; } }
 @media (prefers-reduced-motion: reduce) { .tour-bar .track i.now::after { animation: none; } }
+
+/* --- What's moving on the streets --- */
+.streets { position: absolute; left: 266px; top: 56px; z-index: 35; width: 262px; padding: 11px 14px 12px; font-size: 12.5px; line-height: 1.42; color: #b9c8d2; background: rgba(4, 9, 15, 0.84); border: 1px solid var(--line); } .streets[hidden] { display: none; }
+.streets h2 { font-size: 13px; font-weight: 400; color: var(--dim); } .streets .going { margin: 2px 0 5px; font-size: 15.5px; line-height: 1.35; color: var(--ice); } .streets p + p { margin-top: 5px; } .streets a { color: inherit; } .streets .from { font-size: 11.5px; color: var(--dim); }
+.road-key { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 8px 0 0; } .road-key li { display: flex; gap: 6px; align-items: center; } .road-key li::before { content: ''; width: 15px; height: 4px; background: var(--c); } .road-key .clear { --c: #3ddc84; } .road-key .slow { --c: #ffc043; } .road-key .jam { --c: #ff4d3d; } .road-key .closed { --c: #ff4fd8; }
+.stage.covered .streets, .stage:has(.tour-bar.open) .streets { display: none; }
+@media (max-width: 900px) { .streets { left: 8px; right: 8px; top: auto; bottom: 74px; width: auto; max-width: 300px; } .streets .from { display: none; } .stage:has(.target-file.open) .streets { display: none; } }

@@ -4,6 +4,7 @@
 
 import { DATA_SOURCES, dataBridge } from '@/services/data-bridge';
 import { live } from '@/services/live-updates';
+import { glyph } from '@/globe/symbols';
 import { h, replaceChildren, timeAgo } from '@/utils/dom-utils';
 
 type Rec = Record<string, unknown>;
@@ -37,6 +38,9 @@ export const FEEDS: Feed[] = [
   { id: 'launches', data: 'places', name: 'Rocket launches', source: 'Launch Library, next 20', color: '#ffffff', layer: 'launches', group: 'People and nature', rows: part('launches'), at: fetched('launches') },
 ];
 
+/** The symbol each feed uses on the globe. */
+const SYMBOL: Record<string, string> = { flights: 'airliner', vessels: 'cargo', satellites: 'satellite', navy: 'navy', conflict: 'conflict', gps: 'gps-jam', airspace: 'airspace', cyber: 'cyber', chokepoints: 'chokepoint', ports: 'port', company_sites: 'factory', power: 'bolt', cameras: 'camera', displaced: 'displaced', wildfires: 'fire', earthquakes: 'earthquake', volcanoes: 'volcano', launches: 'launch' };
+
 export function feedCount(feed: Feed): number {
   const rows = feed.rows(dataBridge.getCached<Rec>(feed.data) ?? {});
   if (feed.id === 'aurora') return rows.reduce((a, r) => Math.max(a, (r as unknown as number[])[2] ?? 0), 0);
@@ -54,6 +58,7 @@ export class FeedsPanel {
     for (const feed of FEEDS) {
       const row = h('button', { class: 'feed', 'aria-pressed': 'true', onClick: () => { toggle(feed.layer); row.classList.toggle('off', !isOn(feed.layer)); row.setAttribute('aria-pressed', String(isOn(feed.layer))); } });
       row.style.setProperty('--dot', feed.color);
+      if (SYMBOL[feed.id]) { row.style.setProperty('--symbol', `url(${glyph(SYMBOL[feed.id], feed.color)})`); row.classList.add('drawn'); }
       row.classList.toggle('off', !isOn(feed.layer));
       this.rows.set(feed.id, row);
       dataBridge.on(feed.data, () => this.render(feed));

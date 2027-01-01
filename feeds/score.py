@@ -64,8 +64,7 @@ def add(market_id: str, mine: float) -> dict[str, Any]:
         guesses = load()
         if any(g["market"] == market_id and now - g["at"] < DAY for g in guesses):
             raise ValueError("You’ve already guessed on this in the last day. You can update it tomorrow")
-        event = (m.get("events") or [{}])[0].get("slug", "")
-        new = {"market": market_id, "question": m["question"], "url": f"https://polymarket.com/event/{event}", "at": now, "ends": when(m["endDate"]), "mine": round(mine),
+        new = {"market": market_id, "question": m["question"], "url": f"https://polymarket.com/market/{m['slug']}", "at": now, "ends": when(m["endDate"]), "mine": round(mine),
                "odds": round(float(json.loads(m["outcomePrices"])[0]) * 100, 1), "happened": None, "settled": None}
         write([*guesses, new])
     return new

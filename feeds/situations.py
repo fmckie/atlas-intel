@@ -76,7 +76,14 @@ def history(market: dict[str, Any]) -> list[list[float]]:
     token = json.loads(market["clobTokenIds"])[0]
     rows = get("https://data-api.polymarket.com/v2/prices-history", tokenId=token, interval="max", bucketSeconds=3600, limit=1000).json()["data"]
     since = time.time() - KEEP_DAYS * DAY
-    return [[r["timestamp"], round(r["price"] * 100, 1)] for r in rows if r["timestamp"] >= since]
+    return with_now([[r["timestamp"], round(r["price"] * 100, 1)] for r in rows if r["timestamp"] >= since], market, time.time())
+
+
+def with_now(line: list[list[float]], market: dict[str, Any], now: float) -> list[list[float]]:
+    """Odds can move a long way within the hour, so the price right now goes on the end."""
+    if not line or market.get("closed") or not market.get("outcomePrices"):
+        return line
+    return [*(p for p in line if p[0] < now - 60), [round(now), round(float(json.loads(market["outcomePrices"])[0]) * 100, 1)]]
 
 
 @lru_cache(maxsize=1)  # bets and disputes both need these

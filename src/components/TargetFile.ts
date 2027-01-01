@@ -90,6 +90,8 @@ export async function fetchFlight(m: MapMarker): Promise<FlightIntel | null> {
   }
 }
 
+interface Portrait { src: string; link: string; by: string; licence: string; site: string; shows: string; exact: boolean }
+
 export class TargetFile {
   readonly el = h('aside', { class: 'target-file', 'aria-live': 'polite' });
   private open_: string | null = null;
@@ -119,11 +121,12 @@ export class TargetFile {
         const [intel, country] = await Promise.all([fetchFlight(m), countryAt(m.lat, m.lng)]);
         if (!still()) return;
         this.flight(m, d, intel, country, false);
+        void this.portrait(m, 'aircraft', String(d.icao24));
         this.companies(m, intel);
         if (intel?.path.length) this.onPath(intel.path);
         break;
       }
-      case 'vessel': this.vessel(m, d); break;
+      case 'vessel': this.vessel(m, d); void this.portrait(m, 'ship', String(n(d.imo) ?? 0), s(d.type) ?? ''); break;
       case 'fire': {
         this.fire(m, d, null);
         const country = await countryAt(m.lat, m.lng);
@@ -140,7 +143,7 @@ export class TargetFile {
       }
       case 'chokepoint': this.route(m, d); void this.satellite(m); break;
       case 'navy': this.navy(d); break;
-      case 'satellite': this.orbiting(m, d); break;
+      case 'satellite': this.orbiting(m, d); void this.portrait(m, 'satellite', String(d.NORAD_CAT_ID), String(d.OBJECT_NAME)); break;
       case 'camera': this.camera(m, d); break;
       case 'cyber':
         this.show('Botnet server', String(d.ip ?? 'Unknown address'), 'A computer reported for controlling hacked machines. The position is where the address is registered, so it’s approximate.', [['Malware', s(d.malware) ?? s(d.type)], ['Country', s(d.country)], ['First seen', d.first_seen ? when(d.first_seen) : null]], null, 'abuse.ch Feodo Tracker');
@@ -386,6 +389,17 @@ export class TargetFile {
     const maker = Object.entries(known.makers).find(([k]) => made.includes(k))?.[1];
     if (airline) this.insert(this.share(airline[0], airline[1]));
     if (maker) this.insert(this.share(`${maker[0]}, the maker`, maker[1]));
+  }
+
+  /** A photo of this exact aircraft, ship or satellite, or a typical one that says so. Always with its photographer. */
+  private async portrait(m: MapMarker, kind: 'aircraft' | 'ship' | 'satellite', ident: string, extra = ''): Promise<void> {
+    const p = await fetch(`/api/intel/photo/${kind}/${ident}?extra=${encodeURIComponent(extra)}`).then(async (r) => (r.ok ? ((await r.json()) as { photo: Portrait | null }).photo : null)).catch(() => null);
+    if (!p || this.open_ !== m.id || this.el.querySelector('.portrait')) return;
+    const img = h('img', { src: sanitizeURL(p.src), alt: p.exact ? `Photo of ${m.label ?? 'this one'}` : p.shows, referrerpolicy: 'no-referrer' }) as HTMLImageElement;
+    const figure = h('figure', { class: `portrait${p.exact ? '' : ' typical'}` }, h('a', { href: sanitizeURL(p.link), target: '_blank', rel: 'noopener noreferrer', title: 'See the original' }, img),
+      h('figcaption', null, p.exact ? p.shows : `Not this one. ${p.shows}`, h('small', null, `${p.by}${p.licence ? `, ${p.licence}` : ''}, ${p.site}`)));
+    img.addEventListener('error', () => figure.remove());
+    this.el.querySelector('h2')?.after(figure);
   }
 
   /** The latest clear satellite photo of this place, with one from a year earlier to compare. */

@@ -1,7 +1,7 @@
 // ============================================================================
 // Atlas Intel — Ground view: from about 380 km up to street level
 // Real terrain, satellite and aerial photos, and OpenStreetMap buildings at
-// their recorded heights. "Hologram" draws the same measured shapes as light.
+// their heights. "Hologram" draws the same measured shapes as light.
 // ============================================================================
 
 import maplibregl, { type GeoJSONSource, type Map as GLMap, type StyleSpecification } from 'maplibre-gl';
@@ -9,7 +9,11 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import * as THREE from 'three';
 import type { MapMarker } from '@/types/index';
 import { sunAt, travel } from '@/globe/geo';
-import { HALF, look, type Dots } from '@/globe/ObjectLayer';
+import { look, type Dots } from '@/globe/ObjectLayer';
+import { heightPicture } from './heights';
+import { City, NEAR } from './City';
+import { Traffic, type Road } from './Traffic';
+import { craftColor, craftOf, iconOf, picture } from '@/globe/symbols';
 
 export type GroundMode = 'photo' | 'hologram';
 export interface GroundTarget { lat: number; lng: number; zoom: number; pitch?: number; bearing?: number }
@@ -23,6 +27,7 @@ const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const metresPerPixel = (lat: number, zoom: number) => (78271.517 * Math.cos((lat * Math.PI) / 180)) / 2 ** zoom;
 
 /** City lights as NASA measured them, turned into light over the photo: the darker the pixel, the clearer it is. */
+maplibregl.addProtocol('heights', async (request) => { const [z, x, y] = request.url.slice(10).split('/').map(Number); return { data: await heightPicture(z, x, y) }; });
 maplibregl.addProtocol('lights', async (request, abort) => {
   const image = await createImageBitmap(await (await fetch(request.url.replace('lights://', `${window.location.protocol}//`), { signal: abort.signal })).blob());
   const c = new OffscreenCanvas(image.width, image.height), g = c.getContext('2d')!;
@@ -51,7 +56,7 @@ async function groundHeight(lat: number, lng: number): Promise<number> {
 }
 
 function style(): StyleSpecification {
-  const here = window.location.origin, height = { type: 'raster-dem' as const, tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium' as const, tileSize: 256, maxzoom: 14 };
+  const here = window.location.origin, height = { type: 'raster-dem' as const, tiles: ['heights://{z}/{x}/{y}'], encoding: 'terrarium' as const, tileSize: 256, maxzoom: 14 };
   return {
     version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', projection: { type: 'globe' }, terrain: { source: 'height', exaggeration: 1 },
     sources: {
@@ -59,7 +64,7 @@ function style(): StyleSpecification {
       aerial: { type: 'raster', tiles: [`${here}/api/tiles/aerial/{z}/{x}/{y}`], tileSize: 256, minzoom: 13, maxzoom: 20 },
       lights: { type: 'raster', tiles: [`lights://${window.location.host}/api/tiles/lights/{z}/{x}/{y}`], tileSize: 256, maxzoom: 8 },
       height, shade: height, osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
-      objects: { type: 'geojson', data: EMPTY }, rings: { type: 'geojson', data: EMPTY },
+      objects: { type: 'geojson', data: EMPTY }, rings: { type: 'geojson', data: EMPTY }, traffic: { type: 'geojson', data: EMPTY },
     },
     layers: [
       { id: 'space', type: 'background', paint: { 'background-color': '#04080d' } },
@@ -68,12 +73,15 @@ function style(): StyleSpecification {
       { id: 'shade', type: 'hillshade', source: 'shade', layout: { visibility: 'none' }, paint: { 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#2a86a6', 'hillshade-accent-color': '#0b3445', 'hillshade-exaggeration': 0.85 } },
       { id: 'water', type: 'fill', source: 'osm', 'source-layer': 'water', layout: { visibility: 'none' }, paint: { 'fill-color': '#04202e', 'fill-outline-color': '#2d8fb5' } },
       { id: 'roads', type: 'line', source: 'osm', 'source-layer': 'transportation', layout: { visibility: 'none', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#9be7ff', '#2f8fb3'], 'line-opacity': 0.75, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 8, 0.4, 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 2.4, 0.8], 18, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 9, 3.5]] } },
+      { id: 'busy-edge', type: 'line', source: 'traffic', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#04080d', 'line-opacity': 0.7, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 3, 18, 13] } },
+      { id: 'busy', type: 'line', source: 'traffic', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'order'] }, paint: { 'line-color': ['get', 'color'], 'line-opacity': 0.9, 'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 12, 1.6, 18, 8] } },
+      { id: 'busy-points', type: 'circle', source: 'traffic', filter: ['==', ['geometry-type'], 'Point'], layout: { 'circle-sort-key': ['get', 'order'] }, paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.4, 15, 5, 18, 10], 'circle-stroke-color': '#04080d', 'circle-stroke-width': 1.5, 'circle-pitch-alignment': 'map' } },
       { id: 'lights', type: 'raster', source: 'lights', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0 } },
       { id: 'streets', type: 'symbol', source: 'osm', 'source-layer': 'transportation_name', minzoom: 14.5, layout: { 'symbol-placement': 'line', 'text-field': ['coalesce', ['get', 'name:latin'], ['get', 'name']], 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': '#e6f1f6', 'text-halo-color': 'rgba(4,8,13,0.85)', 'text-halo-width': 1.3 } },
       { id: 'buildings', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building', minzoom: 13, filter: ['!=', ['get', 'hide_3d'], true], paint: { 'fill-extrusion-color': '#c3c8cc', 'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, ['coalesce', ['get', 'render_height'], 6]], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.92 } },
       { id: 'rings', type: 'line', source: 'rings', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#5fd4ff', 'line-width': 1.4, 'line-opacity': 0.7, 'line-dasharray': [3, 3] } },
-      { id: 'dots', type: 'circle', source: 'objects', filter: ['!', ['has', 'icon']], paint: { 'circle-color': ['get', 'color'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, ['*', 2.6, ['get', 'size']], 15, ['*', 7, ['get', 'size']]], 'circle-stroke-color': '#04080d', 'circle-stroke-width': 1.5 } },
-      { id: 'shapes', type: 'symbol', source: 'objects', filter: ['has', 'icon'], layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.22, 15, 0.7], 'icon-rotate': ['get', 'heading'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true }, paint: { 'icon-color': ['get', 'color'], 'icon-halo-color': '#04080d', 'icon-halo-width': 1 } },
+      { id: 'dots', type: 'symbol', source: 'objects', filter: ['!', ['has', 'craft']], layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, ['*', 0.2, ['get', 'size']], 11, ['*', 0.34, ['get', 'size']], 16, ['*', 0.5, ['get', 'size']]], 'icon-allow-overlap': true, 'icon-pitch-alignment': 'viewport' } },
+      { id: 'shapes', type: 'symbol', source: 'objects', filter: ['has', 'craft'], layout: { 'icon-image': ['get', 'icon'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 6, 0.3, 11, 0.5, 16, 1], 'icon-rotate': ['get', 'heading'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true } },
       { id: 'places', type: 'symbol', source: 'osm', 'source-layer': 'place', layout: { 'text-field': ['coalesce', ['get', 'name_en'], ['get', 'name:latin'], ['get', 'name']], 'text-font': ['Noto Sans Bold'], 'text-size': ['match', ['get', 'class'], 'city', 15, 'town', 13, 11.5], 'text-max-width': 8 }, paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(4,8,13,0.85)', 'text-halo-width': 1.5 } },
       { id: 'names', type: 'symbol', source: 'objects', minzoom: 11.5, layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-max-width': 14 }, paint: { 'text-color': ['get', 'color'], 'text-halo-color': 'rgba(4,8,13,0.9)', 'text-halo-width': 1.4 } },
       { id: 'ring-names', type: 'symbol', source: 'rings', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'text'], 'text-font': ['Noto Sans Regular'], 'text-size': 11.5, 'text-allow-overlap': true }, paint: { 'text-color': '#9be7ff', 'text-halo-color': 'rgba(4,8,13,0.9)', 'text-halo-width': 1.5 } },
@@ -81,7 +89,11 @@ function style(): StyleSpecification {
   };
 }
 
+const BUSY: Record<Road['state'], [string, number]> = { clear: ['#3ddc84', 0], slow: ['#ffc043', 1], jam: ['#ff4d3d', 2], closed: ['#ff4fd8', 3] };
+
 export class GroundView {
+  readonly city = new City();
+  readonly traffic = new Traffic(() => this.drawTraffic());
   readonly el = document.createElement('div');
   active = false;
   mode: GroundMode = 'photo';
@@ -116,24 +128,22 @@ export class GroundView {
   }
 
   private setUp(map: GLMap): void {
-    for (const kind of ['flight', 'vessel'] as const) {
-      const c = document.createElement('canvas');
-      c.width = c.height = 64;
-      const g = c.getContext('2d')!;
-      [...HALF[kind], ...[...HALF[kind]].reverse().map(([x, y]) => [-x, y])].forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](32 + x * 58, 32 - y * 58));
-      g.fill();
-      map.addImage(kind, g.getImageData(0, 0, 64, 64), { sdf: true });
-    }
+    // Each icon is drawn the first time it's needed, in the colour asked for
+    map.on('styleimagemissing', (e) => { const [name, color] = e.id.split('|'); if (color && !map.hasImage(e.id)) map.addImage(e.id, picture(name, color), { pixelRatio: 2 }); });
+    map.addLayer(this.city, 'rings');
+    this.city.onChange = () => { this.dress(); this.on.moved(); };
+    window.setInterval(() => this.watchTraffic(), 5000);
     const stop = () => { this.circling = false; };
     map.on('mousedown', stop);
     map.on('wheel', stop);
     map.on('touchstart', stop);
     map.on('zoom', () => { if (this.active && !this.flying && map.getZoom() < this.leaveAt) this.leave(); });
     map.on('pitch', () => this.dressBuildings());
-    map.on('moveend', () => { if (this.active && !this.circling) { this.push(); this.dress(); this.on.moved(); } });
+    map.on('moveend', () => { if (!this.active || this.circling) return; this.push(); this.dress(); if (!this.flying) { void this.city.settle(this.mode === 'photo'); this.watchTraffic(); } this.on.moved(); });
     const at = (p: maplibregl.Point) => map.queryRenderedFeatures([[p.x - 6, p.y - 6], [p.x + 6, p.y + 6]], { layers: ['dots', 'shapes'] })[0]?.properties?.id as string | undefined;
     map.on('click', (e) => { const m = this.shown.get(at(e.point) ?? ''); if (m) this.on.pick(m); });
-    map.on('mousemove', (e) => { const m = this.shown.get(at(e.point) ?? ''); map.getCanvas().style.cursor = m ? 'pointer' : ''; this.on.hover(m?.label ?? null, e.point.x, e.point.y); });
+    map.on('mousemove', (e) => { const m = this.shown.get(at(e.point) ?? ''); map.getCanvas().style.cursor = m ? 'pointer' : ''; this.on.hover(m?.label ?? this.onStreet(e.point), e.point.x, e.point.y); });
+    map.on('click', (e) => { const text = this.shown.get(at(e.point) ?? '') ? null : this.onStreet(e.point); if (text) this.on.hover(text, e.point.x, e.point.y); });
     this.dress();
   }
 
@@ -150,6 +160,34 @@ export class GroundView {
     this.tick();
   }
 
+  /** The bus, train or road at a point on screen, in words. */
+  private onStreet(p: maplibregl.Point): string | null {
+    const v = this.city.pick(p.x, p.y);
+    if (v) return v.describe();
+    const road = this.map!.queryRenderedFeatures([[p.x - 4, p.y - 4], [p.x + 4, p.y + 4]], { layers: ['busy-points', 'busy'] })[0]?.properties;
+    return road ? [road.name, road.says].filter(Boolean).join(': ') : null;
+  }
+
+  setTraffic(on: boolean): void { this.traffic.on = on; if (on) this.watchTraffic(); else this.traffic.clear(); }
+
+  private watchTraffic(): void {
+    if (!this.active || !this.map || this.flying) return;
+    if (this.map.getZoom() < 13.4) { if (this.traffic.around) this.traffic.clear(); return; }
+    const c = this.map.getCenter();
+    void this.traffic.look(c.lat, c.lng);
+  }
+
+  private drawTraffic(): void {
+    this.city.setVehicles(this.traffic.vehicles);
+    const roads = this.traffic.around?.roads?.roads ?? [];
+    (this.map?.getSource('traffic') as GeoJSONSource | undefined)?.setData({ type: 'FeatureCollection', features: roads.map((r) => {
+      const [color, order] = BUSY[r.state], deep = Array.isArray((r.line as unknown[] | undefined)?.[0]) && Array.isArray((r.line as unknown[][])[0][0]);
+      return { type: 'Feature' as const, properties: { color, order, name: r.name, says: r.says }, geometry: r.point ? { type: 'Point' as const, coordinates: r.point } : deep ? { type: 'MultiLineString' as const, coordinates: r.line as [number, number][][] } : { type: 'LineString' as const, coordinates: r.line as [number, number][] } };
+    }) });
+    this.map?.triggerRepaint();
+    this.on.moved();
+  }
+
   private leave(): void {
     if (!this.active || !this.map) return;
     const c = this.map.getCenter();
@@ -160,6 +198,8 @@ export class GroundView {
   hide(): void {
     this.active = this.circling = false;
     this.focus(null);
+    void this.city.settle(false);
+    this.traffic.clear();
     cancelAnimationFrame(this.frame);
     this.el.classList.remove('open');
     this.map?.setPadding({ left: 0, right: 0, top: 0, bottom: 0 });
@@ -186,6 +226,8 @@ export class GroundView {
     for (let i = 0; i < 50 && Math.abs((map.queryTerrainElevation([to.lng, to.lat]) ?? -1e4) - height) > Math.max(60, height * 0.06); i++) await new Promise((r) => setTimeout(r, 120));
     map.transformCameraUpdate = null;
     map.setCenterClampedToGround(true);
+    void this.city.settle(this.mode === 'photo');
+    this.watchTraffic();
     map.triggerRepaint();
   }
 
@@ -228,12 +270,12 @@ export class GroundView {
     const near = this.markers.filter((m) => m.lat > b.getSouth() - dy && m.lat < b.getNorth() + dy && m.lng > b.getWest() - dx && m.lng < b.getEast() + dx).slice(0, 4000);
     this.shown = new Map(near.map((m) => [m.id, m]));
     source.setData({ type: 'FeatureCollection', features: near.map((m) => {
-      const d = m.data ?? {}, shape = m.kind === 'flight' || m.kind === 'vessel', [size, color] = shape ? [1, m.kind === 'flight' ? (d.military || d.category === 'military' ? '#ff6b5e' : '#ffe08a') : '#7fe3ff'] : look(m.kind as Dots, d);
-      return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [m.lng, m.lat] }, properties: { id: m.id, label: m.label ?? '', size: Math.min(size, 2.4), color: color === '#ffffff' && m.kind === 'fire' ? '#ff7a3d' : color, ...(shape ? { icon: m.kind, heading: num(d.heading) } : {}) } };
+      const d = m.data ?? {}, craft = m.kind === 'flight' || m.kind === 'vessel' ? m.kind : null, [size, raw] = craft ? [1, craftColor(craft, d)] : look(m.kind as Dots, d), color = raw === '#ffffff' && (m.kind === 'fire' || m.kind === 'earthquake') ? '#ff7a3d' : raw;
+      return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates: [m.lng, m.lat] }, properties: { id: m.id, label: m.label ?? '', size: Math.min(Math.max(size, 0.85), 1.7), color, icon: `${craft ? craftOf(craft, d) : iconOf(m.kind, d)}|${color}`, ...(craft ? { craft, heading: num(d.heading) } : {}) } };
     }) });
   }
 
-  setMode(mode: GroundMode): void { this.mode = mode; this.dress(); }
+  setMode(mode: GroundMode): void { this.mode = mode; void this.city.settle(mode === 'photo'); this.dress(); }
   setAsNow(on: boolean): void { this.asNow = on; this.dress(); }
   setCoarse(on: boolean): void { if (on !== this.coarse) { this.coarse = on; this.dress(); } }
 
@@ -251,7 +293,7 @@ export class GroundView {
     }
     map.setPaintProperty('lights', 'raster-opacity', holo ? 0 : ['interpolate', ['linear'], ['zoom'], 9, 0.95 * (1 - day), 13, 0.4 * (1 - day)]);
     // Where the only photo is 10 metres a pixel, water and roads from the map keep the ground sharp
-    const sharpen = !holo && this.coarse && close;
+    const sharpen = !holo && this.coarse && close && !this.city.replacesGround;
     map.setLayoutProperty('shade', 'visibility', holo ? 'visible' : 'none');
     for (const id of ['water', 'roads']) map.setLayoutProperty(id, 'visibility', holo || sharpen ? 'visible' : 'none');
     map.setPaintProperty('water', 'fill-color', holo ? '#04202e' : mix('#0a1620', '#3a5a66', day));
@@ -260,6 +302,7 @@ export class GroundView {
     map.setLight(holo ? { anchor: 'map', color: '#ffffff', intensity: 0.35, position: [1.2, 210, 40] } : { anchor: 'map', color: mix(mix('#b9c4d6', '#ffffff', day), '#ffb37a', low * 0.6), intensity: 0.22 + 0.3 * day, position: [1.5, sun.bearing, Math.min(Math.max(90 - sun.height, 10), 82)] });
     map.setSky(holo ? { 'sky-color': '#02060b', 'horizon-color': '#0a2a3a', 'fog-color': '#04121a', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.85, 'atmosphere-blend': 0 }
       : { 'sky-color': mix('#02040a', '#4f8fd0', day), 'horizon-color': mix(mix('#0a1424', '#c9ddec', day), '#ff9a5c', low * 0.65), 'fog-color': mix(mix('#060c16', '#bdd2e2', day), '#d98a5e', low * 0.4), 'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.9, 'atmosphere-blend': 0 });
+    this.city.light(day, sun.bearing, sun.height, mix('#ffffff', '#ffb37a', low * 0.7));
     this.dressBuildings(day);
   }
 
@@ -269,7 +312,7 @@ export class GroundView {
     if (!map?.getLayer('buildings')) return;
     this.night = day;
     const holo = this.mode === 'hologram', stand = THREE.MathUtils.smoothstep(map.getPitch(), 12, 38); // from straight above, the photo shows roofs better
-    map.setPaintProperty('buildings', 'fill-extrusion-opacity', holo ? 0.5 : 0.94 * stand);
+    map.setPaintProperty('buildings', 'fill-extrusion-opacity', holo ? 0.5 : this.city.replacesBuildings ? 0 : map.getZoom() > NEAR ? 0.94 : 0.94 * stand);
     map.setPaintProperty('buildings', 'fill-extrusion-color', holo ? '#2fb6e6' : ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, mix('#4a4a4c', '#bdb6ac', day), 60, mix('#5a5c60', '#c9ccd0', day), 200, mix('#6d7278', '#d9e0e6', day)]);
   }
 

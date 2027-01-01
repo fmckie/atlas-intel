@@ -50,11 +50,12 @@ export class ConflictsPanel {
   }
 
   private row(f: Followed): HTMLElement {
-    const w = waiting(f), bet = f.view.odds?.groups[0], b = bet?.bets.find((x) => !x.settled) ?? bet?.bets[0], odds = b?.history[b.history.length - 1]?.[1], open = f.view.disputes.filter((d) => !d.to).length, c = f.c;
+    // Show the bet the sentence is about, or if that one has been settled, the newer one on the same question
+    const w = waiting(f), groups = f.view.odds?.groups ?? [], bet = groups.find((g) => g.bets.some((x) => x.id === w.id)) ?? groups[0], b = bet?.bets.find((x) => !x.settled) ?? bet?.bets[0], newer = b && bet.bets.some((x) => x.settled && x.by === b.by), odds = b?.history[b.history.length - 1]?.[1], open = f.view.disputes.filter((d) => !d.to).length, c = f.c;
     const facts = c ? [`${c.outlets} of ${c.of} outlets`, ...(c.forecast && c.forecast.deaths >= 10 ? [`about ${c.forecast.deaths.toLocaleString('en-GB')} deaths a month forecast`] : [])] : ['Atlas’s most detailed page'];
     return h('li', null, h('button', { class: 'conflict', onClick: () => send('atlas:open-situation', f.id) },
       h('span', { class: 'what' }, h('b', null, f.name), f.fresh ? h('i', { class: 'tag' }, 'New') : null, open ? h('i', { class: 'tag amber' }, open === 1 ? 'Bet disputed' : `${open} bets disputed`) : null, h('span', null, w.top), h('small', null, `${facts.join(', ')}${w.count && !w.first ? `. ${w.count} ${w.count === 1 ? 'change' : 'changes'} since you last looked` : ''}`)),
-      b && odds !== undefined ? h('span', { class: 'bet' }, spark(b.history, 'k-one'), h('b', null, `${Math.round(odds)}%`), h('small', null, b.by ? `${b.label} to ${b.by}` : b.question)) : h('span', { class: 'bet none' }, h('small', null, 'No bets on this'))));
+      b && odds !== undefined ? h('span', { class: 'bet' }, spark(b.history, 'k-one'), h('b', null, `${Math.round(odds)}%`), h('small', null, b.by ? `${newer ? 'A newer bet: ' : ''}${b.label} to ${b.by}` : b.question)) : h('span', { class: 'bet none' }, h('small', null, 'No bets on this'))));
   }
 
   private render(): void {

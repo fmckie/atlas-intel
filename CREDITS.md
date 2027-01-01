@@ -42,7 +42,14 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | Airspace and airport delays | US Aviation Weather Center, FAA | US public data |
 | Rocket launches | [The Space Devs](https://thespacedevs.com) | Free public service |
 | Elections and listed events | Wikipedia | CC BY-SA 4.0 |
-| London roads | Powered by TfL Open Data | Open licence |
+| London roads and live buses | Powered by TfL Open Data | Open licence |
+| Public transport | [Transitous](https://transitous.org/sources/) and the operators it lists | Non-commercial, for open source projects |
+| City roads | Ayuntamiento de Madrid, Rennes Métropole, Bordeaux Métropole, Hong Kong Transport Department, Fintraffic (CC BY 4.0) | Open data, credited on screen |
+| Photos of aircraft, ships and satellites | [Wikimedia Commons](https://commons.wikimedia.org), each with its photographer and licence shown | Varies by photo, linked and not stored |
+| 3D model of Helsinki | City of Helsinki, 2024 | CC BY 4.0 |
+| 3D models of Japan | [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism | CC BY 4.0 |
+| 3D buildings in Switzerland | swissBUILDINGS3D, swisstopo | Open data, credited on screen |
+| Ground heights in Japan | Geospatial Information Authority of Japan | Credited on screen |
 | Ransomware claims | [ransomware.live](https://www.ransomware.live) | Counts only |
 | S&P 500 weights | State Street SPDR S&P 500 ETF Trust daily holdings | Fetched on your own computer, not republished here |
 | Company accounts, prices and headlines | Yahoo Finance | Personal use, never stored in this repository |
@@ -65,5 +72,7 @@ Because of this, Atlas Intel is also released under AGPL-3.0-only. See [LICENSE]
 | US gas in storage | US Energy Information Administration | US public data |
 | Live news channels | Each broadcaster, through YouTube's own player | Shown, not stored |
 | Blocked websites | [OONI](https://ooni.org) | Open data |
+
+3D city models are drawn with [3DTilesRendererJS](https://github.com/NASA-AMMOS/3DTilesRendererJS) (Apache-2.0), and unpacked with Google's [Draco](https://github.com/google/draco) decoder (Apache-2.0), a copy of which is in `public/draco`.
 
 The list of military aircraft address blocks comes from [readsb](https://github.com/wiedehopf/readsb) (GPL-3.0). The aircraft and ship models are generic drawings made for this project, not the exact type or vessel.

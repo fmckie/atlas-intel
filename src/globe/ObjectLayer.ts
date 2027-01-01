@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { MapMarker } from '@/types/index';
 import { headingVector, toVector } from './geo';
+import { craftColor, craftOf, CRAFT_NAMES, GRID, ICON_NAMES, iconOf, sheet } from './symbols';
 
 type Shaped = 'flight' | 'vessel';
 export type Dots = 'navy' | 'chokepoint' | 'camera' | 'cyber' | 'fire' | 'earthquake' | 'port' | 'site' | 'conflict' | 'gps-jam' | 'power' | 'displaced' | 'volcano' | 'launch' | 'airspace';
@@ -14,40 +15,37 @@ export type DrawnKind = Shaped | Dots;
 export const DRAWN_KINDS: readonly string[] = ['flight', 'vessel', 'fire', 'earthquake', 'conflict', 'port', 'site', 'gps-jam', 'power', 'displaced', 'volcano', 'launch', 'airspace', 'navy', 'chokepoint', 'camera', 'cyber'];
 const perKind = <T>(make: () => T) => Object.fromEntries(DRAWN_KINDS.map((k) => [k, make()])) as Record<DrawnKind, T>;
 
-export const HALF: Record<Shaped, [number, number][]> = {
-  flight: [[0, .5], [.03, .46], [.045, .38], [.045, .15], [.47, -.11], [.47, -.17], [.045, -.05], [.036, -.31], [.18, -.42], [.18, -.47], [.02, -.44], [0, -.5]],
-  vessel: [[0, .5], [.06, .38], [.105, .22], [.11, 0], [.11, -.42], [.085, -.5], [0, -.5]],
-};
-
 const SHAPE_VERTEX = /* glsl */ `
-  attribute vec3 iPos; attribute vec3 iFwd; attribute vec3 iColor; attribute float iSize;
+  attribute vec3 iPos; attribute vec3 iFwd; attribute vec3 iColor; attribute float iSize; attribute vec2 iCell;
   uniform float px; uniform float perPixel; uniform float grow; uniform float ground;
-  varying vec3 vC; varying float vA; varying vec2 vL;
+  varying vec3 vC; varying float vA; varying vec2 vUv_; varying float vPx;
   void main() {
     vec3 up = normalize(iPos); vec3 right = cross(iFwd, up);
     vec3 at = mix(iPos, up * 100.02, ground);
     float dist = distance(cameraPosition, iPos);
-    float k = iSize * px * perPixel * dist * grow;
+    vPx = iSize * px; float k = vPx * perPixel * dist * grow;
     vec3 w = at + (right * position.x + iFwd * position.y) * k;
-    vC = iColor; vL = position.xy;
+    vC = iColor; vUv_ = (iCell + vec2(position.x + 0.5, 0.5 - position.y)) / ${GRID}.0;
     vA = smoothstep(0.02, 0.22, dot(up, normalize(cameraPosition - iPos)));
     gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
   }`;
 const SHAPE_FRAGMENT = /* glsl */ `
-  uniform float shadow; varying vec3 vC; varying float vA; varying vec2 vL;
+  uniform float shadow; uniform sampler2D art; varying vec3 vC; varying float vA; varying vec2 vUv_; varying float vPx;
   void main() {
-    float body = 1.0 - smoothstep(0.0, 0.05, abs(vL.x));
-    vec3 c = vC * (0.82 + 0.28 * body);
-    gl_FragColor = mix(vec4(c, vA), vec4(0.0, 0.0, 0.0, vA * 0.45), shadow);
+    vec4 t = texture2D(art, vUv_);
+    float solid = mix(smoothstep(0.1, 0.42, t.a), t.a, smoothstep(9.0, 22.0, vPx)); // thicken thin wings when tiny
+    if (solid < 0.02) discard;
+    vec3 c = vC * mix(1.0, 0.3 + 0.85 * t.r / max(t.a, 0.02), smoothstep(7.0, 18.0, vPx));
+    gl_FragColor = mix(vec4(c, solid * vA), vec4(0.0, 0.0, 0.0, solid * vA * 0.42), shadow);
   }`;
 
 const DOT_VERTEX = /* glsl */ `
-  attribute float iSize; attribute float iPhase; attribute vec3 iColor; uniform float px; uniform float dpr;
-  varying float vA; varying float vP; varying vec3 vC;
+  attribute float iSize; attribute float iPhase; attribute vec3 iColor; attribute vec2 iCell; uniform float px; uniform float dpr;
+  varying float vA; varying float vP; varying vec3 vC; varying vec2 vCell; varying float vPx;
   void main() {
     vec3 up = normalize(position);
-    vA = smoothstep(0.02, 0.25, dot(up, normalize(cameraPosition - position))); vP = iPhase; vC = iColor;
-    gl_PointSize = iSize * px * dpr;
+    vA = smoothstep(0.02, 0.25, dot(up, normalize(cameraPosition - position))); vP = iPhase; vC = iColor; vCell = iCell;
+    vPx = iSize * px; gl_PointSize = vPx * dpr;
     gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
   }`;
 const FIRE_FRAGMENT = /* glsl */ `
@@ -67,17 +65,27 @@ const QUAKE_FRAGMENT = /* glsl */ `
     gl_FragColor = vec4(mix(vec3(1.0, 0.45, 0.2), vec3(1.0, 0.85, 0.7), dot_), max(ring, dot_) * vA);
   }`;
 
-// Flat symbols: 0 circle, 1 diamond, 2 square, 3 soft patch, 4 ring
+// From far away a symbol is a plain coloured dot. Closer in, it opens up into an icon on a dark badge. The soft patch is GPS interference
 const SYMBOL_FRAGMENT = /* glsl */ `
-  uniform float shape; varying float vA; varying vec3 vC;
+  uniform sampler2D art; uniform float soft; varying float vA; varying vec3 vC; varying vec2 vCell; varying float vPx;
   void main() {
-    vec2 p = (gl_PointCoord - 0.5) * 2.0;
-    if (shape > 3.5) { float o = length(p); float band = smoothstep(0.62, 0.7, o) * (1.0 - smoothstep(0.86, 0.96, o)) + (1.0 - smoothstep(0.2, 0.28, o)); gl_FragColor = vec4(vC, band * vA); return; }
-    float r = shape < 0.5 || shape > 2.5 ? length(p) : shape < 1.5 ? abs(p.x) + abs(p.y) : max(abs(p.x), abs(p.y)) * 1.15;
-    if (r > 1.0) discard;
-    if (shape > 2.5) { gl_FragColor = vec4(vC, 0.42 * (1.0 - r * r) * vA); return; }
-    gl_FragColor = vec4(mix(vC, vec3(0.02, 0.03, 0.05), smoothstep(0.62, 0.8, r)), vA);
+    float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
+    if (soft > 0.5) { gl_FragColor = vec4(vC, 0.42 * (1.0 - r * r) * vA); return; }
+    float open = smoothstep(9.0, 14.0, vPx), edge = 2.0 / max(vPx, 2.0);
+    float ink = texture2D(art, (vCell + 0.5 + (gl_PointCoord - 0.5) * 1.42) / ${GRID}.0).a * step(r, 0.84);
+    float rim = smoothstep(0.86 - edge, 0.86, r);
+    vec4 badge = vec4(mix(vec3(0.016, 0.035, 0.06), vC, max(ink, rim)), mix(0.86, 1.0, max(ink, rim)));
+    vec4 dot_ = vec4(mix(vC, vec3(0.02, 0.03, 0.05), smoothstep(0.62, 0.82, r)), 1.0);
+    vec4 c = mix(dot_, badge, open);
+    gl_FragColor = vec4(c.rgb, c.a * vA * (1.0 - smoothstep(1.0 - edge, 1.0, r)));
   }`;
+
+/** One sheet of drawings, shared by every layer that needs it. */
+const sheets: Partial<Record<'icons' | 'craft', THREE.Texture>> = {};
+export function art(of: 'icons' | 'craft'): THREE.Texture {
+  return (sheets[of] ??= Object.assign(new THREE.CanvasTexture(sheet(of)), { flipY: false, anisotropy: 4, premultiplyAlpha: true, minFilter: THREE.LinearMipmapLinearFilter }));
+}
+export const cell = (of: 'icons' | 'craft', name: string): [number, number] => { const i = Math.max((of === 'icons' ? ICON_NAMES : CRAFT_NAMES).indexOf(name), 0); return [i % GRID, Math.floor(i / GRID)]; };
 
 const FUEL_COLORS: Record<string, string> = { Nuclear: '#c4ff4d', Coal: '#9a8f86', Gas: '#ffb35c', Oil: '#e0764a', Hydro: '#4db8ff', Solar: '#ffe45c', Wind: '#8ff0d2' };
 const SITE_COLORS: Record<string, string> = { Refinery: '#ff9a3d', Mine: '#c79bff', 'Power station': '#ffe45c', Factory: '#7de0b0' };
@@ -150,32 +158,31 @@ export class ObjectLayer {
   }
 
   private buildShapes(kind: Shaped): THREE.Mesh[] {
-    const half = HALF[kind];
-    const shape = new THREE.Shape([...half, ...half.slice(1, -1).reverse().map(([x, y]) => [-x, y])].map(([x, y]) => new THREE.Vector2(x, y)));
     const list = this.items[kind];
-    const pos = new Float32Array(list.length * 3), fwd = pos.slice(), col = pos.slice(), size = new Float32Array(list.length);
+    const pos = new Float32Array(list.length * 3), fwd = pos.slice(), col = pos.slice(), size = new Float32Array(list.length), cells = new Float32Array(list.length * 2);
     const color = new THREE.Color();
     list.forEach((m, i) => {
+      const d = m.data ?? {}, craft = craftOf(kind, d);
       this.spots[kind][i].toArray(pos, i * 3);
-      headingVector(m.lat, m.lng, num(m.data?.heading)).toArray(fwd, i * 3);
-      if (kind === 'flight') color.set(m.data?.category === 'military' || m.data?.military ? '#ff6b5e' : '#ffe08a');
-      else color.set(m.data?.type === 'Tanker' ? '#ff9f6b' : m.data?.type === 'Passenger ship' ? '#ffffff' : '#7fe3ff');
-      color.toArray(col, i * 3);
-      size[i] = m.id === this.selected ? 0 : kind === 'flight' ? (m.data?.on_ground ? 0.6 : 1) : 0.7 + Math.min(num(m.data?.length), 300) / 400;
+      headingVector(m.lat, m.lng, num(d.heading)).toArray(fwd, i * 3);
+      color.set(craftColor(kind, d)).toArray(col, i * 3);
+      cells.set(cell('craft', craft), i * 2);
+      size[i] = m.id === this.selected ? 0 : kind === 'flight' ? (d.on_ground ? 0.65 : craft === 'heavy' ? 1.25 : craft === 'airliner' ? 1.05 : 0.85) : 0.85 + Math.min(num(d.length), 300) / 320;
     });
     return [1, 0].map((shadow) => {
       const g = new THREE.InstancedBufferGeometry();
-      const flat = new THREE.ShapeGeometry(shape);
+      const flat = new THREE.PlaneGeometry(1, 1);
       g.index = flat.index;
       g.setAttribute('position', flat.getAttribute('position'));
       g.setAttribute('iPos', new THREE.InstancedBufferAttribute(pos, 3));
       g.setAttribute('iFwd', new THREE.InstancedBufferAttribute(fwd, 3));
       g.setAttribute('iColor', new THREE.InstancedBufferAttribute(col, 3));
       g.setAttribute('iSize', new THREE.InstancedBufferAttribute(size, 1));
+      g.setAttribute('iCell', new THREE.InstancedBufferAttribute(cells, 2));
       g.instanceCount = list.length;
       const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
         vertexShader: SHAPE_VERTEX, fragmentShader: SHAPE_FRAGMENT, transparent: true, depthWrite: false, side: THREE.DoubleSide,
-        uniforms: { px: { value: 8 }, perPixel: { value: 0.001 }, grow: { value: shadow ? 1.12 : 1 }, ground: { value: shadow }, shadow: { value: shadow } },
+        uniforms: { px: { value: 8 }, perPixel: { value: 0.001 }, grow: { value: shadow ? 1.08 : 1 }, ground: { value: shadow }, shadow: { value: shadow }, art: { value: art('craft') } },
       }));
       mesh.frustumCulled = false;
       mesh.renderOrder = shadow ? 4 : 6;
@@ -189,11 +196,12 @@ export class ObjectLayer {
     const looks = list.map((m) => look(kind, m.data ?? {})), glow = kind === 'fire' || kind === 'earthquake';
     g.setAttribute('iSize', new THREE.Float32BufferAttribute(looks.map(([size]) => size), 1));
     g.setAttribute('iColor', new THREE.Float32BufferAttribute(looks.flatMap(([, color]) => new THREE.Color(color).toArray()), 3));
+    g.setAttribute('iCell', new THREE.Float32BufferAttribute(list.flatMap((m) => cell('icons', iconOf(kind, m.data ?? {}))), 2));
     g.setAttribute('iPhase', new THREE.Float32BufferAttribute(list.map((_, i) => (i * 0.618) % 1), 1));
     const points = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: DOT_VERTEX, fragmentShader: kind === 'fire' ? FIRE_FRAGMENT : kind === 'earthquake' ? QUAKE_FRAGMENT : SYMBOL_FRAGMENT,
       transparent: true, depthWrite: false, blending: glow ? THREE.AdditiveBlending : THREE.NormalBlending,
-      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, shape: { value: { port: 2, site: 1, 'gps-jam': 3, power: 2, volcano: 1, launch: 1, navy: 1, chokepoint: 4, camera: 2 }[kind as string] ?? 0 } },
+      uniforms: { px: { value: 12 }, dpr: { value: 1 }, time: { value: 0 }, art: { value: art('icons') }, soft: { value: kind === 'gps-jam' ? 1 : 0 } },
     }));
     points.frustumCulled = false;
     points.renderOrder = kind === 'gps-jam' ? 4 : kind === 'port' || kind === 'site' || kind === 'power' ? 4.5 : 5;
@@ -204,9 +212,9 @@ export class ObjectLayer {
     const above = Math.max(camera.position.length() / 100 - 1, 0.001);
     const close = 1 - THREE.MathUtils.smoothstep(Math.log10(above), -2, 0.3);
     const perPixel = (2 * Math.tan((camera.fov * Math.PI) / 360)) / height;
-    const px: Record<DrawnKind, number> = { flight: 4.6 + 25 * close, vessel: 5 + 28 * close, fire: 6.5 + 32 * close, earthquake: 34 + 60 * close,
-      conflict: 3.6 + 15 * close, port: 3.2 + 14 * close, site: 3.6 + 15 * close, 'gps-jam': 16 + 60 * close,
-      power: 5 + 13 * close, displaced: 3.8 + 15 * close, volcano: 8 + 14 * close, launch: 8 + 14 * close, airspace: 8 + 14 * close, navy: 9 + 14 * close, chokepoint: 11 + 16 * close, camera: 3.5 + 11 * close, cyber: 5 + 12 * close };
+    const px: Record<DrawnKind, number> = { flight: 5 + 31 * close, vessel: 6 + 34 * close, fire: 6.5 + 32 * close, earthquake: 34 + 60 * close,
+      conflict: 3.6 + 22 * close, port: 3.2 + 22 * close, site: 3.6 + 24 * close, 'gps-jam': 16 + 60 * close,
+      power: 5 + 19 * close, displaced: 3.8 + 22 * close, volcano: 13 + 12 * close, launch: 15 + 12 * close, airspace: 15 + 12 * close, navy: 14 + 14 * close, chokepoint: 13 + 14 * close, camera: 3.5 + 20 * close, cyber: 5 + 20 * close };
     for (const kind of Object.keys(this.meshes) as DrawnKind[]) {
       for (const mesh of this.meshes[kind]) {
         const u = (mesh.material as THREE.ShaderMaterial).uniforms;

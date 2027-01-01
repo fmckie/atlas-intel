@@ -78,7 +78,7 @@ export function keep(id: string, v: Visit): void { try { localStorage.setItem(ke
 export const doubted = (s: Situation): boolean => s.findings.some((f) => f.id === 'settled');
 
 /** How much has changed since you last opened one, and the biggest change in a sentence. */
-export function waiting(f: Followed): { count: number; first: boolean; top: string; weight: number } {
+export function waiting(f: Followed): { count: number; first: boolean; top: string; weight: number; id: string } {
   const now = Date.now() / 1000, v = arrive(saved(f.id), now), all: Change[] = changes(f.s, v.base ?? now - DAY, now), big = all.filter((c) => matters(c) && c.id !== 'headlines');
-  return { count: big.length, first: !v.base, top: headline(all, v.base ? 'since you last looked' : 'in the last 24 hours', doubted(f.s)), weight: big[0]?.weight ?? 0 };
+  return { count: big.length, first: !v.base, top: headline(all, v.base ? 'since you last looked' : 'in the last 24 hours', doubted(f.s)), weight: big[0]?.weight ?? 0, id: big[0]?.id ?? '' };
 }
