@@ -29,9 +29,9 @@ Fixed rules choose and word almost everything, so you can read the code and see 
 
 ### The morning briefing
 
-<img src="assets/briefing.webp" width="100%" alt="The first of five stories in the briefing on 1 January 2027, Iran and Hormuz. Small readings show attacks on ships, the oil price, ships through Hormuz and early posts. Below are the subjects most outlets are covering, and the best case for the ceasefire holding and for it breaking. Lines run from one subject to the numbered headlines behind it, in the order they appeared. At the bottom is a slider for your own percentage.">
+<img src="assets/briefing.webp" width="100%" alt="The second step of the Iran and Hormuz story on 2 January 2027, called What’s driving it. Four subjects are listed with how many outlets are reporting each. Fighting and strikes is picked, with 29 outlets, and lines run from it to the countries on the globe that reported it. Each country is lit and labelled with its outlets and the time of the first report. Iran is outlined in amber.">
 
-The briefing takes up to five stories, each in four steps: what happened, what's driving it, both sides, and your call. Choose any claim, and lines run to the countries that reported it, lighting in the order their reports appeared. The picture above is the older layout, which you can still switch to. That shows what came first, not what caused what.
+The briefing takes up to five stories, each in four steps: what happened, what's driving it, both sides, and your call. Choose any claim, and lines run to the countries that reported it, lighting in the order their reports appeared. That shows what came first, not what caused what. An older layout, with everything for a story on one screen, is still there if you prefer it.
 
 You then give your own percentage. The betting odds stay hidden until you have, so they can't sway you. It never asks about something already under 5% or over 95%, and writes both sides again when the odds jump.
 

@@ -62,7 +62,7 @@ export class Beams {
       e.dot.setAttribute('cx', String(x)); e.dot.setAttribute('cy', String(y)); e.dot.style.opacity = String(p.front ? lit : 0);
       // Put the name where it doesn't cover another one. It keeps the side it's on, so it doesn't jump about
       const w = e.wide + 4, places: [number, number, string][] = [[x + 11, y - 15, 'start'], [x - 11 - w, y - 15, 'end'], [x - w / 2, y - 46, 'middle'], [x - w / 2, y + 10, 'middle'], [x + 11, y + 6, 'start'], [x - 11 - w, y + 6, 'end']];
-      const out = !p.front && x > disc.x, order = [...places.keys()].map((i) => (i + (p.front ? e.side : out ? 0 : 1)) % places.length), fits = order.find((i) => { const b = { x: places[i][0], y: places[i][1], w, h: 36 }; return b.x > x1 + 30 && b.x + w < own.width - 6 && !taken.some((o) => hit(o, b)); });
+      const out = !p.front && x > disc.x, order = [...places.keys()].map((i) => (i + (p.front ? e.side : out ? 0 : 1)) % places.length), fits = order.find((i) => { const b = { x: places[i][0], y: places[i][1], w, h: 36 }; return b.x > x1 + 30 && b.x + w < own.width - 6 && !taken.some((o) => hit(o, { x: b.x - 10, y: b.y - 2, w: w + 20, h: 40 })); }); // with a gap, so two names never run together
       if (fits === undefined) { e.label.style.opacity = '0'; continue; }
       e.side = fits;
       const [bx, by, anchor] = places[fits], tx = anchor === 'start' ? bx : anchor === 'end' ? bx + w : bx + w / 2;
